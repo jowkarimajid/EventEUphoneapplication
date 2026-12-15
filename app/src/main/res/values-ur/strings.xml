@@ -201,6 +201,11 @@
     <string name="map_unavailable_hint">نقشے کی سروس ابھی ترتیب نہیں دی گئی۔ آپ پھر بھی فہرست دیکھ سکتے ہیں۔</string>
     <string name="map_truncated">تمام فہرستیں دیکھنے کے لیے زوم ان کریں</string>
     <string name="open_details">تفصیلات کھولیں</string>
+    <string name="ad_free_title">24 گھنٹے اشتہارات کے بغیر</string>
+    <string name="ad_free_hint">24 گھنٹے کے لیے تمام اشتہارات چھپانے کے لیے ایک مختصر ویڈیو دیکھیں۔</string>
+    <string name="ad_free_button">ویڈیو دیکھیں</string>
+    <string name="ad_free_active">اشتہارات %1$s تک چھپے ہوئے ہیں</string>
+    <string name="ad_unavailable">ابھی کوئی ویڈیو دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
     <plurals name="days">
         <item quantity="one">%1$d دن</item>
         <item quantity="other">%1$d دن</item>

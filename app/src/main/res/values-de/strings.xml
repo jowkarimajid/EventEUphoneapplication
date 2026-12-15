@@ -201,6 +201,11 @@
     <string name="map_unavailable_hint">Der Kartendienst ist noch nicht eingerichtet. Du kannst trotzdem die Liste durchsuchen.</string>
     <string name="map_truncated">Zoome hinein, um alle Einträge zu sehen</string>
     <string name="open_details">Details öffnen</string>
+    <string name="ad_free_title">24 Stunden werbefrei</string>
+    <string name="ad_free_hint">Sieh dir ein kurzes Video an, um 24 Stunden lang alle Anzeigen auszublenden.</string>
+    <string name="ad_free_button">Video ansehen</string>
+    <string name="ad_free_active">Anzeigen sind ausgeblendet bis %1$s</string>
+    <string name="ad_unavailable">Gerade ist kein Video verfügbar. Bitte versuche es später erneut.</string>
     <plurals name="days">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>

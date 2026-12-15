@@ -12,6 +12,28 @@ plugins {
 fun prop(name: String, default: String): String =
     (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: default
 
+// Google's public AdMob test IDs: https://developers.google.com/admob/android/test-ads
+val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
+val TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110"
+val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+
+/** Ad configuration for one build type. A blank native unit makes feeds use banners instead. */
+fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
+    appId: String,
+    banner: String,
+    native: String,
+    interstitial: String,
+    rewarded: String,
+) {
+    manifestPlaceholders["admobAppId"] = appId
+    buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$banner\"")
+    buildConfigField("String", "ADMOB_NATIVE_UNIT_ID", "\"$native\"")
+    buildConfigField("String", "ADMOB_INTERSTITIAL_UNIT_ID", "\"$interstitial\"")
+    buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$rewarded\"")
+}
+
 android {
     namespace = "online.eventeu.app"
     compileSdk = 36
@@ -26,9 +48,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_BASE_URL", "\"${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\"")
-        buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"${prop("eventeu.admobBannerUnitId", "ca-app-pub-3940256099942544/9214589741")}\"")
-        buildConfigField("String", "ADMOB_NATIVE_UNIT_ID", "\"${prop("eventeu.admobNativeUnitId", "ca-app-pub-3940256099942544/2247696110")}\"")
-        manifestPlaceholders["admobAppId"] = prop("eventeu.admobAppId", "ca-app-pub-3940256099942544~3347511713")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
@@ -41,11 +60,29 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             // Local backend from the Android emulator: -Peventeu.apiBaseUrl=http://10.0.2.2:8080
+            // Debug builds always use Google's public test units: AdMob forbids loading live ads
+            // on a developer's own device.
+            adUnits(
+                appId = TEST_APP_ID,
+                banner = TEST_BANNER,
+                native = TEST_NATIVE,
+                interstitial = TEST_INTERSTITIAL,
+                rewarded = TEST_REWARDED,
+            )
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // EventEU's own AdMob units. Unit IDs are public (they ship inside every APK), so they live
+            // here; each can still be overridden with a Gradle property.
+            adUnits(
+                appId = prop("eventeu.admobAppId", "ca-app-pub-3994187681552110~6132220423"),
+                banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/7510423264"),
+                native = prop("eventeu.admobNativeUnitId", ""),
+                interstitial = prop("eventeu.admobInterstitialUnitId", "ca-app-pub-3994187681552110/3666226225"),
+                rewarded = prop("eventeu.admobRewardedUnitId", "ca-app-pub-3994187681552110/8726981216"),
+            )
         }
     }
 

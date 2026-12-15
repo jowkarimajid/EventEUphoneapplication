@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import online.eventeu.app.ads.AdsConsent
+import online.eventeu.app.ads.InterstitialAds
+import online.eventeu.app.ads.RewardedAds
 import online.eventeu.app.data.AuthRepository
 import online.eventeu.app.data.ListingRepository
 import online.eventeu.app.data.ReferenceRepository
@@ -65,6 +67,8 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val syncEngine = SyncEngine(db, ApiSyncRemote(api))
     val translation = TranslationService(db.translations())
     val adsConsent = AdsConsent()
+    val interstitials = InterstitialAds(context)
+    val rewardedAds = RewardedAds(context)
 
     /** Image client without the auth interceptor: media is public. */
     val imageClient: OkHttpClient = baseClient

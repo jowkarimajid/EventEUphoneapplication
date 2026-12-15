@@ -44,7 +44,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
+import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.FeedNativeAd
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.ListingCard
@@ -65,7 +68,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
-    val canShowAds by container.adsConsent.canShowAds.collectAsStateWithLifecycle()
+    val canShowAds = rememberAdsAllowed()
     var pickScope by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -169,7 +172,9 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         ListingCard(listing, onClick = { onOpen(listing.id) })
                         if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
-                            FeedNativeAd(stringResource(R.string.ad_label))
+                            // Native ads are preferred (spec §3.2); without a native unit a banner is used.
+                            if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) FeedNativeAd(stringResource(R.string.ad_label))
+                            else BannerAd()
                         }
                     }
                 }

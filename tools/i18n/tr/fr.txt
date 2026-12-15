@@ -199,6 +199,11 @@ map_unavailable|Carte indisponible
 map_unavailable_hint|Le service de carte n’est pas encore configuré. Vous pouvez toujours parcourir la liste.
 map_truncated|Zoomez pour voir toutes les annonces
 open_details|Voir les détails
+ad_free_title|24 heures sans publicité
+ad_free_hint|Regardez une courte vidéo pour masquer toutes les publicités pendant 24 heures.
+ad_free_button|Regarder la vidéo
+ad_free_active|Publicités masquées jusqu’à %1$s
+ad_unavailable|Aucune vidéo disponible pour le moment. Réessayez plus tard.
 @days.one|%1$d jour
 @days.many|%1$d jours
 @days.other|%1$d jours

@@ -1,6 +1,6 @@
 package online.eventeu.app.ui.account
 
-import android.app.Activity
+import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,6 +37,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.ads.AdPolicy
+import online.eventeu.app.ads.findActivity
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.SignInCancelled
@@ -86,11 +88,13 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
 @Composable
 fun AccountScreen() {
     val ctx = LocalContext.current
-    val activity = ctx as? Activity
+    val activity = ctx.findActivity()
     val c = (ctx.applicationContext as EventEuApp).container
     val session by c.auth.session.collectAsStateWithLifecycle()
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val privacyRequired by c.adsConsent.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val canRequestAds by c.adsConsent.canShowAds.collectAsStateWithLifecycle()
+    var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -100,6 +104,7 @@ fun AccountScreen() {
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
+    val unavailable = stringResource(R.string.ad_unavailable)
 
     LaunchedEffect(session?.userId) {
         if (session != null) {
@@ -158,6 +163,26 @@ fun AccountScreen() {
             }
             Switch(checked = settings?.autoTranslate ?: true, onCheckedChange = { v -> scope.launch { c.settings.setAutoTranslate(v) } })
         }
+        if (canRequestAds && activity != null) {
+            AdFreeSection(
+                adFreeUntil = settings?.adFreeUntil ?: 0L,
+                watching = watching,
+                onWatch = {
+                    watching = true
+                    c.rewardedAds.loadAndShow(
+                        activity,
+                        onReward = {
+                            scope.launch {
+                                val now = System.currentTimeMillis()
+                                c.settings.setAdFreeUntil(AdPolicy.extendAdFree(settings?.adFreeUntil ?: 0L, now))
+                            }
+                        },
+                        onUnavailable = { message = unavailable },
+                        onFinished = { watching = false },
+                    )
+                },
+            )
+        }
         if (privacyRequired && activity != null) {
             OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
         }
@@ -199,4 +224,19 @@ fun AccountScreen() {
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** Rewarded video: watching one hides all ads for 24 hours (spec §3.2, ads stay optional). */
+@Composable
+private fun AdFreeSection(adFreeUntil: Long, watching: Boolean, onWatch: () -> Unit) {
+    HorizontalDivider()
+    Text(stringResource(R.string.ad_free_title), style = MaterialTheme.typography.titleMedium)
+    val now = System.currentTimeMillis()
+    if (AdPolicy.isAdFree(adFreeUntil, now)) {
+        val until = DateUtils.formatDateTime(LocalContext.current, adFreeUntil, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
+        Text(stringResource(R.string.ad_free_active, until), style = MaterialTheme.typography.bodyMedium)
+    } else {
+        Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    OutlinedButton(enabled = !watching, onClick = onWatch) { Text(stringResource(R.string.ad_free_button)) }
 }
