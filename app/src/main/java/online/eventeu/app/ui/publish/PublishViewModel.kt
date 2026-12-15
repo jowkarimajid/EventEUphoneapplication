@@ -19,7 +19,7 @@ import online.eventeu.app.data.api.SubcategoryDto
 import online.eventeu.app.data.image.ImagePreparer
 import online.eventeu.app.data.image.ImageTooSmallException
 import java.time.Instant
-import java.util.Locale
+import online.eventeu.app.i18n.Languages
 
 data class PublishUi(
     val draft: Draft = Draft(),
@@ -55,8 +55,8 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
             val cats = runCatching { c.reference.categories() }.getOrDefault(emptyList())
             val countries = runCatching { c.reference.countries() }.getOrDefault(emptyList())
             val s = c.settings.settings.first()
-            val uiLang = Locale.getDefault().language
-            val lang = meta?.languages?.firstOrNull { it.code == uiLang }?.code ?: "en"
+            // Any language may be used; default to the language the user reads the app in.
+            val lang = Languages.current()
             _ui.update {
                 it.copy(
                     meta = meta, categories = cats, countries = countries, loading = false,

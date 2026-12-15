@@ -45,6 +45,8 @@ import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
 import online.eventeu.app.ui.publish.Dropdown
+import online.eventeu.app.i18n.Languages
+import online.eventeu.app.ui.publish.DraftValidator
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -79,7 +81,6 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     }
 }
 
-private val UI_LANGUAGES = listOf("", "en", "fa")
 
 @Composable
 fun AccountScreen() {
@@ -94,13 +95,18 @@ fun AccountScreen() {
     var confirmDelete by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
+    var websiteUrl by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
 
     LaunchedEffect(session?.userId) {
         if (session != null) {
-            runCatching { c.auth.profile() }.getOrNull()?.let { displayName = it.displayName; bio = it.bio }
+            runCatching { c.auth.profile() }.getOrNull()?.let {
+                displayName = it.displayName
+                bio = it.bio
+                websiteUrl = it.websiteUrl.orEmpty()
+            }
         }
     }
 
@@ -114,9 +120,17 @@ fun AccountScreen() {
             Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(bio, { bio = it.take(500) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            Button(onClick = {
+            val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
+            OutlinedTextField(
+                websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
+                isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            Button(enabled = !urlInvalid, onClick = {
                 scope.launch {
-                    message = runCatching { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim())) }
+                    // Send every profile field: the backend replaces the whole profile, so an omitted
+                    // website would be cleared.
+                    message = runCatching { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
                         .fold({ saved }, { it.message ?: generic })
                 }
             }) { Text(stringResource(R.string.save)) }
@@ -133,12 +147,8 @@ fun AccountScreen() {
 
         HorizontalDivider()
         val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        Dropdown(stringResource(R.string.language), UI_LANGUAGES, UI_LANGUAGES.firstOrNull { it == current } ?: "", { tag ->
-            when (tag) {
-                "en" -> "English"
-                "fa" -> "فارسی"
-                else -> stringResource(R.string.language_system)
-            }
+        Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
+            if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
         }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

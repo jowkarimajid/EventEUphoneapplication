@@ -1,0 +1,203 @@
+nav_discover|खोजें
+nav_map|मानचित्र
+nav_publish|प्रकाशित करें
+nav_my_listings|मेरी लिस्टिंग
+nav_account|खाता
+discover_search_hint|इवेंट, शहर, श्रेणियाँ खोजें
+chip_all|सभी
+chip_today|आज
+chip_weekend|इस सप्ताहांत
+chip_free|मुफ़्त प्रवेश
+chip_gatherings|मिलन समारोह
+chip_announcements|घोषणाएँ
+section_upcoming|आने वाले
+section_latest|नवीनतम
+choose_location|देश और शहर चुनें
+choose_country|देश चुनें
+choose_city|शहर चुनें
+all_cities|सभी शहर
+filter_list|फ़िल्टर
+no_scope_title|आप कहाँ खोज रहे हैं?
+no_scope_hint|एक देश चुनें, और चाहें तो एक शहर भी। उसके इवेंट आपके फ़ोन पर सहेजे जाते हैं ताकि आप उन्हें ऑफ़लाइन देख सकें।
+offline_banner|आप ऑफ़लाइन हैं। सहेजी गई लिस्टिंग दिखाई जा रही हैं।
+sync_failed|लिस्टिंग अपडेट नहीं हो सकीं। सहेजा गया डेटा दिखाया जा रहा है।
+last_synced|%1$s को अपडेट किया गया
+sync_now|अभी अपडेट करें
+no_results|कोई लिस्टिंग नहीं मिली
+no_results_hint|कोई दूसरा फ़िल्टर, श्रेणी या शहर आज़माएँ।
+no_results_offline|इस फ़िल्टर के लिए कुछ भी सहेजा नहीं गया है। और लोड करने के लिए इंटरनेट से जुड़ें।
+retry|फिर से कोशिश करें
+ad_label|प्रायोजित
+type_event|इवेंट
+type_announcement|घोषणा
+type_gathering|मिलन समारोह
+type_call_for_participation|भागीदारी के लिए आमंत्रण
+admission_free|मुफ़्त
+admission_paid|सशुल्क
+admission_donation|दान
+admission_invitation_only|केवल आमंत्रण से
+admission_not_applicable|कोई प्रवेश शुल्क नहीं
+attendance_in_person|व्यक्तिगत रूप से
+attendance_online|ऑनलाइन
+attendance_hybrid|व्यक्तिगत रूप से और ऑनलाइन
+attendance_not_applicable|उपस्थिति लागू नहीं
+detail_published_by|%1$s द्वारा प्रकाशित
+detail_organizer|आयोजक: %1$s
+published_by_eventeu|EventEU द्वारा प्रकाशित
+expires_on|%1$s तक दिखाया जाएगा
+detail_expired|यह लिस्टिंग अब उपलब्ध नहीं है
+detail_expired_hint|हो सकता है यह समाप्त हो गई हो या प्रकाशक ने इसे हटा दिया हो।
+link_website|वेबसाइट
+link_registration|पंजीकरण
+link_tickets|टिकट (बाहरी साइट)
+action_directions|दिशा-निर्देश
+action_show_on_map|मानचित्र पर दिखाएँ
+action_share|साझा करें
+action_report|इस लिस्टिंग की रिपोर्ट करें
+action_update_report|इवेंट में बदलाव की सूचना दें
+translate|अनुवाद करें
+translating|आपके डिवाइस पर अनुवाद हो रहा है…
+translated_from|डिवाइस पर %1$s से अनुवादित
+show_original|मूल दिखाएँ
+show_translation|अनुवाद दिखाएँ
+report_translation|गलत अनुवाद की रिपोर्ट करें
+translation_unavailable|इस भाषा के लिए अनुवाद उपलब्ध नहीं है। मूल पाठ दिखाया जा रहा है।
+translation_download_hint|भाषा मॉडल (लगभग 30 MB) एक बार डाउनलोड होता है, फिर अनुवाद ऑफ़लाइन काम करता है।
+report_title|आप इसकी रिपोर्ट क्यों कर रहे हैं?
+report_explanation|विवरण (वैकल्पिक)
+report_submit|रिपोर्ट भेजें
+report_thanks|धन्यवाद। हमारी टीम इसकी समीक्षा करेगी।
+report_duplicate|आप इस लिस्टिंग की पहले ही रिपोर्ट कर चुके हैं।
+reason_fake_scam|नकली या धोखाधड़ी
+reason_spam|स्पैम
+reason_inappropriate|अनुचित सामग्री
+reason_illegal|अवैध सामग्री
+reason_privacy_violation|निजता का उल्लंघन
+reason_harassment|उत्पीड़न
+reason_misleading_link|भ्रामक लिंक
+reason_other|अन्य
+update_report_title|इवेंट अपडेट
+update_report_intro|EventEU को इस इवेंट में हुए बदलाव के बारे में बताएँ। कुछ भी बदलने से पहले हमारी टीम जानकारी की जाँच करती है।
+update_report_privacy|आपका ईमेल और फ़ोन केवल EventEU कर्मचारियों को दिखते हैं और केवल इस रिपोर्ट की जाँच के लिए उपयोग होते हैं।
+update_report_sign_in_hint|इवेंट अपडेट की सूचना देने के लिए Google से साइन इन करें।
+update_change_type|क्या बदला है?
+change_date_change|तारीख बदली
+change_time_change|समय बदला
+change_venue_change|स्थान बदला
+change_address_correction|पते में सुधार
+change_cancelled|रद्द
+change_no_longer_taking_place|अब नहीं हो रहा
+change_other_detail|अन्य विवरण
+change_new_information|नई जानकारी
+update_description|बदलाव का वर्णन करें
+proposed_date|नई तारीख और समय (यदि पता हो)
+update_report_thanks|धन्यवाद। EventEU आपकी रिपोर्ट की समीक्षा करेगा।
+field_email|ईमेल
+field_phone|फ़ोन
+submit|भेजें
+sign_in_with_google|Google से साइन इन करें
+sign_in_to_publish|प्रकाशित करने के लिए साइन इन करें। प्रकाशन मुफ़्त और असीमित है।
+sign_in_my_listings|अपनी लिस्टिंग देखने और प्रबंधित करने के लिए साइन इन करें।
+sign_in_benefits|लिस्टिंग प्रकाशित और प्रबंधित करने के लिए साइन इन करें। ब्राउज़ करने के लिए खाते की ज़रूरत नहीं है।
+sign_in_privacy_note|आपका ईमेल निजी रहता है। लिस्टिंग पर केवल आपका चुना हुआ सार्वजनिक नाम दिखता है।
+sign_in_failed|साइन इन नहीं हो सका।
+signed_in_as|%1$s के रूप में साइन इन (निजी)
+public_profile|सार्वजनिक प्रकाशक प्रोफ़ाइल
+public_profile_hint|यह नाम आपकी लिस्टिंग पर दिखता है। यह कोई व्यक्ति, कंपनी, संगठन या समुदाय हो सकता है।
+display_name|सार्वजनिक नाम
+bio|परिचय (वैकल्पिक)
+save|सहेजें
+profile_saved|प्रोफ़ाइल सहेजी गई
+offline_area|ऑफ़लाइन क्षेत्र
+change|बदलें
+language|ऐप की भाषा
+language_system|सिस्टम डिफ़ॉल्ट
+auto_translate|लिस्टिंग का स्वतः अनुवाद करें
+auto_translate_hint|भाषा मॉडल पहले से डाउनलोड हो तो डिवाइस पर अनुवाद का उपयोग करता है।
+privacy_settings|विज्ञापन निजता सेटिंग
+privacy_policy|निजता नीति
+terms|उपयोग की शर्तें
+sign_out|साइन आउट
+delete_account|खाता हटाएँ
+delete_account_text|इससे आपका खाता, सार्वजनिक प्रोफ़ाइल, लिस्टिंग और चित्र स्थायी रूप से हट जाएँगे।
+delete_account_type|पुष्टि के लिए %1$s लिखें
+delete_confirm_word|हटाएँ
+version|संस्करण %1$s
+my_listings_empty|आपने अभी तक कुछ प्रकाशित नहीं किया है
+my_listings_empty_hint|प्रकाशन मुफ़्त और असीमित है।
+edit|संपादित करें
+delete|हटाएँ
+delete_confirm_title|लिस्टिंग हटाएँ?
+delete_confirm_text|“%1$s” स्थायी रूप से हटा दी जाएगी।
+cancel|रद्द करें
+ok|ठीक है
+back|वापस
+next|आगे
+publish|प्रकाशित करें
+save_changes|बदलाव सहेजें
+published_success|आपकी लिस्टिंग प्रकाशित हो गई है
+updated_success|आपके बदलाव सहेज लिए गए हैं
+view_listing|लिस्टिंग देखें
+step_type|प्रकार और श्रेणी
+step_text|शीर्षक और विवरण
+step_date|तारीख या दिखाने की अवधि
+step_location|देश और शहर
+step_map|मानचित्र पर स्थान (वैकल्पिक)
+step_links|आयोजक और लिंक
+step_image|चित्र (वैकल्पिक)
+step_preview|पूर्वावलोकन
+field_category|श्रेणी
+field_subcategory|उपश्रेणी
+field_custom_subcategory|श्रेणी का वर्णन करें
+field_title|शीर्षक
+field_description|विवरण
+field_language|पाठ की भाषा
+field_tags|टैग (वैकल्पिक)
+field_tags_hint|अधिकतम 10, अल्पविराम से अलग करें
+has_dates|इस लिस्टिंग की एक इवेंट तारीख है
+field_start_date|आरंभ तिथि
+field_start_time|आरंभ समय
+field_end_date|समाप्ति तिथि
+field_end_time|समाप्ति समय
+field_timezone|समय क्षेत्र
+field_expiry|यह लिस्टिंग कितने समय तक दिखाएँ
+max_future_days|इवेंट आज से अधिकतम %1$d दिन बाद शुरू हो सकते हैं।
+field_attendance|उपस्थिति
+field_admission|प्रवेश
+field_country|देश
+field_city|शहर
+field_location_name|स्थान का नाम
+field_address|पता
+location_optional_hint|आप चाहें तो मानचित्र पर सटीक स्थान चिह्नित कर सकते हैं। इसके बिना लिस्टिंग सूचियों में दिखेगी, लेकिन मानचित्र पर मार्कर के रूप में नहीं।
+pick_on_map|मानचित्र पर चुनें
+pick_on_map_hint|मार्कर लगाने के लिए मानचित्र पर टैप करें
+use_this_location|यह स्थान उपयोग करें
+clear_location|स्थान हटाएँ
+field_organizer|आयोजक (वैकल्पिक)
+field_website|वेबसाइट (वैकल्पिक)
+field_registration|पंजीकरण लिंक (वैकल्पिक)
+field_tickets|बाहरी टिकट लिंक (वैकल्पिक)
+field_tickets_hint|EventEU टिकट नहीं बेचता। अपने टिकट प्रदाता का लिंक दें।
+image_hint|प्रति लिस्टिंग एक चित्र। अपलोड से पहले इसका आकार छोटा किया जाता है और स्थान डेटा हटा दिया जाता है।
+add_image|चित्र जोड़ें
+change_image|चित्र बदलें
+remove_image|चित्र हटाएँ
+image_too_small|चित्र बहुत छोटा है (कम से कम 200 × 200 पिक्सेल)।
+upload_failed|अपलोड विफल रहा। कृपया फिर से कोशिश करें।
+preview_hint|सूचियों में आपकी लिस्टिंग ऐसी दिखेगी।
+error_required|आवश्यक
+error_title_length|3 से 160 अक्षर उपयोग करें
+error_description_length|कम से कम 10 अक्षर उपयोग करें
+error_end_before_start|समाप्ति आरंभ के बाद होनी चाहिए
+error_start_in_past|इवेंट पहले ही समाप्त हो चुका है
+error_url|https:// से शुरू होने वाला पूरा लिंक दर्ज करें
+error_expiry|लिस्टिंग दिखाने की अवधि चुनें
+error_email|मान्य ईमेल दर्ज करें
+error_generic|कुछ गलत हो गया। कृपया फिर से कोशिश करें।
+error_network|कोई कनेक्शन नहीं। अपना इंटरनेट जाँचें।
+map_unavailable|मानचित्र उपलब्ध नहीं है
+map_unavailable_hint|मानचित्र सेवा अभी कॉन्फ़िगर नहीं हुई है। आप फिर भी सूची देख सकते हैं।
+map_truncated|सभी लिस्टिंग देखने के लिए ज़ूम इन करें
+open_details|विवरण खोलें
+@days.one|%1$d दिन
+@days.other|%1$d दिन

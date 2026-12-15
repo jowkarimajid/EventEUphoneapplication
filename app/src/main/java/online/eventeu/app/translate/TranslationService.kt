@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.TranslationDao
 import online.eventeu.app.data.db.TranslationEntity
-import java.util.Locale
+import online.eventeu.app.i18n.Languages
 
 sealed interface TranslationOutcome {
     data class Translated(val title: String, val description: String, val from: String, val to: String) : TranslationOutcome
@@ -31,7 +31,8 @@ sealed interface TranslationOutcome {
 class TranslationService(private val cache: TranslationDao) {
     private val models = RemoteModelManager.getInstance()
 
-    fun targetLanguage(locale: Locale = Locale.getDefault()): String = locale.language
+    /** The reader's language: the language chosen in the app, else the device language. */
+    fun targetLanguage(): String = Languages.current()
 
     suspend fun translate(listing: ListingEntity, target: String, allowDownload: Boolean): TranslationOutcome {
         val to = TranslateLanguage.fromLanguageTag(target) ?: return TranslationOutcome.Unsupported
