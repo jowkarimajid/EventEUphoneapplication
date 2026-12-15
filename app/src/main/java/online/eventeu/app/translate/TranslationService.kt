@@ -39,7 +39,7 @@ class TranslationService(private val cache: TranslationDao) {
     fun targetLanguage(): String = Languages.current()
 
     suspend fun translate(listing: ListingEntity, target: String, allowDownload: Boolean): TranslationOutcome {
-        val to = TranslateLanguage.fromLanguageTag(target) ?: return TranslationOutcome.Unsupported
+        val to = TranslateLanguage.fromLanguageTag(Languages.mlKitCode(target)) ?: return TranslationOutcome.Unsupported
         val source = detectSource(listing) ?: return TranslationOutcome.Unsupported
         if (source == to) return TranslationOutcome.NotNeeded
 
@@ -80,11 +80,11 @@ class TranslationService(private val cache: TranslationDao) {
     }
 
     private suspend fun detectSource(listing: ListingEntity): String? {
-        TranslateLanguage.fromLanguageTag(listing.languageCode)?.let { return it }
+        TranslateLanguage.fromLanguageTag(Languages.mlKitCode(listing.languageCode))?.let { return it }
         val client = LanguageIdentification.getClient()
         return try {
             val tag = client.identifyLanguage(listing.title + "\n" + listing.description.take(500)).await()
-            if (tag == "und") null else TranslateLanguage.fromLanguageTag(tag)
+            if (tag == "und") null else TranslateLanguage.fromLanguageTag(Languages.mlKitCode(tag))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

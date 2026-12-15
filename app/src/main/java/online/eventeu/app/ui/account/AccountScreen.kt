@@ -147,7 +147,7 @@ fun AccountScreen() {
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
 
         HorizontalDivider()
-        val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
         Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
             if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
         }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
