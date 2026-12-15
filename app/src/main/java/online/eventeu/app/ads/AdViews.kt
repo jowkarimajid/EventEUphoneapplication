@@ -1,0 +1,123 @@
+package online.eventeu.app.ads
+
+import android.content.Context
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
+import com.google.android.gms.ads.nativead.NativeAdView
+import online.eventeu.app.BuildConfig
+
+/** Adaptive banner for suitable placements (not over core discovery or publishing controls). */
+@Composable
+fun BannerAd(modifier: Modifier = Modifier) {
+    val width = LocalConfiguration.current.screenWidthDp
+    AndroidView(
+        modifier = modifier.fillMaxWidth(),
+        factory = { ctx ->
+            AdView(ctx).apply {
+                adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
+                setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
+                loadAd(AdRequest.Builder().build())
+            }
+        },
+        onRelease = { it.destroy() },
+    )
+}
+
+/**
+ * Native ad shown between listing cards in feeds (spec §3.2, preferred format). It is clearly
+ * labelled as an advertisement and disappears if no ad is available.
+ */
+@Composable
+fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var ad by remember { mutableStateOf<NativeAd?>(null) }
+    LaunchedEffect(Unit) {
+        AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
+            .forNativeAd { ad = it }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) { ad = null }
+            })
+            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+            .build()
+            .loadAd(AdRequest.Builder().build())
+    }
+    DisposableEffect(Unit) { onDispose { ad?.destroy() } }
+    val loaded = ad ?: return
+    val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val accent = MaterialTheme.colorScheme.primary.toArgb()
+    Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 1.dp, shape = MaterialTheme.shapes.medium) {
+        Box(Modifier.padding(12.dp)) {
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { ctx -> buildNativeAdView(ctx, label, textColor, accent) },
+                update = { view -> bind(view, loaded) },
+            )
+        }
+    }
+}
+
+private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+private fun buildNativeAdView(ctx: Context, label: String, textColor: Int, accent: Int): NativeAdView {
+    val root = NativeAdView(ctx)
+    val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    val badge = TextView(ctx).apply { text = label; setTextColor(accent); textSize = 11f }
+    val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { marginEnd = ctx.dp(8) } }
+    val headline = TextView(ctx).apply { setTextColor(textColor); textSize = 16f; tag = "headline" }
+    val body = TextView(ctx).apply { setTextColor(textColor); textSize = 13f; maxLines = 2; tag = "body" }
+    val cta = Button(ctx).apply { isAllCaps = false; tag = "cta" }
+    row.addView(icon)
+    row.addView(headline, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+    column.addView(badge)
+    column.addView(row)
+    column.addView(body)
+    column.addView(cta)
+    root.addView(column)
+    root.headlineView = headline
+    root.bodyView = body
+    root.callToActionView = cta
+    root.iconView = icon
+    return root
+}
+
+private fun bind(view: NativeAdView, ad: NativeAd) {
+    (view.headlineView as TextView).text = ad.headline
+    (view.bodyView as TextView).apply { text = ad.body; visibility = if (ad.body == null) android.view.View.GONE else android.view.View.VISIBLE }
+    (view.callToActionView as Button).apply { text = ad.callToAction; visibility = if (ad.callToAction == null) android.view.View.GONE else android.view.View.VISIBLE }
+    (view.iconView as ImageView).apply {
+        setImageDrawable(ad.icon?.drawable)
+        visibility = if (ad.icon == null) android.view.View.GONE else android.view.View.VISIBLE
+    }
+    view.setNativeAd(ad)
+}

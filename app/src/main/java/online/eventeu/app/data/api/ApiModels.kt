@@ -1,0 +1,302 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
+package online.eventeu.app.data.api
+
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
+
+// Data transfer objects for the EventEU API v1 (backend internal/api/openapi.yaml).
+// Every successful response is wrapped in {"data": ...}; errors use {"error": {...}}.
+
+@Serializable
+data class Envelope<T>(val data: T)
+
+@Serializable
+data class ErrorEnvelope(val error: ApiErrorBody)
+
+@Serializable
+data class ApiErrorBody(
+    val code: String = "",
+    val message: String = "",
+    val fields: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class PageDto<T>(
+    val items: List<T> = emptyList(),
+    @SerialName("next_cursor") val nextCursor: String? = null,
+    val total: Int? = null,
+)
+
+@Serializable
+data class TokenPairDto(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("access_expires_at") val accessExpiresAt: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("refresh_expires_at") val refreshExpiresAt: String,
+)
+
+@Serializable
+data class UserDto(
+    val id: String,
+    val email: String = "",
+    @SerialName("display_name") val displayName: String = "",
+    val status: String = "",
+)
+
+@Serializable
+data class ProfileDto(
+    @SerialName("user_id") val userId: String = "",
+    @SerialName("display_name") val displayName: String = "",
+    val bio: String = "",
+    @SerialName("website_url") val websiteUrl: String? = null,
+)
+
+@Serializable
+data class LoginResponse(val tokens: TokenPairDto, val user: UserDto)
+
+@Serializable
+data class RefreshResponse(val tokens: TokenPairDto)
+
+@Serializable
+data class MeResponse(val user: UserDto, val profile: ProfileDto? = null)
+
+@Serializable
+data class LanguageDto(
+    @JsonNames("Code", "code") val code: String,
+    @JsonNames("Name", "name") val name: String,
+)
+
+@Serializable
+data class MapConfigDto(
+    @SerialName("style_url") val styleUrl: String = "",
+    @SerialName("tile_url") val tileUrl: String = "",
+    val attribution: String = "",
+)
+
+@Serializable
+data class MetaDto(
+    @SerialName("listing_types") val listingTypes: List<String> = emptyList(),
+    @SerialName("attendance_types") val attendanceTypes: List<String> = emptyList(),
+    @SerialName("admission_types") val admissionTypes: List<String> = emptyList(),
+    val languages: List<LanguageDto> = emptyList(),
+    @SerialName("expiry_choices_days") val expiryChoicesDays: List<Int> = listOf(7, 14, 30, 60, 90, 180, 365),
+    @SerialName("max_future_days") val maxFutureDays: Int = 365,
+    @SerialName("report_reasons") val reportReasons: List<String> = emptyList(),
+    @SerialName("update_change_types") val updateChangeTypes: List<String> = emptyList(),
+    @SerialName("max_images_per_listing") val maxImagesPerListing: Int = 1,
+    val map: MapConfigDto = MapConfigDto(),
+    @SerialName("google_client_id") val googleClientId: String = "",
+)
+
+@Serializable
+data class CategoryDto(
+    val id: String,
+    val slug: String = "",
+    val name: String,
+    val translations: Map<String, String> = emptyMap(),
+    val icon: String = "",
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("is_other") val isOther: Boolean = false,
+)
+
+@Serializable
+data class SubcategoryDto(
+    val id: String,
+    @SerialName("category_id") val categoryId: String = "",
+    val name: String,
+    val translations: Map<String, String> = emptyMap(),
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("is_other") val isOther: Boolean = false,
+)
+
+@Serializable
+data class CountryDto(
+    val code: String,
+    val name: String,
+    val slug: String = "",
+    @SerialName("localized_names") val localizedNames: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class CityDto(
+    val id: String,
+    @SerialName("country_code") val countryCode: String,
+    val name: String,
+    val slug: String = "",
+    @SerialName("localized_names") val localizedNames: Map<String, String> = emptyMap(),
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+)
+
+@Serializable
+data class ImageInfoDto(
+    val id: String,
+    val url: String,
+    val width: Int = 0,
+    val height: Int = 0,
+)
+
+@Serializable
+data class ListingDto(
+    val id: String,
+    val slug: String = "",
+    @SerialName("creator_type") val creatorType: String = "user",
+    val lifecycle: String = "ordinary",
+    @SerialName("listing_type") val listingType: String,
+    @SerialName("category_id") val categoryId: String,
+    @SerialName("category_name") val categoryName: String = "",
+    @SerialName("subcategory_id") val subcategoryId: String? = null,
+    @SerialName("subcategory_name") val subcategoryName: String? = null,
+    @SerialName("custom_subcategory_name") val customSubcategoryName: String? = null,
+    val title: String,
+    val description: String = "",
+    @SerialName("country_code") val countryCode: String,
+    @SerialName("country_name") val countryName: String = "",
+    @SerialName("city_id") val cityId: String? = null,
+    @SerialName("city_name") val cityName: String? = null,
+    @SerialName("location_name") val locationName: String = "",
+    val address: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    @SerialName("start_at") val startAt: String? = null,
+    @SerialName("end_at") val endAt: String? = null,
+    val timezone: String = "UTC",
+    @SerialName("expiry_days") val expiryDays: Int? = null,
+    @SerialName("attendance_type") val attendanceType: String = "",
+    @SerialName("admission_type") val admissionType: String = "",
+    @SerialName("website_url") val websiteUrl: String? = null,
+    @SerialName("registration_url") val registrationUrl: String? = null,
+    @SerialName("ticket_url") val ticketUrl: String? = null,
+    @SerialName("organizer_name") val organizerName: String? = null,
+    @SerialName("publisher_name") val publisherName: String = "",
+    @SerialName("language_code") val languageCode: String = "",
+    val status: String = "active",
+    val image: ImageInfoDto? = null,
+    val tags: List<String> = emptyList(),
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    @SerialName("occurrence_id") val occurrenceId: String? = null,
+)
+
+/** Body of POST/PUT /api/v1/listings. Null fields are omitted. */
+@Serializable
+data class ListingInputDto(
+    @SerialName("listing_type") val listingType: String,
+    @SerialName("category_id") val categoryId: String,
+    @SerialName("subcategory_id") val subcategoryId: String? = null,
+    @SerialName("custom_subcategory_name") val customSubcategoryName: String? = null,
+    val title: String,
+    val description: String,
+    @SerialName("country_code") val countryCode: String,
+    @SerialName("city_id") val cityId: String? = null,
+    @SerialName("location_name") val locationName: String? = null,
+    val address: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    @SerialName("start_at") val startAt: String? = null,
+    @SerialName("end_at") val endAt: String? = null,
+    val timezone: String,
+    @SerialName("expiry_days") val expiryDays: Int? = null,
+    @SerialName("attendance_type") val attendanceType: String,
+    @SerialName("admission_type") val admissionType: String,
+    @SerialName("website_url") val websiteUrl: String? = null,
+    @SerialName("registration_url") val registrationUrl: String? = null,
+    @SerialName("ticket_url") val ticketUrl: String? = null,
+    @SerialName("organizer_name") val organizerName: String? = null,
+    @SerialName("language_code") val languageCode: String,
+    @SerialName("image_id") val imageId: String? = null,
+    @SerialName("remove_image") val removeImage: Boolean? = null,
+    val tags: List<String>? = null,
+)
+
+@Serializable
+data class UploadedImageDto(
+    val id: String,
+    val url: String,
+    val width: Int = 0,
+    val height: Int = 0,
+)
+
+@Serializable
+data class MapMarkerDto(
+    val id: String,
+    val title: String,
+    val slug: String = "",
+    val latitude: Double,
+    val longitude: Double,
+    @SerialName("listing_type") val listingType: String = "",
+    val category: String = "",
+    @SerialName("start_at") val startAt: String? = null,
+    @SerialName("city_name") val cityName: String? = null,
+    @SerialName("admission_type") val admissionType: String = "",
+    @SerialName("image_url") val imageUrl: String? = null,
+)
+
+@Serializable
+data class MapResponse(val items: List<MapMarkerDto> = emptyList(), val truncated: Boolean = false)
+
+@Serializable
+data class BootstrapPageDto(
+    val country: String,
+    @SerialName("snapshot_cursor") val snapshotCursor: Long,
+    val items: List<ListingDto> = emptyList(),
+    @SerialName("next_page_token") val nextPageToken: String? = null,
+    @SerialName("has_more") val hasMore: Boolean = false,
+)
+
+@Serializable
+data class ChangesDto(
+    val country: String,
+    @SerialName("from_cursor") val fromCursor: Long,
+    @SerialName("next_cursor") val nextCursor: Long,
+    @SerialName("has_more") val hasMore: Boolean = false,
+    val upserts: List<ListingDto> = emptyList(),
+    @SerialName("deleted_ids") val deletedIds: List<String> = emptyList(),
+    @SerialName("resync_required") val resyncRequired: Boolean = false,
+)
+
+@Serializable
+data class ReportInputDto(
+    @SerialName("listing_id") val listingId: String,
+    val reason: String,
+    val explanation: String? = null,
+)
+
+@Serializable
+data class ProposedDataDto(
+    @SerialName("start_at") val startAt: String? = null,
+    @SerialName("end_at") val endAt: String? = null,
+    @SerialName("location_name") val locationName: String? = null,
+    val address: String? = null,
+    val other: String? = null,
+)
+
+@Serializable
+data class UpdateReportInputDto(
+    @SerialName("listing_id") val listingId: String,
+    val email: String,
+    val phone: String,
+    @SerialName("change_type") val changeType: String,
+    val description: String,
+    @SerialName("proposed_data") val proposedData: ProposedDataDto? = null,
+)
+
+@Serializable
+data class SubmittedDto(val id: String = "", val status: String = "")
+
+@Serializable
+data class ProfileInputDto(
+    @SerialName("display_name") val displayName: String,
+    val bio: String = "",
+    @SerialName("website_url") val websiteUrl: String = "",
+)
+
+@Serializable
+data class GoogleLoginInput(@SerialName("id_token") val idToken: String, val nonce: String? = null)
+
+@Serializable
+data class RefreshInput(@SerialName("refresh_token") val refreshToken: String)

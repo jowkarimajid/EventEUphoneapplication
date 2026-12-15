@@ -1,0 +1,191 @@
+package online.eventeu.app.ui.account
+
+import android.app.Activity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import online.eventeu.app.BuildConfig
+import online.eventeu.app.EventEuApp
+import online.eventeu.app.R
+import online.eventeu.app.data.SignInCancelled
+import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.sync.SyncWorker
+import online.eventeu.app.ui.detail.openUrl
+import online.eventeu.app.ui.discover.ScopePickerDialog
+import online.eventeu.app.ui.publish.Dropdown
+
+/** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
+@Composable
+fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val c = (ctx.applicationContext as EventEuApp).container
+    val scope = rememberCoroutineScope()
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val failed = stringResource(R.string.sign_in_failed)
+    Column(
+        modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Icon(Icons.Outlined.AccountCircle, null, tint = MaterialTheme.colorScheme.primary)
+        Text(reason, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
+        Text(stringResource(R.string.sign_in_privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(
+            enabled = !busy,
+            modifier = Modifier.padding(top = 16.dp),
+            onClick = {
+                busy = true
+                error = null
+                scope.launch {
+                    c.auth.signIn(ctx).onFailure { if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "") }
+                    busy = false
+                }
+            },
+        ) { Text(stringResource(R.string.sign_in_with_google)) }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+    }
+}
+
+private val UI_LANGUAGES = listOf("", "en", "fa")
+
+@Composable
+fun AccountScreen() {
+    val ctx = LocalContext.current
+    val activity = ctx as? Activity
+    val c = (ctx.applicationContext as EventEuApp).container
+    val session by c.auth.session.collectAsStateWithLifecycle()
+    val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+    val privacyRequired by c.adsConsent.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var pickScope by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var displayName by remember { mutableStateOf("") }
+    var bio by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    val saved = stringResource(R.string.profile_saved)
+    val generic = stringResource(R.string.error_generic)
+
+    LaunchedEffect(session?.userId) {
+        if (session != null) {
+            runCatching { c.auth.profile() }.getOrNull()?.let { displayName = it.displayName; bio = it.bio }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val s = session
+        if (s == null) {
+            SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
+        } else {
+            Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bio, { bio = it.take(500) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            Button(onClick = {
+                scope.launch {
+                    message = runCatching { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim())) }
+                        .fold({ saved }, { it.message ?: generic })
+                }
+            }) { Text(stringResource(R.string.save)) }
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+
+        HorizontalDivider()
+        Text(stringResource(R.string.offline_area), style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" }, Modifier.weight(1f))
+            TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
+        }
+        OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
+
+        HorizontalDivider()
+        val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        Dropdown(stringResource(R.string.language), UI_LANGUAGES, UI_LANGUAGES.firstOrNull { it == current } ?: "", { tag ->
+            when (tag) {
+                "en" -> "English"
+                "fa" -> "فارسی"
+                else -> stringResource(R.string.language_system)
+            }
+        }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.auto_translate))
+                Text(stringResource(R.string.auto_translate_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = settings?.autoTranslate ?: true, onCheckedChange = { v -> scope.launch { c.settings.setAutoTranslate(v) } })
+        }
+        if (privacyRequired && activity != null) {
+            OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
+        }
+
+        HorizontalDivider()
+        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
+        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
+        if (session != null) {
+            OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
+            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
+        }
+        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    if (pickScope) {
+        ScopePickerDialog(onDismiss = { pickScope = false }) { country, city ->
+            pickScope = false
+            scope.launch { c.changeScope(country, city) }
+        }
+    }
+    if (confirmDelete) {
+        var typed by remember { mutableStateOf("") }
+        val word = stringResource(R.string.delete_confirm_word)
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_account)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.delete_account_text))
+                    OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = typed.trim().equals(word, ignoreCase = true), onClick = {
+                    confirmDelete = false
+                    scope.launch { message = runCatching { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
+                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}

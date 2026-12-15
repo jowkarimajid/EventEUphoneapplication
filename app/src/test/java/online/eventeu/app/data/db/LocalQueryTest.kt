@@ -1,0 +1,54 @@
+package online.eventeu.app.data.db
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+class LocalQueryTest {
+    private val zone = ZoneId.of("Europe/Berlin")
+    private fun at(s: String): Instant = LocalDateTime.parse(s).atZone(zone).toInstant()
+    private fun ms(s: String) = at(s).toEpochMilli()
+
+    @Test
+    fun `weekend on a Wednesday runs Friday evening to Monday`() {
+        val (from, to) = DateWindow.WEEKEND.range(at("2026-12-16T10:00"), zone)
+        assertEquals(ms("2026-12-18T18:00"), from)
+        assertEquals(ms("2026-12-21T00:00"), to)
+    }
+
+    @Test
+    fun `weekend on a Saturday starts now`() {
+        val now = at("2026-12-19T15:30")
+        val (from, to) = DateWindow.WEEKEND.range(now, zone)
+        assertEquals(now.toEpochMilli(), from)
+        assertEquals(ms("2026-12-21T00:00"), to)
+    }
+
+    @Test
+    fun `today ends at local midnight across a DST change`() {
+        // 2027-03-28 is the spring-forward day in Berlin (23 hours long).
+        val (_, to) = DateWindow.TODAY.range(at("2027-03-28T09:00"), zone)
+        assertEquals(ms("2027-03-29T00:00"), to)
+    }
+
+    @Test
+    fun `filter builds parameterised SQL and escapes LIKE wildcards`() {
+        val q = DiscoverFilter(country = "CY", freeOnly = true, text = "50%_off").toSql(at("2026-12-16T10:00"), zone)
+        val sql = q.sql
+        assertTrue(sql.contains("countryCode = ?"))
+        assertTrue(sql.contains("admissionType = 'free'"))
+        assertTrue(sql.contains("ESCAPE"))
+        assertFalse(sql.contains("50%_off"))
+        assertEquals(2 + 1 + 5, q.argCount) // now x2, country, 5 LIKE args
+    }
+
+    @Test
+    fun `newest sort orders by creation time`() {
+        val q = DiscoverFilter(sort = SortOrder.NEWEST).toSql(Instant.EPOCH, zone)
+        assertTrue(q.sql.contains("ORDER BY createdAt DESC"))
+    }
+}
