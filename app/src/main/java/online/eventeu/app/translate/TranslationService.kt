@@ -31,7 +31,9 @@ sealed interface TranslationOutcome {
  * The original text is never overwritten; translations are cached per listing version.
  */
 class TranslationService(private val cache: TranslationDao) {
-    private val models = RemoteModelManager.getInstance()
+    // Lazy: ML Kit is set up by its content provider, which may not have run yet (and does not
+    // run under Robolectric) when the app container is created.
+    private val models by lazy { RemoteModelManager.getInstance() }
 
     /** The reader's language: the language chosen in the app, else the device language. */
     fun targetLanguage(): String = Languages.current()
