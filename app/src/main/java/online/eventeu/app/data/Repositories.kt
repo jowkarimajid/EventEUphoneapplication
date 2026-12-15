@@ -1,0 +1,167 @@
+package online.eventeu.app.data
+
+import android.content.Context
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import online.eventeu.app.data.api.ApiJson
+import online.eventeu.app.data.api.CategoryDto
+import online.eventeu.app.data.api.CityDto
+import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.api.EventEuApi
+import online.eventeu.app.data.api.ListingDto
+import online.eventeu.app.data.api.ListingInputDto
+import online.eventeu.app.data.api.ListingQuery
+import online.eventeu.app.data.api.MetaDto
+import online.eventeu.app.data.api.ProfileDto
+import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.api.ReportInputDto
+import online.eventeu.app.data.api.SubcategoryDto
+import online.eventeu.app.data.api.UpdateReportInputDto
+import online.eventeu.app.data.api.UploadedImageDto
+import online.eventeu.app.data.auth.GoogleSignInClient
+import online.eventeu.app.data.auth.GoogleSignInResult
+import online.eventeu.app.data.auth.Session
+import online.eventeu.app.data.auth.SessionStore
+import online.eventeu.app.data.auth.parseInstantMillis
+import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.db.DiscoverFilter
+import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.db.ReferenceEntity
+import online.eventeu.app.data.db.toEntity
+import online.eventeu.app.data.db.toSql
+import java.time.Instant
+import java.time.ZoneId
+
+/** Countries, cities, categories and enumerations: fetched online, cached for offline use. */
+class ReferenceRepository(private val api: EventEuApi, private val db: AppDatabase) {
+    private val dao = db.reference()
+    @Volatile private var metaMemo: MetaDto? = null
+
+    private suspend fun <T> cached(key: String, ser: KSerializer<T>, maxAgeMs: Long, fetch: suspend () -> T): T {
+        val hit = dao.get(key)
+        val now = System.currentTimeMillis()
+        if (hit != null && now - hit.fetchedAt < maxAgeMs) {
+            runCatching { return ApiJson.decodeFromString(ser, hit.json) }
+        }
+        return try {
+            fetch().also { dao.put(ReferenceEntity(key, ApiJson.encodeToString(ser, it), now)) }
+        } catch (e: Exception) {
+            hit?.let { runCatching { ApiJson.decodeFromString(ser, it.json) }.getOrNull() } ?: throw e
+        }
+    }
+
+    suspend fun meta(): MetaDto = metaMemo ?: cached("meta", MetaDto.serializer(), HOUR) { api.meta() }.also { metaMemo = it }
+    suspend fun countries(): List<CountryDto> = cached("countries", ListSerializer(CountryDto.serializer()), DAY) { api.countries() }
+    suspend fun cities(country: String): List<CityDto> =
+        cached("cities:$country", ListSerializer(CityDto.serializer()), DAY) { api.cities(country) }
+    suspend fun categories(): List<CategoryDto> =
+        cached("categories", ListSerializer(CategoryDto.serializer()), HOUR) { api.categories() }.sortedBy { it.sortOrder }
+    suspend fun subcategories(categoryId: String): List<SubcategoryDto> =
+        cached("subcategories:$categoryId", ListSerializer(SubcategoryDto.serializer()), HOUR) { api.subcategories(categoryId) }
+            .sortedBy { it.sortOrder }
+
+    companion object {
+        private const val HOUR = 60L * 60 * 1000
+        private const val DAY = 24 * HOUR
+    }
+}
+
+class ListingRepository(private val api: EventEuApi, private val db: AppDatabase) {
+    private val dao = db.listings()
+
+    fun observe(filter: DiscoverFilter, zone: ZoneId = ZoneId.systemDefault()): Flow<List<ListingEntity>> =
+        dao.observe(filter.toSql(Instant.now(), zone))
+
+    fun observeListing(id: String): Flow<ListingEntity?> = dao.observeById(id)
+
+    /** Online discovery; results are cached so that they stay readable offline for a while. */
+    suspend fun fetch(query: ListingQuery): List<ListingEntity> {
+        val page = api.listings(query)
+        return cache(page.items)
+    }
+
+    suspend fun refreshListing(id: String): ListingEntity? = cache(listOf(api.listing(id))).firstOrNull()
+
+    /** Removes a listing that the server reports as gone (deleted or expired). */
+    suspend fun forget(id: String) = dao.deleteIds(listOf(id))
+
+    private suspend fun cache(items: List<ListingDto>): List<ListingEntity> {
+        val now = System.currentTimeMillis()
+        val entities = items.map { dto ->
+            val existing = dao.byId(dto.id)
+            dto.toEntity(synced = existing?.synced == true, now = now, resolveUrl = api::absoluteUrl)
+        }
+        dao.upsert(entities)
+        return entities
+    }
+
+    // --- publisher ---
+    suspend fun myListings(): List<ListingDto> = api.myListings()
+    suspend fun myListing(id: String): ListingDto = api.myListings().firstOrNull { it.id == id } ?: api.listing(id)
+    suspend fun create(input: ListingInputDto): ListingDto = api.createListing(input).also { cache(listOf(it)) }
+    suspend fun update(id: String, input: ListingInputDto): ListingDto = api.updateListing(id, input).also { cache(listOf(it)) }
+    suspend fun delete(id: String) {
+        api.deleteListing(id)
+        dao.deleteIds(listOf(id))
+    }
+    suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
+    suspend fun discardImage(id: String) = runCatching { api.deleteImage(id) }
+
+    // --- reports ---
+    suspend fun report(input: ReportInputDto) = api.report(input)
+    suspend fun updateReport(input: UpdateReportInputDto) = api.updateReport(input)
+
+    fun absoluteUrl(path: String?) = api.absoluteUrl(path)
+}
+
+class AuthRepository(
+    private val api: EventEuApi,
+    private val store: SessionStore,
+    private val reference: ReferenceRepository,
+) {
+    val session: StateFlow<Session?> = store.session
+
+    suspend fun signIn(activityContext: Context): Result<Session> {
+        val clientId = runCatching { reference.meta().googleClientId }.getOrDefault("")
+        val google = GoogleSignInClient(clientId)
+        return when (val r = google.signIn(activityContext)) {
+            is GoogleSignInResult.Success -> runCatching {
+                val login = api.loginWithGoogle(r.idToken, r.nonce)
+                Session(
+                    userId = login.user.id,
+                    email = login.user.email,
+                    displayName = login.user.displayName,
+                    accessToken = login.tokens.accessToken,
+                    accessExpiresAtMillis = parseInstantMillis(login.tokens.accessExpiresAt),
+                    refreshToken = login.tokens.refreshToken,
+                ).also(store::save)
+            }
+            GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled())
+            is GoogleSignInResult.Failed -> Result.failure(IllegalStateException(r.message))
+        }
+    }
+
+    suspend fun signOut(context: Context) {
+        store.current?.let { s -> runCatching { api.logout(s.refreshToken) } }
+        store.clear()
+        GoogleSignInClient("").clear(context)
+    }
+
+    suspend fun profile(): ProfileDto? = api.me().profile
+
+    suspend fun updateProfile(input: ProfileInputDto): ProfileDto {
+        val p = api.updateProfile(input)
+        store.current?.let { store.save(it.copy(displayName = p.displayName)) }
+        return p
+    }
+
+    suspend fun deleteAccount(context: Context) {
+        api.deleteAccount()
+        store.clear()
+        GoogleSignInClient("").clear(context)
+    }
+}
+
+class SignInCancelled : Exception("cancelled")

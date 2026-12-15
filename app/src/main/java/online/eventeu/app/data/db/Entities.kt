@@ -1,0 +1,92 @@
+package online.eventeu.app.data.db
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * Local copy of a public listing. Rows with [synced] = true belong to the offline scope
+ * (bootstrap + incremental sync); other rows are a short-lived cache of listings opened online.
+ */
+@Entity(
+    tableName = "listings",
+    indices = [
+        Index("countryCode", "startAt"),
+        Index("countryCode", "cityId"),
+        Index("expiresAt"),
+        Index("categoryId"),
+    ],
+)
+data class ListingEntity(
+    @PrimaryKey val id: String,
+    val slug: String,
+    val creatorType: String,
+    val lifecycle: String,
+    val listingType: String,
+    val categoryId: String,
+    val categoryName: String,
+    val subcategoryName: String?,
+    val customSubcategoryName: String?,
+    val title: String,
+    val description: String,
+    val languageCode: String,
+    val countryCode: String,
+    val countryName: String,
+    val cityId: String?,
+    val cityName: String?,
+    val locationName: String,
+    val address: String,
+    val latitude: Double?,
+    val longitude: Double?,
+    val startAt: Long?,
+    val endAt: Long?,
+    val timezone: String,
+    val attendanceType: String,
+    val admissionType: String,
+    val websiteUrl: String?,
+    val registrationUrl: String?,
+    val ticketUrl: String?,
+    val organizerName: String?,
+    val publisherName: String,
+    val imageUrl: String?,
+    val imageWidth: Int,
+    val imageHeight: Int,
+    val tags: String,
+    val expiresAt: Long?,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val occurrenceId: String?,
+    val synced: Boolean,
+    val cachedAt: Long,
+) {
+    val isAdminPublished get() = creatorType == "admin"
+}
+
+/** Offline scope and cursor per country (spec §18). The cursor advances only after a fully applied batch. */
+@Entity(tableName = "sync_state")
+data class SyncStateEntity(
+    @PrimaryKey val countryCode: String,
+    val cityId: String?,
+    val cursor: Long?,
+    val bootstrapComplete: Boolean,
+    val lastSyncedAt: Long,
+)
+
+/** On-device translations, keyed by the listing's last update so edits invalidate them. */
+@Entity(tableName = "translations", primaryKeys = ["listingId", "targetLanguage"])
+data class TranslationEntity(
+    val listingId: String,
+    val targetLanguage: String,
+    val sourceLanguage: String,
+    val sourceUpdatedAt: Long,
+    val title: String,
+    val description: String,
+)
+
+/** Cached reference data (countries, cities, categories, meta) as JSON. */
+@Entity(tableName = "reference_cache")
+data class ReferenceEntity(
+    @PrimaryKey val key: String,
+    val json: String,
+    val fetchedAt: Long,
+)

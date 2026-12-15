@@ -1,0 +1,225 @@
+package online.eventeu.app.ui.publish
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import online.eventeu.app.EventEuApp
+import online.eventeu.app.data.api.ApiException
+import online.eventeu.app.data.api.CategoryDto
+import online.eventeu.app.data.api.CityDto
+import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.api.MetaDto
+import online.eventeu.app.data.api.SubcategoryDto
+import online.eventeu.app.data.image.ImagePreparer
+import online.eventeu.app.data.image.ImageTooSmallException
+import java.time.Instant
+import java.util.Locale
+
+data class PublishUi(
+    val draft: Draft = Draft(),
+    val step: Step = Step.TYPE,
+    val errors: Map<String, DraftError> = emptyMap(),
+    /** Messages from the server (field -> message) after a rejected submit. */
+    val serverErrors: Map<String, String> = emptyMap(),
+    val meta: MetaDto? = null,
+    val categories: List<CategoryDto> = emptyList(),
+    val subcategories: List<SubcategoryDto> = emptyList(),
+    val countries: List<CountryDto> = emptyList(),
+    val cities: List<CityDto> = emptyList(),
+    val loading: Boolean = true,
+    val uploading: Boolean = false,
+    val imageError: String? = null,
+    val submitting: Boolean = false,
+    val submitError: String? = null,
+    val publishedId: String? = null,
+)
+
+class PublishViewModel(app: Application) : AndroidViewModel(app) {
+    private val c = (app as EventEuApp).container
+    private val _ui = MutableStateFlow(PublishUi())
+    val ui: StateFlow<PublishUi> = _ui
+    val session = c.auth.session
+
+    /** Images uploaded in this flow but not (yet) attached; deleted if the user abandons them. */
+    private val pendingUploads = mutableSetOf<String>()
+
+    init {
+        viewModelScope.launch {
+            val meta = runCatching { c.reference.meta() }.getOrNull()
+            val cats = runCatching { c.reference.categories() }.getOrDefault(emptyList())
+            val countries = runCatching { c.reference.countries() }.getOrDefault(emptyList())
+            val s = c.settings.settings.first()
+            val uiLang = Locale.getDefault().language
+            val lang = meta?.languages?.firstOrNull { it.code == uiLang }?.code ?: "en"
+            _ui.update {
+                it.copy(
+                    meta = meta, categories = cats, countries = countries, loading = false,
+                    draft = it.draft.copy(
+                        languageCode = lang,
+                        countryCode = s.country.orEmpty(),
+                        countryName = s.countryName.orEmpty(),
+                        cityId = s.cityId.orEmpty(),
+                        cityName = s.cityName.orEmpty(),
+                    ),
+                )
+            }
+            s.country?.let { loadCities(it) }
+        }
+    }
+
+    /** Opens one of the publisher's listings for editing. */
+    fun loadForEdit(id: String) {
+        if (_ui.value.draft.editingId == id) return
+        viewModelScope.launch {
+            runCatching { c.listings.myListing(id) }.onSuccess { l ->
+                val draft = Draft.from(l, c.listings.absoluteUrl(l.image?.url))
+                val cat = _ui.value.categories.firstOrNull { it.id == draft.categoryId }
+                _ui.update { it.copy(draft = draft.copy(categoryIsOther = cat?.isOther == true), step = Step.TYPE) }
+                loadSubcategories(draft.categoryId)
+                loadCities(draft.countryCode)
+            }.onFailure { e -> _ui.update { it.copy(submitError = e.message) } }
+        }
+    }
+
+    fun edit(transform: (Draft) -> Draft) = _ui.update { it.copy(draft = transform(it.draft), errors = emptyMap()) }
+
+    fun selectCategory(cat: CategoryDto) {
+        edit { it.copy(categoryId = cat.id, categoryIsOther = cat.isOther, subcategoryId = "", subcategoryIsOther = false) }
+        loadSubcategories(cat.id)
+    }
+
+    fun selectSubcategory(sub: SubcategoryDto?) =
+        edit { it.copy(subcategoryId = sub?.id.orEmpty(), subcategoryIsOther = sub?.isOther == true) }
+
+    fun selectCountry(country: CountryDto) {
+        edit { it.copy(countryCode = country.code, countryName = country.name, cityId = "", cityName = "") }
+        loadCities(country.code)
+    }
+
+    private fun loadSubcategories(categoryId: String) = viewModelScope.launch {
+        val subs = runCatching { c.reference.subcategories(categoryId) }.getOrDefault(emptyList())
+        _ui.update { u ->
+            val sub = subs.firstOrNull { it.id == u.draft.subcategoryId }
+            u.copy(subcategories = subs, draft = u.draft.copy(subcategoryIsOther = sub?.isOther == true))
+        }
+    }
+
+    private fun loadCities(country: String) = viewModelScope.launch {
+        if (country.isBlank()) return@launch
+        val cities = runCatching { c.reference.cities(country) }.getOrDefault(emptyList())
+        _ui.update { it.copy(cities = cities) }
+    }
+
+    private fun validate(step: Step?): Map<String, DraftError> {
+        val u = _ui.value
+        return DraftValidator.validate(
+            u.draft, step, Instant.now(),
+            u.meta?.maxFutureDays ?: 365,
+            u.meta?.expiryChoicesDays ?: listOf(7, 14, 30, 60, 90, 180, 365),
+        )
+    }
+
+    fun next() {
+        val errors = validate(_ui.value.step)
+        if (errors.isNotEmpty()) {
+            _ui.update { it.copy(errors = errors) }
+            return
+        }
+        val steps = Step.entries
+        _ui.update { it.copy(step = steps[minOf(steps.lastIndex, it.step.ordinal + 1)], errors = emptyMap()) }
+    }
+
+    fun back(): Boolean {
+        val s = _ui.value.step
+        if (s.ordinal == 0) return false
+        _ui.update { it.copy(step = Step.entries[s.ordinal - 1], errors = emptyMap()) }
+        return true
+    }
+
+    fun goTo(step: Step) = _ui.update { it.copy(step = step) }
+
+    fun attachImage(uri: Uri) {
+        _ui.update { it.copy(uploading = true, imageError = null) }
+        viewModelScope.launch {
+            try {
+                val bytes = ImagePreparer.prepare(getApplication<Application>().contentResolver, uri)
+                val img = c.listings.uploadImage(bytes)
+                pendingUploads += img.id
+                _ui.value.draft.imageId?.let { old -> discard(old) }
+                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), removeImage = false) }
+                _ui.update { it.copy(uploading = false) }
+            } catch (e: ImageTooSmallException) {
+                _ui.update { it.copy(uploading = false, imageError = "too_small") }
+            } catch (e: ApiException) {
+                _ui.update { it.copy(uploading = false, imageError = e.message) }
+            } catch (e: Exception) {
+                _ui.update { it.copy(uploading = false, imageError = "failed") }
+            }
+        }
+    }
+
+    fun removeImage() {
+        _ui.value.draft.imageId?.let(::discard)
+        edit { it.copy(imageId = null, imageUrl = null, removeImage = it.editingId != null) }
+    }
+
+    private fun discard(id: String) {
+        if (pendingUploads.remove(id)) viewModelScope.launch { c.listings.discardImage(id) }
+    }
+
+    fun submit() {
+        val errors = validate(null)
+        if (errors.isNotEmpty()) {
+            _ui.update { it.copy(errors = errors, step = DraftValidator.stepOf(errors.keys.first())) }
+            return
+        }
+        val d = _ui.value.draft
+        _ui.update { it.copy(submitting = true, submitError = null, serverErrors = emptyMap()) }
+        viewModelScope.launch {
+            try {
+                val saved = if (d.editingId == null) c.listings.create(d.toInput()) else c.listings.update(d.editingId, d.toInput())
+                d.imageId?.let { pendingUploads.remove(it) }
+                _ui.update { it.copy(submitting = false, publishedId = saved.id) }
+            } catch (e: ApiException) {
+                val firstField = e.fields.keys.firstOrNull()
+                _ui.update {
+                    it.copy(
+                        submitting = false,
+                        submitError = e.message,
+                        serverErrors = e.fields,
+                        step = firstField?.let(DraftValidator::stepOf) ?: it.step,
+                    )
+                }
+            }
+        }
+    }
+
+    /** Starts a new, empty listing after a successful publish. */
+    fun reset() {
+        val keep = _ui.value
+        pendingUploads.clear()
+        _ui.value = PublishUi(
+            meta = keep.meta, categories = keep.categories, countries = keep.countries, cities = keep.cities, loading = false,
+            draft = Draft(
+                languageCode = keep.draft.languageCode,
+                countryCode = keep.draft.countryCode, countryName = keep.draft.countryName,
+                cityId = keep.draft.cityId, cityName = keep.draft.cityName,
+            ),
+        )
+    }
+
+    override fun onCleared() {
+        // Abandoned uploads are deleted; the backend also cleans up orphans (spec §10.4).
+        val ids = pendingUploads.toList()
+        if (ids.isNotEmpty()) {
+            val app = getApplication<EventEuApp>()
+            app.appScope.launch { ids.forEach { c.listings.discardImage(it) } }
+        }
+    }
+}

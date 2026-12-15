@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws the UI; this theme only covers the window, splash and AppCompat. -->
+    <style name="Theme.EventEU" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/soft_background</item>
+        <item name="colorPrimary">@color/teal_accessible</item>
+        <item name="colorAccent">@color/teal_accessible</item>
+    </style>
+</resources>
