@@ -67,8 +67,15 @@ class TranslationService(private val cache: TranslationDao) {
     }
 
     /** Translates paragraph by paragraph to keep line breaks and stay within model limits. */
-    private suspend fun translateLong(translator: com.google.mlkit.nl.translate.Translator, text: String): String =
-        text.split("\n").joinToString("\n") { line -> if (line.isBlank()) line else translator.translate(line).await() }
+    private suspend fun translateLong(translator: com.google.mlkit.nl.translate.Translator, text: String): String {
+        // joinToString's lambda is not inline, so the suspending translate call needs a plain loop.
+        val out = StringBuilder()
+        text.split("\n").forEachIndexed { i, line ->
+            if (i > 0) out.append('\n')
+            out.append(if (line.isBlank()) line else translator.translate(line).await())
+        }
+        return out.toString()
+    }
 
     private suspend fun detectSource(listing: ListingEntity): String? {
         TranslateLanguage.fromLanguageTag(listing.languageCode)?.let { return it }
