@@ -297,7 +297,8 @@ data class ProfileInputDto(
 )
 
 @Serializable
-data class GoogleLoginInput(@SerialName("id_token") val idToken: String, val nonce: String? = null)
+/** The nonce is always sent: the server checks it against the ID token to stop token replay. */
+data class GoogleLoginInput(@SerialName("id_token") val idToken: String, val nonce: String)
 
 @Serializable
 data class RefreshInput(@SerialName("refresh_token") val refreshToken: String)

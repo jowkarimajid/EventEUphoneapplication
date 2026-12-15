@@ -37,13 +37,9 @@ object ImagePreparer {
         val (w, h) = scaledSize(decoded.width, decoded.height, MAX_DIMENSION)
         val matrix = Matrix().apply {
             postScale(w.toFloat() / decoded.width, h.toFloat() / decoded.height)
-            when (orientation) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
-                ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
-                ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
-                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
-                ExifInterface.ORIENTATION_FLIP_VERTICAL -> postScale(1f, -1f)
-            }
+            val fix = orientationFix(orientation)
+            if (fix.degrees != 0) postRotate(fix.degrees.toFloat())
+            if (fix.mirror) postScale(-1f, 1f)
         }
         val out = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
         if (out != decoded) decoded.recycle()
@@ -58,6 +54,21 @@ object ImagePreparer {
         } finally {
             out.recycle()
         }
+    }
+
+    /** How to turn a stored image upright: rotate clockwise by [degrees], then mirror left-right if [mirror]. */
+    data class OrientationFix(val degrees: Int, val mirror: Boolean)
+
+    /** All eight EXIF orientation values (1 to 8); anything else is treated as upright. */
+    fun orientationFix(exifOrientation: Int): OrientationFix = when (exifOrientation) {
+        2 -> OrientationFix(0, true) // FLIP_HORIZONTAL
+        3 -> OrientationFix(180, false) // ROTATE_180
+        4 -> OrientationFix(180, true) // FLIP_VERTICAL
+        5 -> OrientationFix(90, true) // TRANSPOSE
+        6 -> OrientationFix(90, false) // ROTATE_90
+        7 -> OrientationFix(270, true) // TRANSVERSE
+        8 -> OrientationFix(270, false) // ROTATE_270
+        else -> OrientationFix(0, false) // NORMAL or UNDEFINED
     }
 
     /** Largest power-of-two subsampling that keeps the longest side >= [max]. */

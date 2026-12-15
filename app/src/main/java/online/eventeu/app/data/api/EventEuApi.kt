@@ -106,7 +106,7 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     }
 
     // --- auth and account ---
-    suspend fun loginWithGoogle(idToken: String, nonce: String?): LoginResponse =
+    suspend fun loginWithGoogle(idToken: String, nonce: String): LoginResponse =
         post(url("auth", "google"), GoogleLoginInput(idToken, nonce), GoogleLoginInput.serializer(), LoginResponse.serializer())
 
     suspend fun logout(refreshToken: String) {

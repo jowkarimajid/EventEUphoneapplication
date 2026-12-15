@@ -1,6 +1,8 @@
 package online.eventeu.app.data.api
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -126,5 +128,20 @@ class EventEuApiTest {
         assertEquals("$base/media/a.jpg", api.absoluteUrl("/media/a.jpg"))
         assertEquals("https://cdn.example/a.jpg", api.absoluteUrl("https://cdn.example/a.jpg"))
         assertNull(api.absoluteUrl(""))
+    }
+
+    @Test
+    fun `google login always sends the nonce`() = runTest {
+        respond(200, """
+            {"data":{"tokens":{"access_token":"a","access_expires_at":"2026-12-15T17:00:00Z",
+              "refresh_token":"r","refresh_expires_at":"2027-01-15T16:00:00Z"},"user":{"id":"u1"}}}
+        """.trimIndent())
+
+        api.loginWithGoogle("id-token", "n0nce")
+
+        val body = server.takeRequest().body.readUtf8()
+        val json = ApiJson.parseToJsonElement(body).jsonObject
+        assertEquals("id-token", json["id_token"]!!.jsonPrimitive.content)
+        assertEquals("n0nce", json["nonce"]!!.jsonPrimitive.content)
     }
 }
