@@ -2,6 +2,7 @@ package online.eventeu.app.data
 
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
@@ -26,6 +27,7 @@ import online.eventeu.app.data.auth.GoogleSignInResult
 import online.eventeu.app.data.auth.Session
 import online.eventeu.app.data.auth.SessionStore
 import online.eventeu.app.data.auth.parseInstantMillis
+import online.eventeu.app.data.auth.signInNonce
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
@@ -48,6 +50,8 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
         }
         return try {
             fetch().also { dao.put(ReferenceEntity(key, ApiJson.encodeToString(ser, it), now)) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             hit?.let { runCatching { ApiJson.decodeFromString(ser, it.json) }.getOrNull() } ?: throw e
         }
@@ -117,7 +121,7 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
         Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
     }
     suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
-    suspend fun discardImage(id: String) = runCatching { api.deleteImage(id) }
+    suspend fun discardImage(id: String) = resultOf { api.deleteImage(id) }
 
     // --- reports ---
     suspend fun report(input: ReportInputDto) = api.report(input)
@@ -134,10 +138,19 @@ class AuthRepository(
     val session: StateFlow<Session?> = store.session
 
     suspend fun signIn(activityContext: Context): Result<Session> {
-        val clientId = runCatching { reference.meta().googleClientId }.getOrDefault("")
+        val clientId = resultOf { reference.meta().googleClientId }.getOrDefault("")
         val google = GoogleSignInClient(clientId)
-        return when (val r = google.signIn(activityContext)) {
-            is GoogleSignInResult.Success -> runCatching {
+        // A fresh server-issued nonce for every attempt: it works once and expires, so a captured
+        // ID token cannot be replayed.
+        val nonce = try {
+            signInNonce(fetch = { api.googleNonce().nonce }, local = GoogleSignInClient::localNonce)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+        return when (val r = google.signIn(activityContext, nonce)) {
+            is GoogleSignInResult.Success -> resultOf {
                 val login = api.loginWithGoogle(r.idToken, r.nonce)
                 Session(
                     userId = login.user.id,
@@ -154,7 +167,7 @@ class AuthRepository(
     }
 
     suspend fun signOut(context: Context) {
-        store.current?.let { s -> runCatching { api.logout(s.refreshToken) } }
+        store.current?.let { s -> resultOf { api.logout(s.refreshToken) } }
         store.clear()
         GoogleSignInClient("").clear(context)
     }

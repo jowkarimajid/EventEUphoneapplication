@@ -19,8 +19,9 @@ import online.eventeu.app.data.api.MetaDto
 import online.eventeu.app.data.api.SubcategoryDto
 import online.eventeu.app.data.image.ImagePreparer
 import online.eventeu.app.data.image.ImageTooSmallException
-import java.time.Instant
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.i18n.Languages
+import java.time.Instant
 
 data class PublishUi(
     val draft: Draft = Draft(),
@@ -54,9 +55,9 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            val meta = runCatching { c.reference.meta() }.getOrNull()
-            val cats = runCatching { c.reference.categories() }.getOrDefault(emptyList())
-            val countries = runCatching { c.reference.countries() }.getOrDefault(emptyList())
+            val meta = resultOf { c.reference.meta() }.getOrNull()
+            val cats = resultOf { c.reference.categories() }.getOrDefault(emptyList())
+            val countries = resultOf { c.reference.countries() }.getOrDefault(emptyList())
             val s = c.settings.settings.first()
             // Any language may be used; default to the language the user reads the app in.
             val lang = Languages.current()
@@ -80,7 +81,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     fun loadForEdit(id: String) {
         if (_ui.value.draft.editingId == id) return
         viewModelScope.launch {
-            runCatching { c.listings.myListing(id) }.onSuccess { l ->
+            resultOf { c.listings.myListing(id) }.onSuccess { l ->
                 val draft = Draft.from(l, c.listings.absoluteUrl(l.image?.url))
                 val cat = _ui.value.categories.firstOrNull { it.id == draft.categoryId }
                 _ui.update { it.copy(draft = draft.copy(categoryIsOther = cat?.isOther == true), step = Step.TYPE) }
@@ -106,7 +107,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun loadSubcategories(categoryId: String) = viewModelScope.launch {
-        val subs = runCatching { c.reference.subcategories(categoryId) }.getOrDefault(emptyList())
+        val subs = resultOf { c.reference.subcategories(categoryId) }.getOrDefault(emptyList())
         _ui.update { u ->
             val sub = subs.firstOrNull { it.id == u.draft.subcategoryId }
             u.copy(subcategories = subs, draft = u.draft.copy(subcategoryIsOther = sub?.isOther == true))
@@ -115,7 +116,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loadCities(country: String) = viewModelScope.launch {
         if (country.isBlank()) return@launch
-        val cities = runCatching { c.reference.cities(country) }.getOrDefault(emptyList())
+        val cities = resultOf { c.reference.cities(country) }.getOrDefault(emptyList())
         _ui.update { it.copy(cities = cities) }
     }
 
@@ -161,6 +162,8 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(uploading = false, imageError = "too_small") }
             } catch (e: ApiException) {
                 _ui.update { it.copy(uploading = false, imageError = e.message) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _ui.update { it.copy(uploading = false, imageError = "failed") }
             }

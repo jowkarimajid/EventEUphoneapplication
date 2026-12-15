@@ -23,16 +23,17 @@ import online.eventeu.app.data.SettingsStore
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.EventEuApi
-import online.eventeu.app.ui.components.localName
 import online.eventeu.app.data.auth.AuthInterceptor
 import online.eventeu.app.data.auth.RefreshAuthenticator
 import online.eventeu.app.data.auth.SessionStore
 import online.eventeu.app.data.auth.TokenRefresher
 import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.ApiSyncRemote
 import online.eventeu.app.data.sync.SyncEngine
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.translate.TranslationService
+import online.eventeu.app.ui.components.localName
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -86,7 +87,7 @@ class EventEuApp : Application(), Configuration.Provider, SingletonImageLoader.F
         container = AppContainer(this)
         SyncWorker.schedulePeriodic(this)
         // Local expiry cleanup must also work offline.
-        appScope.launch { runCatching { container.syncEngine.cleanupExpired() } }
+        appScope.launch { resultOf { container.syncEngine.cleanupExpired() } }
     }
 
     override val workManagerConfiguration: Configuration

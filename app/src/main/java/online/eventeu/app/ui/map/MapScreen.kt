@@ -34,6 +34,7 @@ import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MapMarkerDto
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.parseTime
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.admissionLabel
@@ -69,7 +70,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(Unit) {
-        styleUrl = runCatching { c.reference.meta().map.styleUrl }.getOrNull().orEmpty()
+        styleUrl = resultOf { c.reference.meta().map.styleUrl }.getOrNull().orEmpty()
         loaded = true
     }
 
@@ -96,7 +97,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
                 val target = when {
                     focusLat != null && focusLng != null -> LatLng(focusLat, focusLng) to 14.0
                     else -> {
-                        val city = s.country?.let { cc -> runCatching { c.reference.cities(cc) }.getOrNull()?.firstOrNull { it.id == s.cityId } }
+                        val city = s.country?.let { cc -> resultOf { c.reference.cities(cc) }.getOrNull()?.firstOrNull { it.id == s.cityId } }
                         if (city?.latitude != null && city.longitude != null) LatLng(city.latitude, city.longitude) to 11.0
                         else LatLng(50.0, 10.0) to 3.5 // Europe
                     }
@@ -149,7 +150,7 @@ private fun MapMarkerDto.toFeature(): Feature =
 private suspend fun loadMarkers(c: online.eventeu.app.AppContainer, map: MapLibreMap): Pair<List<MapMarkerDto>, Boolean> {
     val b = map.projection.visibleRegion.latLngBounds
     val bbox = doubleArrayOf(b.longitudeWest, b.latitudeSouth, b.longitudeEast, b.latitudeNorth)
-    return runCatching {
+    return resultOf {
         val r = c.api.mapListings(ListingQuery(timezone = ZoneId.systemDefault().id), bbox)
         r.items to r.truncated
     }.getOrElse {

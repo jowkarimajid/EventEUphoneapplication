@@ -7,10 +7,12 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.TranslationDao
 import online.eventeu.app.data.db.TranslationEntity
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.i18n.Languages
 
 sealed interface TranslationOutcome {
@@ -57,6 +59,8 @@ class TranslationService(private val cache: TranslationDao) {
             } finally {
                 translator.close()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             TranslationOutcome.Failed(e.message ?: "translation failed")
         }
@@ -72,6 +76,8 @@ class TranslationService(private val cache: TranslationDao) {
         return try {
             val tag = client.identifyLanguage(listing.title + "\n" + listing.description.take(500)).await()
             if (tag == "und") null else TranslateLanguage.fromLanguageTag(tag)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         } finally {
@@ -81,5 +87,5 @@ class TranslationService(private val cache: TranslationDao) {
 
     private suspend fun isDownloaded(lang: String): Boolean =
         lang == TranslateLanguage.ENGLISH ||
-            runCatching { models.isModelDownloaded(TranslateRemoteModel.Builder(lang).build()).await() }.getOrDefault(false)
+            resultOf { models.isModelDownloaded(TranslateRemoteModel.Builder(lang).build()).await() }.getOrDefault(false)
 }

@@ -15,6 +15,7 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ReportInputDto
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.translate.TranslationOutcome
 
 sealed interface TranslationUi {
@@ -77,7 +78,7 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
     fun toggleOriginal() { showOriginal.value = !showOriginal.value }
 
     /** Ordinary report (spec §8). Reports enter moderation and never change the listing directly. */
-    suspend fun report(reason: String, explanation: String): Result<Unit> = runCatching {
+    suspend fun report(reason: String, explanation: String): Result<Unit> = resultOf {
         c.listings.report(ReportInputDto(id, reason, explanation.ifBlank { null }))
         Unit
     }

@@ -1,6 +1,7 @@
 package online.eventeu.app.data.auth
 
 import android.content.Context
+import android.util.Base64
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -11,8 +12,8 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import online.eventeu.app.data.resultOf
 import java.security.SecureRandom
-import android.util.Base64
 
 sealed interface GoogleSignInResult {
     data class Success(val idToken: String, val nonce: String) : GoogleSignInResult
@@ -28,10 +29,13 @@ sealed interface GoogleSignInResult {
  */
 class GoogleSignInClient(private val serverClientId: String) {
 
-    suspend fun signIn(activityContext: Context): GoogleSignInResult {
+    /**
+     * Shows the Google account chooser. [nonce] must be the one-time nonce issued by the server
+     * (POST /api/v1/auth/nonce); Google embeds it in the ID token and the server checks it.
+     */
+    suspend fun signIn(activityContext: Context, nonce: String): GoogleSignInResult {
         if (serverClientId.isBlank()) return GoogleSignInResult.Failed("Google Sign-In is not configured on the server")
         val manager = CredentialManager.create(activityContext)
-        val nonce = newNonce()
         // First try accounts already used with the app, then the full account chooser.
         val quick = GetGoogleIdOption.Builder()
             .setServerClientId(serverClientId)
@@ -67,11 +71,14 @@ class GoogleSignInClient(private val serverClientId: String) {
     }
 
     suspend fun clear(context: Context) {
-        runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+        resultOf { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
     }
 
-    private fun newNonce(): String {
-        val bytes = ByteArray(24).also { SecureRandom().nextBytes(it) }
-        return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+    companion object {
+        /** Only for servers that predate POST /api/v1/auth/nonce. */
+        fun localNonce(): String {
+            val bytes = ByteArray(24).also { SecureRandom().nextBytes(it) }
+            return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        }
     }
 }
