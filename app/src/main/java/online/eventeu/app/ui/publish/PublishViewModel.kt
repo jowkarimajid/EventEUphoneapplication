@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -37,6 +38,8 @@ data class PublishUi(
     val imageError: String? = null,
     val submitting: Boolean = false,
     val submitError: String? = null,
+    /** Submit failed for a reason other than a server answer; the screen shows a generic error. */
+    val submitFailed: Boolean = false,
     val publishedId: String? = null,
 )
 
@@ -180,7 +183,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val d = _ui.value.draft
-        _ui.update { it.copy(submitting = true, submitError = null, serverErrors = emptyMap()) }
+        _ui.update { it.copy(submitting = true, submitError = null, submitFailed = false, serverErrors = emptyMap()) }
         viewModelScope.launch {
             try {
                 val saved = if (d.editingId == null) c.listings.create(d.toInput()) else c.listings.update(d.editingId, d.toInput())
@@ -196,6 +199,12 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                         step = firstField?.let(DraftValidator::stepOf) ?: it.step,
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Anything else (for example a malformed response) must not crash the app
+                // or leave the Publish button stuck in "submitting".
+                _ui.update { it.copy(submitting = false, submitFailed = true, serverErrors = emptyMap()) }
             }
         }
     }

@@ -176,8 +176,8 @@ fun PublishScreen(
                 Step.PREVIEW -> {
                     Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
                     ListingCard(d.toPreview(ui), onClick = {})
-                    if (ui.serverErrors.isNotEmpty() || ui.submitError != null) {
-                        Text(ui.submitError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                    if (ui.serverErrors.isNotEmpty() || ui.submitError != null || ui.submitFailed) {
+                        Text(ui.submitError ?: stringResource(R.string.error_generic), color = MaterialTheme.colorScheme.error)
                         ui.serverErrors.forEach { (k, v) ->
                             TextButton(onClick = { vm.goTo(DraftValidator.stepOf(k)) }) { Text("$k: $v") }
                         }
