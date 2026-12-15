@@ -1,5 +1,6 @@
 package online.eventeu.app.data
 
+import online.eventeu.app.BuildConfig
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -138,7 +139,10 @@ class AuthRepository(
     val session: StateFlow<Session?> = store.session
 
     suspend fun signIn(activityContext: Context): Result<Session> {
+        // The server's value wins, so the client can be rotated without an app update; the built-in
+        // web client ID covers a server that does not report one yet.
         val clientId = resultOf { reference.meta().googleClientId }.getOrDefault("")
+            .ifBlank { BuildConfig.GOOGLE_SERVER_CLIENT_ID }
         val google = GoogleSignInClient(clientId)
         // A fresh server-issued nonce for every attempt: it works once and expires, so a captured
         // ID token cannot be replayed.

@@ -71,7 +71,7 @@ eventeu.apiBaseUrl=https://eventeu.online
 
 اگر هیچ چیزی تنظیم نکنید، اپ به `https://eventeu.online` وصل می‌شود و فقط تبلیغات آزمایشی گوگل را نشان می‌دهد. این برای آزمایش کافی است.
 
-**شناسه ورود با گوگل (Google Client ID) در اپ تنظیم نمی‌شود.** اپ آن را هنگام اجرا از سرور می‌گیرد (`/api/v1/meta`). کارهای لازم در بخش ۶ آمده است.
+**شناسه ورود با گوگل:** اپ شناسه را هنگام اجرا از سرور می‌گیرد (`/api/v1/meta`). اگر سرور شناسه‌ای نفرستد، از شناسه کلاینت وب پروژه eventeu استفاده می‌کند (`887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com`، قابل تغییر با `eventeu.googleServerClientId`). رمز (client secret) هرگز در اپ قرار نمی‌گیرد. کارهای لازم در بخش ۶ آمده است.
 
 ---
 
@@ -140,6 +140,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 <div dir="rtl">
+
+   - کلاینت Android فعلی پروژه: `887907974698-26k72upd87dscnsjgjng8jc3ufqd51kl.apps.googleusercontent.com`. نام بسته و SHA-1 آن باید با نسخه‌ای که نصب می‌کنید یکی باشد. نسخه‌ای که با Android Studio نصب می‌شود نام بسته `online.eventeu.app.debug` دارد.
 
 2. روی سرور، در متغیر `EVENTEU_GOOGLE_CLIENT_IDS`، **Client ID وب باید اولین مقدار باشد**. اپ توکن را برای همین شناسه درخواست می‌کند.
 
