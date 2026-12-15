@@ -25,6 +25,7 @@ import online.eventeu.app.data.db.DateWindow
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.SortOrder
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.onlineFlow
 import java.time.ZoneId
 
@@ -66,7 +67,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
-        viewModelScope.launch { _categories.value = runCatching { c.reference.categories() }.getOrDefault(emptyList()) }
+        viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
         viewModelScope.launch {
             settings.map { it?.country to it?.cityId }.distinctUntilChanged()
                 .collect { (country, _) -> if (country != null) refresh() }
@@ -106,7 +107,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         }
         val s = settings.value
         val ui = _ui.value
-        _remote.value = runCatching {
+        _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
                     q = text,

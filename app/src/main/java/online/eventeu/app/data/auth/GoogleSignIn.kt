@@ -1,6 +1,7 @@
 package online.eventeu.app.data.auth
 
 import android.content.Context
+import android.util.Base64
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -11,8 +12,8 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import online.eventeu.app.data.resultOf
 import java.security.SecureRandom
-import android.util.Base64
 
 sealed interface GoogleSignInResult {
     data class Success(val idToken: String, val nonce: String) : GoogleSignInResult
@@ -70,7 +71,7 @@ class GoogleSignInClient(private val serverClientId: String) {
     }
 
     suspend fun clear(context: Context) {
-        runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+        resultOf { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
     }
 
     companion object {

@@ -41,12 +41,13 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
+import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
-import online.eventeu.app.ui.publish.Dropdown
-import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.publish.DraftValidator
+import online.eventeu.app.ui.publish.Dropdown
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -102,7 +103,7 @@ fun AccountScreen() {
 
     LaunchedEffect(session?.userId) {
         if (session != null) {
-            runCatching { c.auth.profile() }.getOrNull()?.let {
+            resultOf { c.auth.profile() }.getOrNull()?.let {
                 displayName = it.displayName
                 bio = it.bio
                 websiteUrl = it.websiteUrl.orEmpty()
@@ -130,7 +131,7 @@ fun AccountScreen() {
                 scope.launch {
                     // Send every profile field: the backend replaces the whole profile, so an omitted
                     // website would be cleared.
-                    message = runCatching { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
+                    message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
                         .fold({ saved }, { it.message ?: generic })
                 }
             }) { Text(stringResource(R.string.save)) }
@@ -192,7 +193,7 @@ fun AccountScreen() {
             confirmButton = {
                 TextButton(enabled = typed.trim().equals(word, ignoreCase = true), onClick = {
                     confirmDelete = false
-                    scope.launch { message = runCatching { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
+                    scope.launch { message = resultOf { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },

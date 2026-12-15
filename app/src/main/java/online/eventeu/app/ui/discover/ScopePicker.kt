@@ -28,6 +28,7 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.localName
 
 /**
@@ -47,13 +48,13 @@ fun ScopePickerDialog(
     var error by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        countries = runCatching { container.reference.countries() }.onFailure { error = true }.getOrNull()
+        countries = resultOf { container.reference.countries() }.onFailure { error = true }.getOrNull()
     }
     LaunchedEffect(country) {
         val c = country ?: return@LaunchedEffect
         cities = null
         query = ""
-        cities = runCatching { container.reference.cities(c.code) }.getOrDefault(emptyList())
+        cities = resultOf { container.reference.cities(c.code) }.getOrDefault(emptyList())
     }
 
     AlertDialog(

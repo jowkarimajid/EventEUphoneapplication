@@ -50,6 +50,8 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
         }
         return try {
             fetch().also { dao.put(ReferenceEntity(key, ApiJson.encodeToString(ser, it), now)) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             hit?.let { runCatching { ApiJson.decodeFromString(ser, it.json) }.getOrNull() } ?: throw e
         }
@@ -119,7 +121,7 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
         Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
     }
     suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
-    suspend fun discardImage(id: String) = runCatching { api.deleteImage(id) }
+    suspend fun discardImage(id: String) = resultOf { api.deleteImage(id) }
 
     // --- reports ---
     suspend fun report(input: ReportInputDto) = api.report(input)
@@ -136,7 +138,7 @@ class AuthRepository(
     val session: StateFlow<Session?> = store.session
 
     suspend fun signIn(activityContext: Context): Result<Session> {
-        val clientId = runCatching { reference.meta().googleClientId }.getOrDefault("")
+        val clientId = resultOf { reference.meta().googleClientId }.getOrDefault("")
         val google = GoogleSignInClient(clientId)
         // A fresh server-issued nonce for every attempt: it works once and expires, so a captured
         // ID token cannot be replayed.
@@ -148,7 +150,7 @@ class AuthRepository(
             return Result.failure(e)
         }
         return when (val r = google.signIn(activityContext, nonce)) {
-            is GoogleSignInResult.Success -> runCatching {
+            is GoogleSignInResult.Success -> resultOf {
                 val login = api.loginWithGoogle(r.idToken, r.nonce)
                 Session(
                     userId = login.user.id,
@@ -165,7 +167,7 @@ class AuthRepository(
     }
 
     suspend fun signOut(context: Context) {
-        store.current?.let { s -> runCatching { api.logout(s.refreshToken) } }
+        store.current?.let { s -> resultOf { api.logout(s.refreshToken) } }
         store.clear()
         GoogleSignInClient("").clear(context)
     }
