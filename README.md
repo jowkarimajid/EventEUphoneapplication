@@ -20,9 +20,12 @@ ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
 | §12 maps | MapLibre Native; the style URL comes from the backend (`map.style_url`), tiles load directly from the provider; viewport-bounded `map/listings`; tap to choose a point when publishing (no GPS permission, no reverse geocoding); directions open an external app |
 | §13.3 translation | ML Kit on device. Auto-translates when the language model is already on the phone; otherwise a Translate button downloads it once (~30 MB). Original text is never overwritten, "Show original" is always available, translations are cached per listing version, and "Report incorrect translation" files a report |
 | §3.2–3.3 ads | UMP consent is gathered first; the Mobile Ads SDK starts only when UMP allows ads. Native ads every 6 cards in Discover (labelled "Advertisement"); `BannerAd` is available for other placements. No interstitials yet |
-| §13.5 / §21.9 | English and Persian UI (RTL), per-app language switch, locale-aware dates, 48 dp targets from Material 3, screen-reader labels, palette contrast checked (see `ui/theme/Theme.kt`) |
+| §13.5 / §21.9 | UI in English (default) plus German, French, Spanish, Italian, Persian, Arabic, Russian, Chinese and Hindi, with RTL layout for Persian and Arabic; per-app language switch; listings can be published in any language (English not required) and are translated on the device into the reader's app language; locale-aware dates, 48 dp targets from Material 3, screen-reader labels, palette contrast checked (see `ui/theme/Theme.kt`) |
 
 ## Build
+
+Step-by-step install guide in Persian: [docs/INSTALL_fa.md](docs/INSTALL_fa.md).
+
 
 Requirements: JDK 17+, Android SDK with platform 36 (`ANDROID_HOME` or `local.properties`).
 
@@ -88,3 +91,7 @@ real phones (spec §28.4).
 - Choice of production tile provider (shared open decision with the website).
 - Legal review of privacy policy, data safety form and consent configuration.
 - Play Console listing, signing key, app links, and device/performance testing.
+
+## Translations
+
+UI strings are generated, not edited by hand: English and Persian live in `tools/i18n/strings.py`, other languages in `tools/i18n/tr/<lang>.txt` (`key|text`). Run `python3 tools/i18n/strings.py app/src/main/res` after changing them; the script fails if a language is missing a key or a `%1$s`-style placeholder. The non-English, non-Persian translations were machine-written and should get a native-speaker review before release.

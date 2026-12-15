@@ -1,0 +1,205 @@
+nav_discover|Обзор
+nav_map|Карта
+nav_publish|Опубликовать
+nav_my_listings|Мои объявления
+nav_account|Аккаунт
+discover_search_hint|Поиск событий, городов, категорий
+chip_all|Все
+chip_today|Сегодня
+chip_weekend|В эти выходные
+chip_free|Бесплатный вход
+chip_gatherings|Встречи
+chip_announcements|Объявления
+section_upcoming|Предстоящие
+section_latest|Новые
+choose_location|Выберите страну и город
+choose_country|Выберите страну
+choose_city|Выберите город
+all_cities|Все города
+filter_list|Фильтр
+no_scope_title|Где вы ищете?
+no_scope_hint|Выберите страну и, при желании, город. Их события сохранятся на телефоне, чтобы смотреть их без интернета.
+offline_banner|Нет подключения. Показаны сохранённые объявления.
+sync_failed|Не удалось обновить объявления. Показаны сохранённые данные.
+last_synced|Обновлено %1$s
+sync_now|Обновить сейчас
+no_results|Объявления не найдены
+no_results_hint|Попробуйте другой фильтр, категорию или город.
+no_results_offline|Для этого фильтра ничего не сохранено. Подключитесь к интернету, чтобы загрузить больше.
+retry|Повторить
+ad_label|Реклама
+type_event|Событие
+type_announcement|Объявление
+type_gathering|Встреча
+type_call_for_participation|Приглашение к участию
+admission_free|Бесплатно
+admission_paid|Платно
+admission_donation|Пожертвование
+admission_invitation_only|Только по приглашению
+admission_not_applicable|Без входной платы
+attendance_in_person|Очно
+attendance_online|Онлайн
+attendance_hybrid|Очно и онлайн
+attendance_not_applicable|Формат участия не указан
+detail_published_by|Опубликовано: %1$s
+detail_organizer|Организатор: %1$s
+published_by_eventeu|Опубликовано EventEU
+expires_on|Показывается до %1$s
+detail_expired|Это объявление больше недоступно
+detail_expired_hint|Возможно, оно завершилось или было удалено автором.
+link_website|Сайт
+link_registration|Регистрация
+link_tickets|Билеты (внешний сайт)
+action_directions|Маршрут
+action_show_on_map|Показать на карте
+action_share|Поделиться
+action_report|Пожаловаться на объявление
+action_update_report|Сообщить об изменении события
+translate|Перевести
+translating|Перевод на устройстве…
+translated_from|Переведено на устройстве с языка: %1$s
+show_original|Показать оригинал
+show_translation|Показать перевод
+report_translation|Сообщить о неверном переводе
+translation_unavailable|Перевод для этого языка недоступен. Показан исходный текст.
+translation_download_hint|Языковая модель (около 30 МБ) загружается один раз, после чего перевод работает без интернета.
+report_title|Почему вы жалуетесь?
+report_explanation|Подробности (необязательно)
+report_submit|Отправить жалобу
+report_thanks|Спасибо. Наша команда проверит её.
+report_duplicate|Вы уже жаловались на это объявление.
+reason_fake_scam|Фейк или мошенничество
+reason_spam|Спам
+reason_inappropriate|Неприемлемый контент
+reason_illegal|Незаконный контент
+reason_privacy_violation|Нарушение конфиденциальности
+reason_harassment|Преследование
+reason_misleading_link|Вводящая в заблуждение ссылка
+reason_other|Другое
+update_report_title|Изменение события
+update_report_intro|Сообщите EventEU об изменении этого события. Наша команда проверит информацию, прежде чем что-либо менять.
+update_report_privacy|Ваши email и телефон видны только сотрудникам EventEU и используются только для проверки этого сообщения.
+update_report_sign_in_hint|Войдите через Google, чтобы сообщить об изменении события.
+update_change_type|Что изменилось?
+change_date_change|Изменилась дата
+change_time_change|Изменилось время
+change_venue_change|Изменилось место
+change_address_correction|Исправление адреса
+change_cancelled|Отменено
+change_no_longer_taking_place|Больше не проводится
+change_other_detail|Другая деталь
+change_new_information|Новая информация
+update_description|Опишите изменение
+proposed_date|Новые дата и время (если известны)
+update_report_thanks|Спасибо. EventEU рассмотрит ваше сообщение.
+field_email|Email
+field_phone|Телефон
+submit|Отправить
+sign_in_with_google|Войти через Google
+sign_in_to_publish|Войдите, чтобы публиковать. Публикация бесплатна и без ограничений.
+sign_in_my_listings|Войдите, чтобы видеть и управлять своими объявлениями.
+sign_in_benefits|Войдите, чтобы публиковать объявления и управлять ими. Для просмотра аккаунт не нужен.
+sign_in_privacy_note|Ваш email остаётся скрытым. В объявлениях виден только выбранный вами публичный псевдоним.
+sign_in_failed|Не удалось войти.
+signed_in_as|Вы вошли как %1$s (скрыто)
+public_profile|Публичный профиль автора
+public_profile_hint|Это имя отображается в ваших объявлениях. Это может быть человек, компания, организация или сообщество.
+display_name|Публичное имя
+bio|О себе (необязательно)
+save|Сохранить
+profile_saved|Профиль сохранён
+offline_area|Регион для офлайн-режима
+change|Изменить
+language|Язык приложения
+language_system|Как в системе
+auto_translate|Автоматически переводить объявления
+auto_translate_hint|Использует перевод на устройстве, если языковая модель уже загружена.
+privacy_settings|Настройки конфиденциальности рекламы
+privacy_policy|Политика конфиденциальности
+terms|Условия использования
+sign_out|Выйти
+delete_account|Удалить аккаунт
+delete_account_text|Ваш аккаунт, публичный профиль, объявления и изображения будут удалены безвозвратно.
+delete_account_type|Введите %1$s для подтверждения
+delete_confirm_word|УДАЛИТЬ
+version|Версия %1$s
+my_listings_empty|Вы ещё ничего не опубликовали
+my_listings_empty_hint|Публикация бесплатна и без ограничений.
+edit|Изменить
+delete|Удалить
+delete_confirm_title|Удалить объявление?
+delete_confirm_text|«%1$s» будет удалено безвозвратно.
+cancel|Отмена
+ok|ОК
+back|Назад
+next|Далее
+publish|Опубликовать
+save_changes|Сохранить изменения
+published_success|Ваше объявление опубликовано
+updated_success|Изменения сохранены
+view_listing|Открыть объявление
+step_type|Тип и категория
+step_text|Заголовок и описание
+step_date|Дата или срок показа
+step_location|Страна и город
+step_map|Место на карте (необязательно)
+step_links|Организатор и ссылки
+step_image|Изображение (необязательно)
+step_preview|Предпросмотр
+field_category|Категория
+field_subcategory|Подкатегория
+field_custom_subcategory|Опишите категорию
+field_title|Заголовок
+field_description|Описание
+field_language|Язык текста
+field_tags|Теги (необязательно)
+field_tags_hint|До 10, через запятую
+has_dates|У этого объявления есть дата события
+field_start_date|Дата начала
+field_start_time|Время начала
+field_end_date|Дата окончания
+field_end_time|Время окончания
+field_timezone|Часовой пояс
+field_expiry|Показывать объявление
+max_future_days|Событие может начаться не позднее чем через %1$d дней.
+field_attendance|Формат участия
+field_admission|Вход
+field_country|Страна
+field_city|Город
+field_location_name|Название места
+field_address|Адрес
+location_optional_hint|При желании отметьте точное место на карте. Без него объявление будет в списках, но не появится на карте.
+pick_on_map|Выбрать на карте
+pick_on_map_hint|Нажмите на карту, чтобы поставить метку
+use_this_location|Использовать это место
+clear_location|Убрать место
+field_organizer|Организатор (необязательно)
+field_website|Сайт (необязательно)
+field_registration|Ссылка на регистрацию (необязательно)
+field_tickets|Ссылка на внешние билеты (необязательно)
+field_tickets_hint|EventEU не продаёт билеты. Укажите ссылку на вашего продавца билетов.
+image_hint|Одно изображение на объявление. Перед загрузкой оно уменьшается, а данные о местоположении удаляются.
+add_image|Добавить изображение
+change_image|Заменить изображение
+remove_image|Удалить изображение
+image_too_small|Изображение слишком маленькое (минимум 200 × 200 пикселей).
+upload_failed|Не удалось загрузить. Попробуйте ещё раз.
+preview_hint|Так ваше объявление будет выглядеть в списках.
+error_required|Обязательное поле
+error_title_length|От 3 до 160 символов
+error_description_length|Не менее 10 символов
+error_end_before_start|Окончание должно быть позже начала
+error_start_in_past|Событие уже прошло
+error_url|Введите полную ссылку, начинающуюся с https://
+error_expiry|Выберите срок показа
+error_email|Введите корректный email
+error_generic|Что-то пошло не так. Попробуйте ещё раз.
+error_network|Нет подключения. Проверьте интернет.
+map_unavailable|Карта недоступна
+map_unavailable_hint|Картографический сервис ещё не настроен. Список по-прежнему доступен.
+map_truncated|Приблизьте карту, чтобы увидеть все объявления
+open_details|Подробнее
+@days.one|%1$d день
+@days.few|%1$d дня
+@days.many|%1$d дней
+@days.other|%1$d дня

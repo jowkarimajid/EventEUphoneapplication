@@ -1,0 +1,203 @@
+nav_discover|Entdecken
+nav_map|Karte
+nav_publish|Veröffentlichen
+nav_my_listings|Meine Einträge
+nav_account|Konto
+discover_search_hint|Events, Städte, Kategorien suchen
+chip_all|Alle
+chip_today|Heute
+chip_weekend|Dieses Wochenende
+chip_free|Freier Eintritt
+chip_gatherings|Treffen
+chip_announcements|Ankündigungen
+section_upcoming|Demnächst
+section_latest|Neueste
+choose_location|Land und Stadt wählen
+choose_country|Land wählen
+choose_city|Stadt wählen
+all_cities|Alle Städte
+filter_list|Filter
+no_scope_title|Wo möchtest du stöbern?
+no_scope_hint|Wähle ein Land und, wenn du willst, eine Stadt. Die Events werden auf deinem Handy gespeichert, damit du sie offline ansehen kannst.
+offline_banner|Du bist offline. Gespeicherte Einträge werden angezeigt.
+sync_failed|Einträge konnten nicht aktualisiert werden. Gespeicherte Daten werden angezeigt.
+last_synced|Aktualisiert %1$s
+sync_now|Jetzt aktualisieren
+no_results|Keine Einträge gefunden
+no_results_hint|Versuche einen anderen Filter, eine andere Kategorie oder Stadt.
+no_results_offline|Für diesen Filter ist nichts gespeichert. Verbinde dich mit dem Internet, um mehr zu laden.
+retry|Erneut versuchen
+ad_label|Gesponsert
+type_event|Event
+type_announcement|Ankündigung
+type_gathering|Treffen
+type_call_for_participation|Aufruf zur Teilnahme
+admission_free|Kostenlos
+admission_paid|Kostenpflichtig
+admission_donation|Spende
+admission_invitation_only|Nur auf Einladung
+admission_not_applicable|Kein Eintritt
+attendance_in_person|Vor Ort
+attendance_online|Online
+attendance_hybrid|Vor Ort und online
+attendance_not_applicable|Teilnahmeform nicht zutreffend
+detail_published_by|Veröffentlicht von %1$s
+detail_organizer|Veranstalter: %1$s
+published_by_eventeu|Veröffentlicht von EventEU
+expires_on|Sichtbar bis %1$s
+detail_expired|Dieser Eintrag ist nicht mehr verfügbar
+detail_expired_hint|Er ist vielleicht beendet oder wurde vom Herausgeber entfernt.
+link_website|Website
+link_registration|Anmeldung
+link_tickets|Tickets (externe Seite)
+action_directions|Route
+action_show_on_map|Auf der Karte zeigen
+action_share|Teilen
+action_report|Diesen Eintrag melden
+action_update_report|Änderung am Event melden
+translate|Übersetzen
+translating|Wird auf deinem Gerät übersetzt…
+translated_from|Auf dem Gerät übersetzt aus: %1$s
+show_original|Original anzeigen
+show_translation|Übersetzung anzeigen
+report_translation|Falsche Übersetzung melden
+translation_unavailable|Für diese Sprache ist keine Übersetzung verfügbar. Der Originaltext wird angezeigt.
+translation_download_hint|Das Sprachmodell (ca. 30 MB) wird einmal heruntergeladen, danach funktioniert die Übersetzung offline.
+report_title|Warum meldest du das?
+report_explanation|Details (optional)
+report_submit|Meldung senden
+report_thanks|Danke. Unser Team prüft das.
+report_duplicate|Du hast diesen Eintrag bereits gemeldet.
+reason_fake_scam|Fälschung oder Betrug
+reason_spam|Spam
+reason_inappropriate|Unangemessene Inhalte
+reason_illegal|Illegale Inhalte
+reason_privacy_violation|Verletzung der Privatsphäre
+reason_harassment|Belästigung
+reason_misleading_link|Irreführender Link
+reason_other|Sonstiges
+update_report_title|Event-Änderung
+update_report_intro|Teile EventEU eine Änderung an diesem Event mit. Unser Team prüft die Angaben, bevor etwas geändert wird.
+update_report_privacy|Deine E-Mail und Telefonnummer sind nur für EventEU-Mitarbeiter sichtbar und werden nur zur Prüfung dieser Meldung verwendet.
+update_report_sign_in_hint|Melde dich mit Google an, um eine Event-Änderung zu melden.
+update_change_type|Was hat sich geändert?
+change_date_change|Datum geändert
+change_time_change|Uhrzeit geändert
+change_venue_change|Ort geändert
+change_address_correction|Adresskorrektur
+change_cancelled|Abgesagt
+change_no_longer_taking_place|Findet nicht mehr statt
+change_other_detail|Anderes Detail
+change_new_information|Neue Informationen
+update_description|Beschreibe die Änderung
+proposed_date|Neues Datum und Uhrzeit (falls bekannt)
+update_report_thanks|Danke. EventEU prüft deine Meldung.
+field_email|E-Mail
+field_phone|Telefon
+submit|Senden
+sign_in_with_google|Mit Google anmelden
+sign_in_to_publish|Melde dich an, um zu veröffentlichen. Veröffentlichen ist kostenlos und unbegrenzt.
+sign_in_my_listings|Melde dich an, um deine Einträge zu sehen und zu verwalten.
+sign_in_benefits|Melde dich an, um Einträge zu veröffentlichen und zu verwalten. Zum Stöbern brauchst du kein Konto.
+sign_in_privacy_note|Deine E-Mail bleibt privat. Einträge zeigen nur den öffentlichen Namen, den du wählst.
+sign_in_failed|Anmeldung fehlgeschlagen.
+signed_in_as|Angemeldet als %1$s (privat)
+public_profile|Öffentliches Herausgeberprofil
+public_profile_hint|Dieser Name erscheint auf deinen Einträgen. Es kann eine Person, ein Unternehmen, eine Organisation oder eine Community sein.
+display_name|Öffentlicher Name
+bio|Über mich (optional)
+save|Speichern
+profile_saved|Profil gespeichert
+offline_area|Offline-Gebiet
+change|Ändern
+language|App-Sprache
+language_system|Systemstandard
+auto_translate|Einträge automatisch übersetzen
+auto_translate_hint|Nutzt die Übersetzung auf dem Gerät, wenn das Sprachmodell bereits heruntergeladen ist.
+privacy_settings|Datenschutzeinstellungen für Werbung
+privacy_policy|Datenschutzerklärung
+terms|Nutzungsbedingungen
+sign_out|Abmelden
+delete_account|Konto löschen
+delete_account_text|Dadurch werden dein Konto, dein öffentliches Profil, deine Einträge und Bilder dauerhaft gelöscht.
+delete_account_type|Gib %1$s zur Bestätigung ein
+delete_confirm_word|LÖSCHEN
+version|Version %1$s
+my_listings_empty|Du hast noch nichts veröffentlicht
+my_listings_empty_hint|Veröffentlichen ist kostenlos und unbegrenzt.
+edit|Bearbeiten
+delete|Löschen
+delete_confirm_title|Eintrag löschen?
+delete_confirm_text|„%1$s“ wird dauerhaft gelöscht.
+cancel|Abbrechen
+ok|OK
+back|Zurück
+next|Weiter
+publish|Veröffentlichen
+save_changes|Änderungen speichern
+published_success|Dein Eintrag ist veröffentlicht
+updated_success|Deine Änderungen sind gespeichert
+view_listing|Eintrag ansehen
+step_type|Art und Kategorie
+step_text|Titel und Beschreibung
+step_date|Datum oder Anzeigedauer
+step_location|Land und Stadt
+step_map|Ort auf der Karte (optional)
+step_links|Veranstalter und Links
+step_image|Bild (optional)
+step_preview|Vorschau
+field_category|Kategorie
+field_subcategory|Unterkategorie
+field_custom_subcategory|Kategorie beschreiben
+field_title|Titel
+field_description|Beschreibung
+field_language|Sprache des Textes
+field_tags|Tags (optional)
+field_tags_hint|Bis zu 10, durch Kommas getrennt
+has_dates|Dieser Eintrag hat ein Event-Datum
+field_start_date|Startdatum
+field_start_time|Startzeit
+field_end_date|Enddatum
+field_end_time|Endzeit
+field_timezone|Zeitzone
+field_expiry|Eintrag anzeigen für
+max_future_days|Events können höchstens %1$d Tage ab heute beginnen.
+field_attendance|Teilnahme
+field_admission|Eintritt
+field_country|Land
+field_city|Stadt
+field_location_name|Name des Ortes
+field_address|Adresse
+location_optional_hint|Du kannst den genauen Ort optional auf der Karte markieren. Ohne ihn erscheint der Eintrag in Listen, aber nicht als Markierung auf der Karte.
+pick_on_map|Auf der Karte wählen
+pick_on_map_hint|Tippe auf die Karte, um die Markierung zu setzen
+use_this_location|Diesen Ort verwenden
+clear_location|Ort entfernen
+field_organizer|Veranstalter (optional)
+field_website|Website (optional)
+field_registration|Anmeldelink (optional)
+field_tickets|Externer Ticketlink (optional)
+field_tickets_hint|EventEU verkauft keine Tickets. Verlinke deinen Ticketanbieter.
+image_hint|Ein Bild pro Eintrag. Es wird vor dem Hochladen verkleinert und Standortdaten werden entfernt.
+add_image|Bild hinzufügen
+change_image|Bild ändern
+remove_image|Bild entfernen
+image_too_small|Das Bild ist zu klein (mindestens 200 × 200 Pixel).
+upload_failed|Hochladen fehlgeschlagen. Bitte versuche es erneut.
+preview_hint|So sieht dein Eintrag in Listen aus.
+error_required|Pflichtfeld
+error_title_length|Verwende 3 bis 160 Zeichen
+error_description_length|Verwende mindestens 10 Zeichen
+error_end_before_start|Das Ende muss nach dem Beginn liegen
+error_start_in_past|Das Event ist bereits vorbei
+error_url|Gib einen vollständigen Link ein, der mit https:// beginnt
+error_expiry|Wähle, wie lange der Eintrag angezeigt wird
+error_email|Gib eine gültige E-Mail ein
+error_generic|Etwas ist schiefgelaufen. Bitte versuche es erneut.
+error_network|Keine Verbindung. Prüfe dein Internet.
+map_unavailable|Karte nicht verfügbar
+map_unavailable_hint|Der Kartendienst ist noch nicht eingerichtet. Du kannst trotzdem die Liste durchsuchen.
+map_truncated|Zoome hinein, um alle Einträge zu sehen
+open_details|Details öffnen
+@days.one|%1$d Tag
+@days.other|%1$d Tage

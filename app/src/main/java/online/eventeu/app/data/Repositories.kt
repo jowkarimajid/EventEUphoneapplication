@@ -1,6 +1,7 @@
 package online.eventeu.app.data
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
@@ -100,11 +101,20 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
     // --- publisher ---
     suspend fun myListings(): List<ListingDto> = api.myListings()
     suspend fun myListing(id: String): ListingDto = api.myListings().firstOrNull { it.id == id } ?: api.listing(id)
-    suspend fun create(input: ListingInputDto): ListingDto = api.createListing(input).also { cache(listOf(it)) }
-    suspend fun update(id: String, input: ListingInputDto): ListingDto = api.updateListing(id, input).also { cache(listOf(it)) }
+    // The server is the source of truth: once it has accepted a change, a failing local cache
+    // write (disk full, SQLite error) must not turn the change into an error for the user.
+    // The next sync repairs the cache.
+    suspend fun create(input: ListingInputDto): ListingDto =
+        api.createListing(input).also { saved -> bestEffort(::logCacheFailure) { cache(listOf(saved)) } }
+    suspend fun update(id: String, input: ListingInputDto): ListingDto =
+        api.updateListing(id, input).also { saved -> bestEffort(::logCacheFailure) { cache(listOf(saved)) } }
     suspend fun delete(id: String) {
         api.deleteListing(id)
-        dao.deleteIds(listOf(id))
+        bestEffort(::logCacheFailure) { dao.deleteIds(listOf(id)) }
+    }
+
+    private fun logCacheFailure(e: Exception) {
+        Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
     }
     suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
     suspend fun discardImage(id: String) = runCatching { api.deleteImage(id) }

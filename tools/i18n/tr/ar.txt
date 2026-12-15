@@ -1,0 +1,207 @@
+nav_discover|استكشاف
+nav_map|الخريطة
+nav_publish|نشر
+nav_my_listings|إعلاناتي
+nav_account|الحساب
+discover_search_hint|ابحث عن فعاليات ومدن وفئات
+chip_all|الكل
+chip_today|اليوم
+chip_weekend|عطلة نهاية الأسبوع
+chip_free|دخول مجاني
+chip_gatherings|لقاءات
+chip_announcements|إعلانات
+section_upcoming|القادمة
+section_latest|الأحدث
+choose_location|اختر الدولة والمدينة
+choose_country|اختر دولة
+choose_city|اختر مدينة
+all_cities|كل المدن
+filter_list|تصفية
+no_scope_title|أين تبحث؟
+no_scope_hint|اختر دولة، ومدينة إن أردت. تُحفظ فعالياتها على هاتفك لتتصفحها دون اتصال.
+offline_banner|أنت غير متصل. تُعرض الإعلانات المحفوظة.
+sync_failed|تعذّر تحديث الإعلانات. تُعرض البيانات المحفوظة.
+last_synced|آخر تحديث %1$s
+sync_now|حدّث الآن
+no_results|لا توجد إعلانات
+no_results_hint|جرّب عامل تصفية أو فئة أو مدينة أخرى.
+no_results_offline|لا شيء محفوظ لهذا التصفية. اتصل بالإنترنت لتحميل المزيد.
+retry|حاول مجددًا
+ad_label|إعلان ممول
+type_event|فعالية
+type_announcement|إعلان
+type_gathering|لقاء
+type_call_for_participation|دعوة للمشاركة
+admission_free|مجاني
+admission_paid|مدفوع
+admission_donation|تبرع
+admission_invitation_only|بدعوة فقط
+admission_not_applicable|لا رسوم دخول
+attendance_in_person|حضوري
+attendance_online|عبر الإنترنت
+attendance_hybrid|حضوري وعبر الإنترنت
+attendance_not_applicable|الحضور غير منطبق
+detail_published_by|نشره %1$s
+detail_organizer|المنظِّم: %1$s
+published_by_eventeu|نشرته EventEU
+expires_on|معروض حتى %1$s
+detail_expired|هذا الإعلان لم يعد متاحًا
+detail_expired_hint|ربما انتهى أو حذفه ناشره.
+link_website|الموقع الإلكتروني
+link_registration|التسجيل
+link_tickets|التذاكر (موقع خارجي)
+action_directions|الاتجاهات
+action_show_on_map|عرض على الخريطة
+action_share|مشاركة
+action_report|الإبلاغ عن هذا الإعلان
+action_update_report|الإبلاغ عن تحديث للفعالية
+translate|ترجمة
+translating|جارٍ الترجمة على جهازك…
+translated_from|تُرجم على جهازك من %1$s
+show_original|عرض النص الأصلي
+show_translation|عرض الترجمة
+report_translation|الإبلاغ عن ترجمة خاطئة
+translation_unavailable|الترجمة غير متاحة لهذه اللغة. يُعرض النص الأصلي.
+translation_download_hint|يُنزَّل نموذج اللغة (نحو 30 ميغابايت) مرة واحدة، ثم تعمل الترجمة دون اتصال.
+report_title|لماذا تبلّغ عن هذا؟
+report_explanation|تفاصيل (اختياري)
+report_submit|إرسال البلاغ
+report_thanks|شكرًا لك. سيراجعه فريقنا.
+report_duplicate|لقد أبلغت عن هذا الإعلان من قبل.
+reason_fake_scam|مزيف أو احتيال
+reason_spam|رسائل مزعجة
+reason_inappropriate|محتوى غير لائق
+reason_illegal|محتوى غير قانوني
+reason_privacy_violation|انتهاك للخصوصية
+reason_harassment|تحرش أو مضايقة
+reason_misleading_link|رابط مضلل
+reason_other|أخرى
+update_report_title|تحديث الفعالية
+update_report_intro|أخبر EventEU بتغيير في هذه الفعالية. يتحقق فريقنا من المعلومات قبل تغيير أي شيء.
+update_report_privacy|بريدك الإلكتروني وهاتفك مرئيان لفريق EventEU فقط ويُستخدمان فقط للتحقق من هذا البلاغ.
+update_report_sign_in_hint|سجّل الدخول بحساب Google للإبلاغ عن تحديث فعالية.
+update_change_type|ما الذي تغيّر؟
+change_date_change|تغيّر التاريخ
+change_time_change|تغيّر الوقت
+change_venue_change|تغيّر المكان
+change_address_correction|تصحيح العنوان
+change_cancelled|أُلغيت
+change_no_longer_taking_place|لم تعد تُقام
+change_other_detail|تفصيل آخر
+change_new_information|معلومات جديدة
+update_description|صف التغيير
+proposed_date|التاريخ والوقت الجديدان (إن كانا معروفين)
+update_report_thanks|شكرًا لك. ستراجع EventEU بلاغك.
+field_email|البريد الإلكتروني
+field_phone|الهاتف
+submit|إرسال
+sign_in_with_google|تسجيل الدخول بحساب Google
+sign_in_to_publish|سجّل الدخول للنشر. النشر مجاني وغير محدود.
+sign_in_my_listings|سجّل الدخول لعرض إعلاناتك وإدارتها.
+sign_in_benefits|سجّل الدخول لنشر الإعلانات وإدارتها. التصفح لا يحتاج إلى حساب.
+sign_in_privacy_note|يبقى بريدك الإلكتروني خاصًا. تُظهر الإعلانات الاسم العام الذي تختاره فقط.
+sign_in_failed|تعذّر تسجيل الدخول.
+signed_in_as|مسجّل الدخول باسم %1$s (خاص)
+public_profile|الملف العام للناشر
+public_profile_hint|يظهر هذا الاسم على إعلاناتك. يمكن أن يكون شخصًا أو شركة أو منظمة أو مجتمعًا.
+display_name|الاسم العام
+bio|نبذة (اختياري)
+save|حفظ
+profile_saved|تم حفظ الملف
+offline_area|منطقة الاستخدام دون اتصال
+change|تغيير
+language|لغة التطبيق
+language_system|لغة الجهاز
+auto_translate|ترجمة الإعلانات تلقائيًا
+auto_translate_hint|تستخدم الترجمة على الجهاز إذا كان نموذج اللغة منزّلًا مسبقًا.
+privacy_settings|إعدادات خصوصية الإعلانات
+privacy_policy|سياسة الخصوصية
+terms|شروط الاستخدام
+sign_out|تسجيل الخروج
+delete_account|حذف الحساب
+delete_account_text|يؤدي هذا إلى حذف حسابك وملفك العام وإعلاناتك وصورك نهائيًا.
+delete_account_type|اكتب %1$s للتأكيد
+delete_confirm_word|حذف
+version|الإصدار %1$s
+my_listings_empty|لم تنشر أي شيء بعد
+my_listings_empty_hint|النشر مجاني وغير محدود.
+edit|تعديل
+delete|حذف
+delete_confirm_title|حذف الإعلان؟
+delete_confirm_text|سيُحذف «%1$s» نهائيًا.
+cancel|إلغاء
+ok|موافق
+back|رجوع
+next|التالي
+publish|نشر
+save_changes|حفظ التغييرات
+published_success|تم نشر إعلانك
+updated_success|تم حفظ تغييراتك
+view_listing|عرض الإعلان
+step_type|النوع والفئة
+step_text|العنوان والوصف
+step_date|التاريخ أو مدة العرض
+step_location|الدولة والمدينة
+step_map|الموقع على الخريطة (اختياري)
+step_links|المنظِّم والروابط
+step_image|صورة (اختياري)
+step_preview|معاينة
+field_category|الفئة
+field_subcategory|الفئة الفرعية
+field_custom_subcategory|صف الفئة
+field_title|العنوان
+field_description|الوصف
+field_language|لغة النص
+field_tags|وسوم (اختياري)
+field_tags_hint|حتى 10، مفصولة بفواصل
+has_dates|لهذا الإعلان تاريخ فعالية
+field_start_date|تاريخ البدء
+field_start_time|وقت البدء
+field_end_date|تاريخ الانتهاء
+field_end_time|وقت الانتهاء
+field_timezone|المنطقة الزمنية
+field_expiry|اعرض هذا الإعلان لمدة
+max_future_days|يمكن أن تبدأ الفعاليات بعد %1$d يومًا من اليوم كحد أقصى.
+field_attendance|الحضور
+field_admission|الدخول
+field_country|الدولة
+field_city|المدينة
+field_location_name|اسم المكان
+field_address|العنوان
+location_optional_hint|يمكنك تحديد المكان بدقة على الخريطة. بدونه يظهر الإعلان في القوائم ولكن ليس كعلامة على الخريطة.
+pick_on_map|اختر على الخريطة
+pick_on_map_hint|انقر على الخريطة لوضع العلامة
+use_this_location|استخدم هذا الموقع
+clear_location|إزالة الموقع
+field_organizer|المنظِّم (اختياري)
+field_website|الموقع الإلكتروني (اختياري)
+field_registration|رابط التسجيل (اختياري)
+field_tickets|رابط تذاكر خارجي (اختياري)
+field_tickets_hint|لا تبيع EventEU التذاكر. ضع رابط مزوّد التذاكر الخاص بك.
+image_hint|صورة واحدة لكل إعلان. يُصغَّر حجمها وتُزال بيانات الموقع قبل الرفع.
+add_image|إضافة صورة
+change_image|تغيير الصورة
+remove_image|إزالة الصورة
+image_too_small|الصورة صغيرة جدًا (200 × 200 بكسل على الأقل).
+upload_failed|فشل الرفع. يرجى المحاولة مجددًا.
+preview_hint|هكذا سيبدو إعلانك في القوائم.
+error_required|مطلوب
+error_title_length|استخدم من 3 إلى 160 حرفًا
+error_description_length|استخدم 10 أحرف على الأقل
+error_end_before_start|يجب أن يكون الانتهاء بعد البدء
+error_start_in_past|انتهت الفعالية بالفعل
+error_url|أدخل رابطًا كاملًا يبدأ بـ https://
+error_expiry|اختر مدة عرض الإعلان
+error_email|أدخل بريدًا إلكترونيًا صالحًا
+error_generic|حدث خطأ ما. يرجى المحاولة مجددًا.
+error_network|لا يوجد اتصال. تحقق من الإنترنت.
+map_unavailable|الخريطة غير متاحة
+map_unavailable_hint|لم تُضبط خدمة الخرائط بعد. لا يزال بإمكانك تصفح القائمة.
+map_truncated|كبّر لرؤية كل الإعلانات
+open_details|عرض التفاصيل
+@days.zero|%1$d يوم
+@days.one|يوم واحد
+@days.two|يومان
+@days.few|%1$d أيام
+@days.many|%1$d يومًا
+@days.other|%1$d يوم

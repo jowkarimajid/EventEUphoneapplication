@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
@@ -121,11 +122,9 @@ fun PublishScreen(
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
                     Field(d.description, { v -> vm.edit { it.copy(description = v) } }, stringResource(R.string.field_description), err["description"], 10000, minLines = 6)
-                    val langs = ui.meta?.languages.orEmpty()
-                    if (langs.isNotEmpty()) {
-                        Dropdown(stringResource(R.string.field_language), langs, langs.firstOrNull { it.code == d.languageCode }, { it.name }, err["language_code"]) { l ->
-                            vm.edit { it.copy(languageCode = l.code) }
-                        }
+                    val langs = remember(ui.meta) { Languages.contentChoices(ui.meta?.languages.orEmpty().map { it.code }) }
+                    Dropdown(stringResource(R.string.field_language), langs, langs.firstOrNull { it == d.languageCode }, { Languages.nativeName(it) }, err["language_code"]) { l ->
+                        vm.edit { it.copy(languageCode = l) }
                     }
                     Field(d.tags, { v -> vm.edit { it.copy(tags = v) } }, stringResource(R.string.field_tags), err["tags"], 300, hint = stringResource(R.string.field_tags_hint))
                 }
@@ -177,8 +176,8 @@ fun PublishScreen(
                 Step.PREVIEW -> {
                     Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
                     ListingCard(d.toPreview(ui), onClick = {})
-                    if (ui.serverErrors.isNotEmpty() || ui.submitError != null) {
-                        Text(ui.submitError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                    if (ui.serverErrors.isNotEmpty() || ui.submitError != null || ui.submitFailed) {
+                        Text(ui.submitError ?: stringResource(R.string.error_generic), color = MaterialTheme.colorScheme.error)
                         ui.serverErrors.forEach { (k, v) ->
                             TextButton(onClick = { vm.goTo(DraftValidator.stepOf(k)) }) { Text("$k: $v") }
                         }

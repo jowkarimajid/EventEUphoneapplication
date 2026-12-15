@@ -1,0 +1,202 @@
+nav_discover|发现
+nav_map|地图
+nav_publish|发布
+nav_my_listings|我的发布
+nav_account|账户
+discover_search_hint|搜索活动、城市、分类
+chip_all|全部
+chip_today|今天
+chip_weekend|本周末
+chip_free|免费入场
+chip_gatherings|聚会
+chip_announcements|公告
+section_upcoming|即将开始
+section_latest|最新
+choose_location|选择国家和城市
+choose_country|选择国家
+choose_city|选择城市
+all_cities|所有城市
+filter_list|筛选
+no_scope_title|您想在哪里探索？
+no_scope_hint|选择一个国家，也可以再选一个城市。其活动会保存在手机上，离线也能浏览。
+offline_banner|您已离线，正在显示已保存的信息。
+sync_failed|无法更新信息，正在显示已保存的数据。
+last_synced|更新于 %1$s
+sync_now|立即更新
+no_results|没有找到信息
+no_results_hint|试试其他筛选、分类或城市。
+no_results_offline|此筛选没有已保存的内容。联网后可加载更多。
+retry|重试
+ad_label|赞助
+type_event|活动
+type_announcement|公告
+type_gathering|聚会
+type_call_for_participation|征集参与者
+admission_free|免费
+admission_paid|付费
+admission_donation|捐赠
+admission_invitation_only|仅限受邀
+admission_not_applicable|无门票
+attendance_in_person|线下
+attendance_online|线上
+attendance_hybrid|线下和线上
+attendance_not_applicable|参与方式不适用
+detail_published_by|发布者：%1$s
+detail_organizer|主办方：%1$s
+published_by_eventeu|由 EventEU 发布
+expires_on|展示至 %1$s
+detail_expired|此信息已不可用
+detail_expired_hint|可能已结束或已被发布者删除。
+link_website|网站
+link_registration|报名
+link_tickets|购票（外部网站）
+action_directions|路线
+action_show_on_map|在地图上显示
+action_share|分享
+action_report|举报此信息
+action_update_report|报告活动变更
+translate|翻译
+translating|正在设备上翻译…
+translated_from|已在设备上从%1$s翻译
+show_original|显示原文
+show_translation|显示译文
+report_translation|报告翻译错误
+translation_unavailable|此语言暂不支持翻译，正在显示原文。
+translation_download_hint|语言模型（约 30 MB）只需下载一次，之后可离线翻译。
+report_title|为什么要举报？
+report_explanation|详情（可选）
+report_submit|提交举报
+report_thanks|谢谢，我们的团队会进行审核。
+report_duplicate|您已经举报过此信息。
+reason_fake_scam|虚假或诈骗
+reason_spam|垃圾信息
+reason_inappropriate|不当内容
+reason_illegal|违法内容
+reason_privacy_violation|侵犯隐私
+reason_harassment|骚扰
+reason_misleading_link|误导性链接
+reason_other|其他
+update_report_title|活动变更
+update_report_intro|告诉 EventEU 此活动有变化。我们的团队会先核实信息，再作任何修改。
+update_report_privacy|您的电子邮件和电话仅 EventEU 工作人员可见，且仅用于核实此报告。
+update_report_sign_in_hint|请使用 Google 登录以报告活动变更。
+update_change_type|发生了什么变化？
+change_date_change|日期变更
+change_time_change|时间变更
+change_venue_change|场地变更
+change_address_correction|地址更正
+change_cancelled|已取消
+change_no_longer_taking_place|不再举行
+change_other_detail|其他细节
+change_new_information|新信息
+update_description|描述变更内容
+proposed_date|新的日期和时间（如已知）
+update_report_thanks|谢谢，EventEU 会审核您的报告。
+field_email|电子邮件
+field_phone|电话
+submit|提交
+sign_in_with_google|使用 Google 登录
+sign_in_to_publish|登录后即可发布。发布免费且不限数量。
+sign_in_my_listings|登录以查看和管理您的发布。
+sign_in_benefits|登录后可发布和管理信息。浏览无需账户。
+sign_in_privacy_note|您的电子邮件保持私密。信息中只显示您选择的公开名称。
+sign_in_failed|登录失败。
+signed_in_as|已登录：%1$s（私密）
+public_profile|公开发布者资料
+public_profile_hint|此名称会显示在您的信息中，可以是个人、公司、组织或社区。
+display_name|公开名称
+bio|简介（可选）
+save|保存
+profile_saved|资料已保存
+offline_area|离线区域
+change|更改
+language|应用语言
+language_system|跟随系统
+auto_translate|自动翻译信息
+auto_translate_hint|如果已下载语言模型，将使用设备上的翻译。
+privacy_settings|广告隐私设置
+privacy_policy|隐私政策
+terms|使用条款
+sign_out|退出登录
+delete_account|删除账户
+delete_account_text|这将永久删除您的账户、公开资料、发布的信息和图片。
+delete_account_type|输入 %1$s 以确认
+delete_confirm_word|删除
+version|版本 %1$s
+my_listings_empty|您还没有发布任何内容
+my_listings_empty_hint|发布免费且不限数量。
+edit|编辑
+delete|删除
+delete_confirm_title|删除此信息？
+delete_confirm_text|“%1$s”将被永久删除。
+cancel|取消
+ok|确定
+back|返回
+next|下一步
+publish|发布
+save_changes|保存更改
+published_success|您的信息已发布
+updated_success|您的更改已保存
+view_listing|查看信息
+step_type|类型和分类
+step_text|标题和描述
+step_date|日期或展示时长
+step_location|国家和城市
+step_map|地图位置（可选）
+step_links|主办方和链接
+step_image|图片（可选）
+step_preview|预览
+field_category|分类
+field_subcategory|子分类
+field_custom_subcategory|描述分类
+field_title|标题
+field_description|描述
+field_language|文本语言
+field_tags|标签（可选）
+field_tags_hint|最多 10 个，用逗号分隔
+has_dates|此信息有活动日期
+field_start_date|开始日期
+field_start_time|开始时间
+field_end_date|结束日期
+field_end_time|结束时间
+field_timezone|时区
+field_expiry|展示此信息的时长
+max_future_days|活动最晚可在 %1$d 天后开始。
+field_attendance|参与方式
+field_admission|入场
+field_country|国家
+field_city|城市
+field_location_name|地点名称
+field_address|地址
+location_optional_hint|您可以在地图上标出确切地点。不标注的话，信息会出现在列表中，但不会在地图上显示标记。
+pick_on_map|在地图上选择
+pick_on_map_hint|点击地图放置标记
+use_this_location|使用此位置
+clear_location|清除位置
+field_organizer|主办方（可选）
+field_website|网站（可选）
+field_registration|报名链接（可选）
+field_tickets|外部购票链接（可选）
+field_tickets_hint|EventEU 不售票。请填写您的票务平台链接。
+image_hint|每条信息一张图片。上传前会缩小尺寸并去除位置信息。
+add_image|添加图片
+change_image|更换图片
+remove_image|移除图片
+image_too_small|图片太小（至少 200 × 200 像素）。
+upload_failed|上传失败，请重试。
+preview_hint|您的信息在列表中将显示为这样。
+error_required|必填
+error_title_length|请使用 3 到 160 个字符
+error_description_length|请至少使用 10 个字符
+error_end_before_start|结束时间必须晚于开始时间
+error_start_in_past|活动已经结束
+error_url|请输入以 https:// 开头的完整链接
+error_expiry|请选择信息展示时长
+error_email|请输入有效的电子邮件
+error_generic|出了点问题，请重试。
+error_network|无网络连接，请检查网络。
+map_unavailable|地图不可用
+map_unavailable_hint|地图服务尚未配置。您仍可以浏览列表。
+map_truncated|放大以查看所有信息
+open_details|查看详情
+@days.other|%1$d 天

@@ -288,11 +288,12 @@ data class UpdateReportInputDto(
 @Serializable
 data class SubmittedDto(val id: String = "", val status: String = "")
 
+/** PUT /users/me/profile replaces the whole public profile, so every field is required here. */
 @Serializable
 data class ProfileInputDto(
     @SerialName("display_name") val displayName: String,
-    val bio: String = "",
-    @SerialName("website_url") val websiteUrl: String = "",
+    val bio: String,
+    @SerialName("website_url") val websiteUrl: String,
 )
 
 @Serializable

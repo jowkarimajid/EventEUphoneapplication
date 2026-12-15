@@ -1,0 +1,204 @@
+nav_discover|Scopri
+nav_map|Mappa
+nav_publish|Pubblica
+nav_my_listings|I miei annunci
+nav_account|Account
+discover_search_hint|Cerca eventi, città, categorie
+chip_all|Tutti
+chip_today|Oggi
+chip_weekend|Questo fine settimana
+chip_free|Ingresso libero
+chip_gatherings|Incontri
+chip_announcements|Avvisi
+section_upcoming|In arrivo
+section_latest|Più recenti
+choose_location|Scegli paese e città
+choose_country|Scegli un paese
+choose_city|Scegli una città
+all_cities|Tutte le città
+filter_list|Filtra
+no_scope_title|Dove vuoi esplorare?
+no_scope_hint|Scegli un paese e, se vuoi, una città. I suoi eventi vengono salvati sul telefono per consultarli offline.
+offline_banner|Sei offline. Vengono mostrati gli annunci salvati.
+sync_failed|Impossibile aggiornare gli annunci. Vengono mostrati i dati salvati.
+last_synced|Aggiornato %1$s
+sync_now|Aggiorna ora
+no_results|Nessun annuncio trovato
+no_results_hint|Prova un altro filtro, categoria o città.
+no_results_offline|Nulla di salvato per questo filtro. Connettiti a internet per caricarne altri.
+retry|Riprova
+ad_label|Sponsorizzato
+type_event|Evento
+type_announcement|Avviso
+type_gathering|Incontro
+type_call_for_participation|Invito a partecipare
+admission_free|Gratis
+admission_paid|A pagamento
+admission_donation|Offerta libera
+admission_invitation_only|Solo su invito
+admission_not_applicable|Nessun biglietto
+attendance_in_person|In presenza
+attendance_online|Online
+attendance_hybrid|In presenza e online
+attendance_not_applicable|Partecipazione non applicabile
+detail_published_by|Pubblicato da %1$s
+detail_organizer|Organizzatore: %1$s
+published_by_eventeu|Pubblicato da EventEU
+expires_on|Visibile fino al %1$s
+detail_expired|Questo annuncio non è più disponibile
+detail_expired_hint|Potrebbe essere terminato o essere stato rimosso dall’autore.
+link_website|Sito web
+link_registration|Iscrizione
+link_tickets|Biglietti (sito esterno)
+action_directions|Indicazioni
+action_show_on_map|Mostra sulla mappa
+action_share|Condividi
+action_report|Segnala questo annuncio
+action_update_report|Segnala una modifica all’evento
+translate|Traduci
+translating|Traduzione sul dispositivo…
+translated_from|Tradotto sul dispositivo da: %1$s
+show_original|Mostra originale
+show_translation|Mostra traduzione
+report_translation|Segnala traduzione errata
+translation_unavailable|Traduzione non disponibile per questa lingua. Viene mostrato il testo originale.
+translation_download_hint|Il modello linguistico (circa 30 MB) si scarica una volta, poi la traduzione funziona offline.
+report_title|Perché lo segnali?
+report_explanation|Dettagli (facoltativo)
+report_submit|Invia segnalazione
+report_thanks|Grazie. Il nostro team la esaminerà.
+report_duplicate|Hai già segnalato questo annuncio.
+reason_fake_scam|Falso o truffa
+reason_spam|Spam
+reason_inappropriate|Contenuto inappropriato
+reason_illegal|Contenuto illegale
+reason_privacy_violation|Violazione della privacy
+reason_harassment|Molestie
+reason_misleading_link|Link ingannevole
+reason_other|Altro
+update_report_title|Modifica all’evento
+update_report_intro|Comunica a EventEU una modifica a questo evento. Il nostro team verifica le informazioni prima di cambiare qualcosa.
+update_report_privacy|La tua email e il tuo telefono sono visibili solo allo staff di EventEU e servono solo a verificare questa segnalazione.
+update_report_sign_in_hint|Accedi con Google per segnalare una modifica all’evento.
+update_change_type|Cosa è cambiato?
+change_date_change|Data cambiata
+change_time_change|Orario cambiato
+change_venue_change|Luogo cambiato
+change_address_correction|Correzione dell’indirizzo
+change_cancelled|Annullato
+change_no_longer_taking_place|Non si svolge più
+change_other_detail|Altro dettaglio
+change_new_information|Nuove informazioni
+update_description|Descrivi la modifica
+proposed_date|Nuova data e ora (se note)
+update_report_thanks|Grazie. EventEU esaminerà la tua segnalazione.
+field_email|Email
+field_phone|Telefono
+submit|Invia
+sign_in_with_google|Accedi con Google
+sign_in_to_publish|Accedi per pubblicare. Pubblicare è gratuito e illimitato.
+sign_in_my_listings|Accedi per vedere e gestire i tuoi annunci.
+sign_in_benefits|Accedi per pubblicare e gestire annunci. Per navigare non serve un account.
+sign_in_privacy_note|La tua email resta privata. Gli annunci mostrano solo il nome pubblico che scegli.
+sign_in_failed|Accesso non riuscito.
+signed_in_as|Accesso effettuato come %1$s (privato)
+public_profile|Profilo pubblico dell’autore
+public_profile_hint|Questo nome appare sui tuoi annunci. Può essere una persona, un’azienda, un’organizzazione o una comunità.
+display_name|Nome pubblico
+bio|Bio (facoltativa)
+save|Salva
+profile_saved|Profilo salvato
+offline_area|Area offline
+change|Cambia
+language|Lingua dell’app
+language_system|Predefinita di sistema
+auto_translate|Traduci automaticamente gli annunci
+auto_translate_hint|Usa la traduzione sul dispositivo se il modello linguistico è già scaricato.
+privacy_settings|Privacy degli annunci pubblicitari
+privacy_policy|Informativa sulla privacy
+terms|Condizioni d’uso
+sign_out|Esci
+delete_account|Elimina account
+delete_account_text|Account, profilo pubblico, annunci e immagini verranno eliminati definitivamente.
+delete_account_type|Digita %1$s per confermare
+delete_confirm_word|ELIMINA
+version|Versione %1$s
+my_listings_empty|Non hai ancora pubblicato nulla
+my_listings_empty_hint|Pubblicare è gratuito e illimitato.
+edit|Modifica
+delete|Elimina
+delete_confirm_title|Eliminare l’annuncio?
+delete_confirm_text|«%1$s» verrà eliminato definitivamente.
+cancel|Annulla
+ok|OK
+back|Indietro
+next|Avanti
+publish|Pubblica
+save_changes|Salva modifiche
+published_success|Il tuo annuncio è pubblicato
+updated_success|Le modifiche sono state salvate
+view_listing|Vedi annuncio
+step_type|Tipo e categoria
+step_text|Titolo e descrizione
+step_date|Data o durata
+step_location|Paese e città
+step_map|Luogo sulla mappa (facoltativo)
+step_links|Organizzatore e link
+step_image|Immagine (facoltativa)
+step_preview|Anteprima
+field_category|Categoria
+field_subcategory|Sottocategoria
+field_custom_subcategory|Descrivi la categoria
+field_title|Titolo
+field_description|Descrizione
+field_language|Lingua del testo
+field_tags|Tag (facoltativi)
+field_tags_hint|Fino a 10, separati da virgole
+has_dates|Questo annuncio ha una data dell’evento
+field_start_date|Data di inizio
+field_start_time|Ora di inizio
+field_end_date|Data di fine
+field_end_time|Ora di fine
+field_timezone|Fuso orario
+field_expiry|Mostra questo annuncio per
+max_future_days|Gli eventi possono iniziare al massimo tra %1$d giorni.
+field_attendance|Partecipazione
+field_admission|Ingresso
+field_country|Paese
+field_city|Città
+field_location_name|Nome del luogo
+field_address|Indirizzo
+location_optional_hint|Se vuoi, indica il luogo esatto sulla mappa. Senza, l’annuncio appare negli elenchi ma non come segnaposto sulla mappa.
+pick_on_map|Scegli sulla mappa
+pick_on_map_hint|Tocca la mappa per posizionare il segnaposto
+use_this_location|Usa questo luogo
+clear_location|Rimuovi luogo
+field_organizer|Organizzatore (facoltativo)
+field_website|Sito web (facoltativo)
+field_registration|Link di iscrizione (facoltativo)
+field_tickets|Link esterno ai biglietti (facoltativo)
+field_tickets_hint|EventEU non vende biglietti. Inserisci il link del tuo fornitore di biglietti.
+image_hint|Un’immagine per annuncio. Viene ridotta e i dati di posizione vengono rimossi prima del caricamento.
+add_image|Aggiungi immagine
+change_image|Cambia immagine
+remove_image|Rimuovi immagine
+image_too_small|L’immagine è troppo piccola (almeno 200 × 200 pixel).
+upload_failed|Caricamento non riuscito. Riprova.
+preview_hint|Ecco come apparirà il tuo annuncio negli elenchi.
+error_required|Obbligatorio
+error_title_length|Usa da 3 a 160 caratteri
+error_description_length|Usa almeno 10 caratteri
+error_end_before_start|La fine deve essere dopo l’inizio
+error_start_in_past|L’evento è già terminato
+error_url|Inserisci un link completo che inizi con https://
+error_expiry|Scegli per quanto tempo mostrare l’annuncio
+error_email|Inserisci un’email valida
+error_generic|Qualcosa è andato storto. Riprova.
+error_network|Nessuna connessione. Controlla internet.
+map_unavailable|Mappa non disponibile
+map_unavailable_hint|Il servizio mappe non è ancora configurato. Puoi comunque consultare l’elenco.
+map_truncated|Ingrandisci per vedere tutti gli annunci
+open_details|Apri dettagli
+@days.one|%1$d giorno
+@days.many|%1$d giorni
+@days.other|%1$d giorni
