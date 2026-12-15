@@ -106,6 +106,10 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     }
 
     // --- auth and account ---
+    /** One-time nonce for Google sign-in (valid once, for [NonceDto.expiresIn] seconds). */
+    suspend fun googleNonce(): NonceDto =
+        call(Request.Builder().url(url("auth", "nonce")).post(ByteArray(0).toRequestBody(jsonType)).build(), NonceDto.serializer())
+
     suspend fun loginWithGoogle(idToken: String, nonce: String): LoginResponse =
         post(url("auth", "google"), GoogleLoginInput(idToken, nonce), GoogleLoginInput.serializer(), LoginResponse.serializer())
 

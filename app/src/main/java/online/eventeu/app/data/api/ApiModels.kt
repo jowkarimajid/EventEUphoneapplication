@@ -297,7 +297,10 @@ data class ProfileInputDto(
 )
 
 @Serializable
+data class NonceDto(val nonce: String, @SerialName("expires_in") val expiresIn: Int = 600)
+
 /** The nonce is always sent: the server checks it against the ID token to stop token replay. */
+@Serializable
 data class GoogleLoginInput(@SerialName("id_token") val idToken: String, val nonce: String)
 
 @Serializable

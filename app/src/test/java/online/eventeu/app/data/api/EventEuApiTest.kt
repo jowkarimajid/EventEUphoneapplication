@@ -144,4 +144,17 @@ class EventEuApiTest {
         assertEquals("id-token", json["id_token"]!!.jsonPrimitive.content)
         assertEquals("n0nce", json["nonce"]!!.jsonPrimitive.content)
     }
+
+    @Test
+    fun `fetches a one-time sign-in nonce from the server`() = runTest {
+        respond(200, """{"data":{"nonce":"abc123","expires_in":600}}""")
+
+        val n = api.googleNonce()
+
+        val req = server.takeRequest()
+        assertEquals("POST", req.method)
+        assertEquals("/api/v1/auth/nonce", req.requestUrl!!.encodedPath)
+        assertEquals("abc123", n.nonce)
+        assertEquals(600, n.expiresIn)
+    }
 }

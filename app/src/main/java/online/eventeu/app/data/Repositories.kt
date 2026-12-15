@@ -2,6 +2,7 @@ package online.eventeu.app.data
 
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
@@ -26,6 +27,7 @@ import online.eventeu.app.data.auth.GoogleSignInResult
 import online.eventeu.app.data.auth.Session
 import online.eventeu.app.data.auth.SessionStore
 import online.eventeu.app.data.auth.parseInstantMillis
+import online.eventeu.app.data.auth.signInNonce
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
@@ -136,7 +138,16 @@ class AuthRepository(
     suspend fun signIn(activityContext: Context): Result<Session> {
         val clientId = runCatching { reference.meta().googleClientId }.getOrDefault("")
         val google = GoogleSignInClient(clientId)
-        return when (val r = google.signIn(activityContext)) {
+        // A fresh server-issued nonce for every attempt: it works once and expires, so a captured
+        // ID token cannot be replayed.
+        val nonce = try {
+            signInNonce(fetch = { api.googleNonce().nonce }, local = GoogleSignInClient::localNonce)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+        return when (val r = google.signIn(activityContext, nonce)) {
             is GoogleSignInResult.Success -> runCatching {
                 val login = api.loginWithGoogle(r.idToken, r.nonce)
                 Session(
