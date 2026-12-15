@@ -201,6 +201,11 @@
     <string name="map_unavailable_hint">Le service de carte n’est pas encore configuré. Vous pouvez toujours parcourir la liste.</string>
     <string name="map_truncated">Zoomez pour voir toutes les annonces</string>
     <string name="open_details">Voir les détails</string>
+    <string name="ad_free_title">24 heures sans publicité</string>
+    <string name="ad_free_hint">Regardez une courte vidéo pour masquer toutes les publicités pendant 24 heures.</string>
+    <string name="ad_free_button">Regarder la vidéo</string>
+    <string name="ad_free_active">Publicités masquées jusqu’à %1$s</string>
+    <string name="ad_unavailable">Aucune vidéo disponible pour le moment. Réessayez plus tard.</string>
     <plurals name="days">
         <item quantity="one">%1$d jour</item>
         <item quantity="many">%1$d jours</item>

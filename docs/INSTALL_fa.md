@@ -50,10 +50,6 @@ cd EventEUphoneapplication
 # آدرس سرور EventEU (پیش‌فرض همین است)
 eventeu.apiBaseUrl=https://eventeu.online
 
-# AdMob - شناسه‌های واقعی را فقط برای نسخه انتشار وارد کنید
-eventeu.admobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
-eventeu.admobNativeUnitId=ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
-eventeu.admobBannerUnitId=ca-app-pub-XXXXXXXXXXXXXXXX/WWWWWWWWWW
 ```
 
 <div dir="rtl">
@@ -61,9 +57,17 @@ eventeu.admobBannerUnitId=ca-app-pub-XXXXXXXXXXXXXXXX/WWWWWWWWWW
 | تنظیم | پیش‌فرض | توضیح |
 |---|---|---|
 | `eventeu.apiBaseUrl` | `https://eventeu.online` | آدرس سرور. برای سرور محلی روی شبیه‌ساز: `http://10.0.2.2:8080` |
-| `eventeu.admobAppId` | شناسه آزمایشی گوگل | شناسه اپ در AdMob |
-| `eventeu.admobNativeUnitId` | واحد آزمایشی گوگل | تبلیغ داخل فهرست رویدادها |
-| `eventeu.admobBannerUnitId` | واحد آزمایشی گوگل | تبلیغ بنری |
+| `eventeu.admobAppId` | شناسه EventEU در نسخه انتشار، آزمایشی در دیباگ | فقط برای جایگزین کردن شناسه اپ AdMob |
+
+**تبلیغات:** نسخه دیباگ (همان که با Android Studio روی گوشی خودتان نصب می‌کنید) همیشه تبلیغات آزمایشی گوگل را نشان می‌دهد، چون AdMob نمایش تبلیغ واقعی روی گوشی سازنده را ممنوع کرده است. نسخه انتشار (release) از واحدهای تبلیغاتی خود EventEU استفاده می‌کند که در `app/build.gradle.kts` ثبت شده‌اند:
+
+| نوع | واحد | محل نمایش |
+|---|---|---|
+| بنر | `ca-app-pub-3994187681552110/7510423264` | بعد از هر ۶ رویداد در صفحه کشف، و انتهای صفحه هر رویداد |
+| میان‌صفحه‌ای (Interstitial) | `ca-app-pub-3994187681552110/3666226225` | هنگام بستن صفحه رویداد، حداکثر هر بار چهارم و با فاصله دست‌کم ۱۰ دقیقه |
+| جایزه‌دار (Rewarded) | `ca-app-pub-3994187681552110/8726981216` | در «حساب»: با دیدن یک ویدیو، ۲۴ ساعت بدون تبلیغ |
+
+شناسه اپ (App ID) نسخه انتشار: `ca-app-pub-3994187681552110~6132220423`. پیش از رضایت کاربر (UMP) هیچ تبلیغی درخواست نمی‌شود.
 
 اگر هیچ چیزی تنظیم نکنید، اپ به `https://eventeu.online` وصل می‌شود و فقط تبلیغات آزمایشی گوگل را نشان می‌دهد. این برای آزمایش کافی است.
 

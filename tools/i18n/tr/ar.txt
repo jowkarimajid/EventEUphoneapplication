@@ -199,6 +199,11 @@ map_unavailable|الخريطة غير متاحة
 map_unavailable_hint|لم تُضبط خدمة الخرائط بعد. لا يزال بإمكانك تصفح القائمة.
 map_truncated|كبّر لرؤية كل الإعلانات
 open_details|عرض التفاصيل
+ad_free_title|إعلانات مخفية لمدة 24 ساعة
+ad_free_hint|شاهد فيديو قصيرًا لإخفاء كل الإعلانات لمدة 24 ساعة.
+ad_free_button|شاهد الفيديو
+ad_free_active|الإعلانات مخفية حتى %1$s
+ad_unavailable|لا يتوفر فيديو الآن. حاول لاحقًا.
 @days.zero|%1$d يوم
 @days.one|يوم واحد
 @days.two|يومان

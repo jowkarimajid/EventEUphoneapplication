@@ -16,12 +16,17 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -31,6 +36,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.EventEuApp
+import online.eventeu.app.ads.findActivity
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.detail.DetailScreen
@@ -55,6 +63,7 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination
     val tab = Tab.entries.firstOrNull { t -> current?.hierarchy?.any { it.route?.substringBefore('?') == t.route } == true }
+    InterstitialOnLeavingListing(nav)
 
     Scaffold(
         topBar = {
@@ -132,5 +141,36 @@ private fun NavHostController.switchTab(route: String) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+private const val DETAIL_ROUTE = "detail/{id}"
+
+/**
+ * Interstitials only at a natural transition (spec §3.2): the person closed a listing and is back
+ * on one of the main tabs. Opening the map from a listing does not count, since the listing stays
+ * on the back stack. The pacer in [online.eventeu.app.ads.InterstitialAds] keeps them rare.
+ */
+@Composable
+private fun InterstitialOnLeavingListing(nav: NavHostController) {
+    val context = LocalContext.current
+    val container = (context.applicationContext as EventEuApp).container
+    val adsAllowed = rememberAdsAllowed()
+    val allowed by rememberUpdatedState(adsAllowed)
+    LaunchedEffect(adsAllowed) { if (adsAllowed) container.interstitials.preload() }
+    DisposableEffect(nav, context) {
+        var previous: String? = null
+        val listener = NavController.OnDestinationChangedListener { controller, destination, _ ->
+            val route = destination.route
+            val toTab = Tab.entries.any { it.route == route?.substringBefore('?') }
+            val listingClosed = previous == DETAIL_ROUTE &&
+                controller.currentBackStack.value.none { it.destination.route == DETAIL_ROUTE }
+            if (allowed && toTab && listingClosed) {
+                context.findActivity()?.let { container.interstitials.onNaturalTransition(it) }
+            }
+            previous = route
+        }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
     }
 }

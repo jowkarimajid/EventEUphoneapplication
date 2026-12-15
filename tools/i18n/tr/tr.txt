@@ -199,5 +199,10 @@ map_unavailable|Harita kullanılamıyor
 map_unavailable_hint|Harita hizmeti henüz yapılandırılmadı. Listeye yine de göz atabilirsiniz.
 map_truncated|Tüm ilanları görmek için yakınlaştırın
 open_details|Ayrıntıları aç
+ad_free_title|24 saat reklamsız
+ad_free_hint|Tüm reklamları 24 saat gizlemek için kısa bir video izleyin.
+ad_free_button|Videoyu izle
+ad_free_active|Reklamlar %1$s tarihine kadar gizli
+ad_unavailable|Şu anda video yok. Lütfen daha sonra tekrar deneyin.
 @days.one|%1$d gün
 @days.other|%1$d gün

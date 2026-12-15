@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
@@ -87,6 +89,7 @@ fun DetailScreen(
     vm: DetailViewModel = viewModel(),
 ) {
     val listing by vm.listing.collectAsStateWithLifecycle()
+    val adsAllowed = rememberAdsAllowed()
     val gone by vm.gone.collectAsStateWithLifecycle()
     val failed by vm.loadFailed.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -193,6 +196,7 @@ private fun DetailBody(
                 }
             }
 
+            if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
             HorizontalDivider()
             TextButton(onClick = { reportOpen = true }) {
                 Icon(Icons.Outlined.Flag, null); Spacer(Modifier.padding(2.dp)); Text(stringResource(R.string.action_report))

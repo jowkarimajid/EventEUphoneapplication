@@ -199,6 +199,11 @@ map_unavailable|Mapa no disponible
 map_unavailable_hint|El servicio de mapas aún no está configurado. Puedes seguir viendo la lista.
 map_truncated|Acerca el mapa para ver todos los anuncios
 open_details|Ver detalles
+ad_free_title|24 horas sin anuncios
+ad_free_hint|Mira un vídeo corto para ocultar todos los anuncios durante 24 horas.
+ad_free_button|Ver vídeo
+ad_free_active|Los anuncios están ocultos hasta %1$s
+ad_unavailable|No hay ningún vídeo disponible ahora. Inténtalo más tarde.
 @days.one|%1$d día
 @days.many|%1$d días
 @days.other|%1$d días

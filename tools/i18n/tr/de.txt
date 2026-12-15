@@ -199,5 +199,10 @@ map_unavailable|Karte nicht verfügbar
 map_unavailable_hint|Der Kartendienst ist noch nicht eingerichtet. Du kannst trotzdem die Liste durchsuchen.
 map_truncated|Zoome hinein, um alle Einträge zu sehen
 open_details|Details öffnen
+ad_free_title|24 Stunden werbefrei
+ad_free_hint|Sieh dir ein kurzes Video an, um 24 Stunden lang alle Anzeigen auszublenden.
+ad_free_button|Video ansehen
+ad_free_active|Anzeigen sind ausgeblendet bis %1$s
+ad_unavailable|Gerade ist kein Video verfügbar. Bitte versuche es später erneut.
 @days.one|%1$d Tag
 @days.other|%1$d Tage

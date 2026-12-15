@@ -199,4 +199,9 @@ map_unavailable|地图不可用
 map_unavailable_hint|地图服务尚未配置。您仍可以浏览列表。
 map_truncated|放大以查看所有信息
 open_details|查看详情
+ad_free_title|24 小时无广告
+ad_free_hint|观看一段短视频，即可在 24 小时内隐藏所有广告。
+ad_free_button|观看视频
+ad_free_active|广告已隐藏至 %1$s
+ad_unavailable|目前没有可用的视频，请稍后再试。
 @days.other|%1$d 天

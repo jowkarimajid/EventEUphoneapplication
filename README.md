@@ -41,11 +41,22 @@ never committed:
 | Property | Default | Purpose |
 |---|---|---|
 | `eventeu.apiBaseUrl` | `https://eventeu.online` | Backend base URL |
-| `eventeu.admobAppId` | Google test app ID | AdMob app ID |
-| `eventeu.admobNativeUnitId` | Google test native unit | Feed native ads |
-| `eventeu.admobBannerUnitId` | Google test banner unit | Banner placements |
+| `eventeu.admobAppId` | EventEU App ID (release), test App ID (debug) | AdMob app ID override |
 
-The defaults are Google's public test IDs, so development builds never show live ads.
+### Ads (AdMob)
+
+Debug builds always use Google's public test units, so a developer's phone never loads live ads.
+Release builds use EventEU's own units, which are public IDs and live in `app/build.gradle.kts`:
+
+| Format | Release unit | Where it shows | Override property |
+|---|---|---|---|
+| Banner | `ca-app-pub-3994187681552110/7510423264` | Every 6th card in Discover; end of a listing page | `eventeu.admobBannerUnitId` |
+| Interstitial | `ca-app-pub-3994187681552110/3666226225` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
+| Rewarded | `ca-app-pub-3994187681552110/8726981216` | Account: "watch a video for 24 hours without ads" | `eventeu.admobRewardedUnitId` |
+| Native | none yet | Feeds use the banner until one is set | `eventeu.admobNativeUnitId` |
+
+Release App ID: `ca-app-pub-3994187681552110~6132220423`. No ads are requested before UMP consent, and none show while the
+person is ad-free.
 
 ## Server-side setup the app needs
 

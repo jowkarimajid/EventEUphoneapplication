@@ -209,6 +209,11 @@ S = {
 "map_unavailable_hint": ("The map service is not configured yet. You can still browse the list.", "سرویس نقشه هنوز پیکربندی نشده است. همچنان می‌توانید فهرست را مرور کنید."),
 "map_truncated": ("Zoom in to see all listings", "برای دیدن همه آگهی‌ها بزرگ‌نمایی کنید"),
 "open_details": ("Open details", "مشاهده جزئیات"),
+"ad_free_title": ('Ad-free for 24 hours', '۲۴ ساعت بدون تبلیغ'),
+"ad_free_hint": ('Watch a short video to hide all ads for 24 hours.', 'یک ویدیوی کوتاه ببینید تا همه تبلیغات ۲۴ ساعت پنهان شوند.'),
+"ad_free_button": ('Watch video', 'تماشای ویدیو'),
+"ad_free_active": ('Ads are hidden until %1$s', 'تبلیغات تا %1$s پنهان هستند'),
+"ad_unavailable": ('No video is available right now. Please try again later.', 'الان ویدیویی در دسترس نیست. بعداً دوباره امتحان کنید.'),
 }
 
 PLURALS = {"days": ({"one": "%1$d day", "other": "%1$d days"}, {"one": "%1$d روز", "other": "%1$d روز"})}
