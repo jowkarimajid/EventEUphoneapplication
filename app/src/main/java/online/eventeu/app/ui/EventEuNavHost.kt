@@ -41,7 +41,7 @@ import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.publish.PublishScreen
 
 /** The five primary destinations (spec §21.4). */
-enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
     DISCOVER("discover", R.string.nav_discover, Icons.Outlined.Explore),
     MAP("map", R.string.nav_map, Icons.Outlined.Map),
     PUBLISH("publish", R.string.nav_publish, Icons.Outlined.AddCircleOutline),
