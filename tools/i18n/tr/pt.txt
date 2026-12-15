@@ -1,0 +1,204 @@
+nav_discover|Descobrir
+nav_map|Mapa
+nav_publish|Publicar
+nav_my_listings|Meus anúncios
+nav_account|Conta
+discover_search_hint|Pesquisar eventos, cidades, categorias
+chip_all|Todos
+chip_today|Hoje
+chip_weekend|Este fim de semana
+chip_free|Entrada gratuita
+chip_gatherings|Encontros
+chip_announcements|Avisos
+section_upcoming|Próximos
+section_latest|Mais recentes
+choose_location|Escolha o país e a cidade
+choose_country|Escolha um país
+choose_city|Escolha uma cidade
+all_cities|Todas as cidades
+filter_list|Filtrar
+no_scope_title|Onde quer explorar?
+no_scope_hint|Escolha um país e, se quiser, uma cidade. Os eventos ficam guardados no telemóvel para os ver sem ligação.
+offline_banner|Está sem ligação. A mostrar anúncios guardados.
+sync_failed|Não foi possível atualizar os anúncios. A mostrar dados guardados.
+last_synced|Atualizado %1$s
+sync_now|Atualizar agora
+no_results|Nenhum anúncio encontrado
+no_results_hint|Experimente outro filtro, categoria ou cidade.
+no_results_offline|Nada guardado para este filtro. Ligue-se à internet para carregar mais.
+retry|Tentar novamente
+ad_label|Patrocinado
+type_event|Evento
+type_announcement|Aviso
+type_gathering|Encontro
+type_call_for_participation|Convite à participação
+admission_free|Gratuito
+admission_paid|Pago
+admission_donation|Donativo
+admission_invitation_only|Só por convite
+admission_not_applicable|Sem entrada
+attendance_in_person|Presencial
+attendance_online|Online
+attendance_hybrid|Presencial e online
+attendance_not_applicable|Participação não aplicável
+detail_published_by|Publicado por %1$s
+detail_organizer|Organizador: %1$s
+published_by_eventeu|Publicado pela EventEU
+expires_on|Visível até %1$s
+detail_expired|Este anúncio já não está disponível
+detail_expired_hint|Pode ter terminado ou ter sido removido pelo autor.
+link_website|Site
+link_registration|Inscrição
+link_tickets|Bilhetes (site externo)
+action_directions|Direções
+action_show_on_map|Ver no mapa
+action_share|Partilhar
+action_report|Denunciar este anúncio
+action_update_report|Comunicar uma alteração ao evento
+translate|Traduzir
+translating|A traduzir no seu dispositivo…
+translated_from|Traduzido no dispositivo a partir de: %1$s
+show_original|Ver original
+show_translation|Ver tradução
+report_translation|Comunicar tradução incorreta
+translation_unavailable|Tradução indisponível para este idioma. A mostrar o texto original.
+translation_download_hint|O modelo de idioma (cerca de 30 MB) é transferido uma vez; depois a tradução funciona sem ligação.
+report_title|Porque está a denunciar?
+report_explanation|Detalhes (opcional)
+report_submit|Enviar denúncia
+report_thanks|Obrigado. A nossa equipa vai analisar.
+report_duplicate|Já denunciou este anúncio.
+reason_fake_scam|Falso ou burla
+reason_spam|Spam
+reason_inappropriate|Conteúdo impróprio
+reason_illegal|Conteúdo ilegal
+reason_privacy_violation|Violação de privacidade
+reason_harassment|Assédio
+reason_misleading_link|Ligação enganadora
+reason_other|Outro
+update_report_title|Alteração ao evento
+update_report_intro|Informe a EventEU de uma alteração a este evento. A nossa equipa verifica a informação antes de mudar algo.
+update_report_privacy|O seu e-mail e telefone só são visíveis para a equipa da EventEU e só são usados para verificar este relatório.
+update_report_sign_in_hint|Inicie sessão com a Google para comunicar uma alteração.
+update_change_type|O que mudou?
+change_date_change|Data alterada
+change_time_change|Hora alterada
+change_venue_change|Local alterado
+change_address_correction|Correção de morada
+change_cancelled|Cancelado
+change_no_longer_taking_place|Já não se realiza
+change_other_detail|Outro detalhe
+change_new_information|Nova informação
+update_description|Descreva a alteração
+proposed_date|Nova data e hora (se souber)
+update_report_thanks|Obrigado. A EventEU vai analisar o seu relatório.
+field_email|E-mail
+field_phone|Telefone
+submit|Enviar
+sign_in_with_google|Iniciar sessão com a Google
+sign_in_to_publish|Inicie sessão para publicar. Publicar é gratuito e ilimitado.
+sign_in_my_listings|Inicie sessão para ver e gerir os seus anúncios.
+sign_in_benefits|Inicie sessão para publicar e gerir anúncios. Para explorar não precisa de conta.
+sign_in_privacy_note|O seu e-mail fica privado. Os anúncios só mostram o nome público que escolher.
+sign_in_failed|Não foi possível iniciar sessão.
+signed_in_as|Sessão iniciada como %1$s (privado)
+public_profile|Perfil público de autor
+public_profile_hint|Este nome aparece nos seus anúncios. Pode ser uma pessoa, empresa, organização ou comunidade.
+display_name|Nome público
+bio|Biografia (opcional)
+save|Guardar
+profile_saved|Perfil guardado
+offline_area|Zona sem ligação
+change|Alterar
+language|Idioma da app
+language_system|Predefinição do sistema
+auto_translate|Traduzir anúncios automaticamente
+auto_translate_hint|Usa a tradução no dispositivo se o modelo de idioma já estiver transferido.
+privacy_settings|Privacidade de anúncios
+privacy_policy|Política de privacidade
+terms|Termos de utilização
+sign_out|Terminar sessão
+delete_account|Eliminar conta
+delete_account_text|A sua conta, perfil público, anúncios e imagens serão eliminados permanentemente.
+delete_account_type|Escreva %1$s para confirmar
+delete_confirm_word|ELIMINAR
+version|Versão %1$s
+my_listings_empty|Ainda não publicou nada
+my_listings_empty_hint|Publicar é gratuito e ilimitado.
+edit|Editar
+delete|Eliminar
+delete_confirm_title|Eliminar o anúncio?
+delete_confirm_text|“%1$s” será eliminado permanentemente.
+cancel|Cancelar
+ok|OK
+back|Voltar
+next|Seguinte
+publish|Publicar
+save_changes|Guardar alterações
+published_success|O seu anúncio foi publicado
+updated_success|As suas alterações foram guardadas
+view_listing|Ver anúncio
+step_type|Tipo e categoria
+step_text|Título e descrição
+step_date|Data ou duração
+step_location|País e cidade
+step_map|Local no mapa (opcional)
+step_links|Organizador e ligações
+step_image|Imagem (opcional)
+step_preview|Pré-visualização
+field_category|Categoria
+field_subcategory|Subcategoria
+field_custom_subcategory|Descreva a categoria
+field_title|Título
+field_description|Descrição
+field_language|Idioma do texto
+field_tags|Etiquetas (opcional)
+field_tags_hint|Até 10, separadas por vírgulas
+has_dates|Este anúncio tem data de evento
+field_start_date|Data de início
+field_start_time|Hora de início
+field_end_date|Data de fim
+field_end_time|Hora de fim
+field_timezone|Fuso horário
+field_expiry|Mostrar este anúncio durante
+max_future_days|Os eventos podem começar no máximo daqui a %1$d dias.
+field_attendance|Participação
+field_admission|Entrada
+field_country|País
+field_city|Cidade
+field_location_name|Nome do local
+field_address|Morada
+location_optional_hint|Se quiser, marque o local exato no mapa. Sem ele, o anúncio aparece nas listas mas não como marcador no mapa.
+pick_on_map|Escolher no mapa
+pick_on_map_hint|Toque no mapa para colocar o marcador
+use_this_location|Usar este local
+clear_location|Limpar local
+field_organizer|Organizador (opcional)
+field_website|Site (opcional)
+field_registration|Ligação de inscrição (opcional)
+field_tickets|Ligação externa de bilhetes (opcional)
+field_tickets_hint|A EventEU não vende bilhetes. Indique a ligação do seu fornecedor de bilhetes.
+image_hint|Uma imagem por anúncio. É reduzida e os dados de localização são removidos antes do envio.
+add_image|Adicionar imagem
+change_image|Mudar imagem
+remove_image|Remover imagem
+image_too_small|A imagem é demasiado pequena (mínimo 200 × 200 píxeis).
+upload_failed|Falha no envio. Tente novamente.
+preview_hint|Assim aparecerá o seu anúncio nas listas.
+error_required|Obrigatório
+error_title_length|Use entre 3 e 160 caracteres
+error_description_length|Use pelo menos 10 caracteres
+error_end_before_start|O fim tem de ser depois do início
+error_start_in_past|O evento já terminou
+error_url|Introduza uma ligação completa que comece por https://
+error_expiry|Escolha durante quanto tempo mostrar o anúncio
+error_email|Introduza um e-mail válido
+error_generic|Algo correu mal. Tente novamente.
+error_network|Sem ligação. Verifique a internet.
+map_unavailable|Mapa indisponível
+map_unavailable_hint|O serviço de mapas ainda não está configurado. Pode continuar a ver a lista.
+map_truncated|Aproxime para ver todos os anúncios
+open_details|Ver detalhes
+@days.one|%1$d dia
+@days.many|%1$d dias
+@days.other|%1$d dias

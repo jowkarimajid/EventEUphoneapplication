@@ -1,0 +1,203 @@
+nav_discover|دریافت کریں
+nav_map|نقشہ
+nav_publish|شائع کریں
+nav_my_listings|میری فہرستیں
+nav_account|اکاؤنٹ
+discover_search_hint|تقریبات، شہر، زمرے تلاش کریں
+chip_all|سب
+chip_today|آج
+chip_weekend|اس ہفتے کے آخر
+chip_free|مفت داخلہ
+chip_gatherings|میل ملاپ
+chip_announcements|اعلانات
+section_upcoming|آنے والی
+section_latest|تازہ ترین
+choose_location|ملک اور شہر منتخب کریں
+choose_country|ملک منتخب کریں
+choose_city|شہر منتخب کریں
+all_cities|تمام شہر
+filter_list|فلٹر
+no_scope_title|آپ کہاں تلاش کر رہے ہیں؟
+no_scope_hint|ایک ملک اور چاہیں تو ایک شہر منتخب کریں۔ اس کی تقریبات آپ کے فون پر محفوظ ہو جاتی ہیں تاکہ آپ انہیں آف لائن دیکھ سکیں۔
+offline_banner|آپ آف لائن ہیں۔ محفوظ فہرستیں دکھائی جا رہی ہیں۔
+sync_failed|فہرستیں اپ ڈیٹ نہیں ہو سکیں۔ محفوظ ڈیٹا دکھایا جا رہا ہے۔
+last_synced|اپ ڈیٹ: %1$s
+sync_now|ابھی اپ ڈیٹ کریں
+no_results|کوئی فہرست نہیں ملی
+no_results_hint|کوئی دوسرا فلٹر، زمرہ یا شہر آزمائیں۔
+no_results_offline|اس فلٹر کے لیے کچھ محفوظ نہیں۔ مزید لوڈ کرنے کے لیے انٹرنیٹ سے جڑیں۔
+retry|دوبارہ کوشش کریں
+ad_label|سپانسر شدہ
+type_event|تقریب
+type_announcement|اعلان
+type_gathering|میل ملاپ
+type_call_for_participation|شرکت کی دعوت
+admission_free|مفت
+admission_paid|ادائیگی کے ساتھ
+admission_donation|عطیہ
+admission_invitation_only|صرف دعوت پر
+admission_not_applicable|کوئی داخلہ فیس نہیں
+attendance_in_person|بالمشافہ
+attendance_online|آن لائن
+attendance_hybrid|بالمشافہ اور آن لائن
+attendance_not_applicable|شرکت کا طریقہ لاگو نہیں
+detail_published_by|شائع کنندہ: %1$s
+detail_organizer|منتظم: %1$s
+published_by_eventeu|EventEU کی جانب سے شائع
+expires_on|%1$s تک دکھایا جائے گا
+detail_expired|یہ فہرست اب دستیاب نہیں
+detail_expired_hint|ممکن ہے یہ ختم ہو گئی ہو یا شائع کنندہ نے ہٹا دی ہو۔
+link_website|ویب سائٹ
+link_registration|رجسٹریشن
+link_tickets|ٹکٹ (بیرونی سائٹ)
+action_directions|راستہ
+action_show_on_map|نقشے پر دکھائیں
+action_share|شیئر کریں
+action_report|اس فہرست کی رپورٹ کریں
+action_update_report|تقریب میں تبدیلی کی اطلاع دیں
+translate|ترجمہ کریں
+translating|آپ کے آلے پر ترجمہ ہو رہا ہے…
+translated_from|آلے پر %1$s سے ترجمہ شدہ
+show_original|اصل دکھائیں
+show_translation|ترجمہ دکھائیں
+report_translation|غلط ترجمے کی رپورٹ کریں
+translation_unavailable|اس زبان کے لیے ترجمہ دستیاب نہیں۔ اصل متن دکھایا جا رہا ہے۔
+translation_download_hint|زبان کا ماڈل (تقریباً 30 MB) ایک بار ڈاؤن لوڈ ہوتا ہے، پھر ترجمہ آف لائن کام کرتا ہے۔
+report_title|آپ یہ رپورٹ کیوں کر رہے ہیں؟
+report_explanation|تفصیلات (اختیاری)
+report_submit|رپورٹ بھیجیں
+report_thanks|شکریہ۔ ہماری ٹیم اس کا جائزہ لے گی۔
+report_duplicate|آپ پہلے ہی اس فہرست کی رپورٹ کر چکے ہیں۔
+reason_fake_scam|جعلی یا دھوکا
+reason_spam|اسپام
+reason_inappropriate|نامناسب مواد
+reason_illegal|غیر قانونی مواد
+reason_privacy_violation|رازداری کی خلاف ورزی
+reason_harassment|ہراسانی
+reason_misleading_link|گمراہ کن لنک
+reason_other|دیگر
+update_report_title|تقریب میں تبدیلی
+update_report_intro|EventEU کو اس تقریب میں تبدیلی کے بارے میں بتائیں۔ کچھ بدلنے سے پہلے ہماری ٹیم معلومات کی تصدیق کرتی ہے۔
+update_report_privacy|آپ کا ای میل اور فون صرف EventEU عملے کو نظر آتا ہے اور صرف اس رپورٹ کی تصدیق کے لیے استعمال ہوتا ہے۔
+update_report_sign_in_hint|تقریب میں تبدیلی کی اطلاع دینے کے لیے Google سے سائن ان کریں۔
+update_change_type|کیا تبدیل ہوا؟
+change_date_change|تاریخ بدل گئی
+change_time_change|وقت بدل گیا
+change_venue_change|مقام بدل گیا
+change_address_correction|پتے کی درستی
+change_cancelled|منسوخ
+change_no_longer_taking_place|اب منعقد نہیں ہو رہی
+change_other_detail|کوئی اور تفصیل
+change_new_information|نئی معلومات
+update_description|تبدیلی کی وضاحت کریں
+proposed_date|نئی تاریخ اور وقت (اگر معلوم ہو)
+update_report_thanks|شکریہ۔ EventEU آپ کی رپورٹ کا جائزہ لے گا۔
+field_email|ای میل
+field_phone|فون
+submit|بھیجیں
+sign_in_with_google|Google سے سائن ان کریں
+sign_in_to_publish|شائع کرنے کے لیے سائن ان کریں۔ شائع کرنا مفت اور لامحدود ہے۔
+sign_in_my_listings|اپنی فہرستیں دیکھنے اور سنبھالنے کے لیے سائن ان کریں۔
+sign_in_benefits|فہرستیں شائع کرنے اور سنبھالنے کے لیے سائن ان کریں۔ دیکھنے کے لیے اکاؤنٹ کی ضرورت نہیں۔
+sign_in_privacy_note|آپ کا ای میل نجی رہتا ہے۔ فہرستوں پر صرف آپ کا منتخب کردہ عوامی نام نظر آتا ہے۔
+sign_in_failed|سائن ان نہیں ہو سکا۔
+signed_in_as|%1$s کے طور پر سائن ان (نجی)
+public_profile|عوامی شائع کنندہ پروفائل
+public_profile_hint|یہ نام آپ کی فہرستوں پر نظر آتا ہے۔ یہ کوئی شخص، کمپنی، تنظیم یا کمیونٹی ہو سکتی ہے۔
+display_name|عوامی نام
+bio|تعارف (اختیاری)
+save|محفوظ کریں
+profile_saved|پروفائل محفوظ ہو گیا
+offline_area|آف لائن علاقہ
+change|تبدیل کریں
+language|ایپ کی زبان
+language_system|سسٹم کی ترتیب
+auto_translate|فہرستوں کا خودکار ترجمہ
+auto_translate_hint|اگر زبان کا ماڈل پہلے سے ڈاؤن لوڈ ہو تو آلے پر ترجمہ استعمال کرتا ہے۔
+privacy_settings|اشتہارات کی رازداری کی ترتیبات
+privacy_policy|رازداری کی پالیسی
+terms|استعمال کی شرائط
+sign_out|سائن آؤٹ
+delete_account|اکاؤنٹ حذف کریں
+delete_account_text|اس سے آپ کا اکاؤنٹ، عوامی پروفائل، فہرستیں اور تصاویر مستقل طور پر حذف ہو جائیں گی۔
+delete_account_type|تصدیق کے لیے %1$s لکھیں
+delete_confirm_word|حذف
+version|ورژن %1$s
+my_listings_empty|آپ نے ابھی تک کچھ شائع نہیں کیا
+my_listings_empty_hint|شائع کرنا مفت اور لامحدود ہے۔
+edit|ترمیم کریں
+delete|حذف کریں
+delete_confirm_title|فہرست حذف کریں؟
+delete_confirm_text|“%1$s” مستقل طور پر حذف ہو جائے گی۔
+cancel|منسوخ کریں
+ok|ٹھیک ہے
+back|واپس
+next|آگے
+publish|شائع کریں
+save_changes|تبدیلیاں محفوظ کریں
+published_success|آپ کی فہرست شائع ہو گئی
+updated_success|آپ کی تبدیلیاں محفوظ ہو گئیں
+view_listing|فہرست دیکھیں
+step_type|قسم اور زمرہ
+step_text|عنوان اور تفصیل
+step_date|تاریخ یا دکھانے کی مدت
+step_location|ملک اور شہر
+step_map|نقشے پر مقام (اختیاری)
+step_links|منتظم اور لنکس
+step_image|تصویر (اختیاری)
+step_preview|پیش نظارہ
+field_category|زمرہ
+field_subcategory|ذیلی زمرہ
+field_custom_subcategory|زمرے کی وضاحت کریں
+field_title|عنوان
+field_description|تفصیل
+field_language|متن کی زبان
+field_tags|ٹیگز (اختیاری)
+field_tags_hint|زیادہ سے زیادہ 10، کوما سے الگ
+has_dates|اس فہرست کی تقریب کی تاریخ ہے
+field_start_date|شروع کی تاریخ
+field_start_time|شروع کا وقت
+field_end_date|اختتام کی تاریخ
+field_end_time|اختتام کا وقت
+field_timezone|ٹائم زون
+field_expiry|یہ فہرست کتنی دیر دکھائیں
+max_future_days|تقریبات آج سے زیادہ سے زیادہ %1$d دن بعد شروع ہو سکتی ہیں۔
+field_attendance|شرکت
+field_admission|داخلہ
+field_country|ملک
+field_city|شہر
+field_location_name|مقام کا نام
+field_address|پتہ
+location_optional_hint|چاہیں تو نقشے پر درست مقام نشان زد کریں۔ اس کے بغیر فہرست، فہرستوں میں نظر آئے گی لیکن نقشے پر نشان کے طور پر نہیں۔
+pick_on_map|نقشے پر منتخب کریں
+pick_on_map_hint|نشان لگانے کے لیے نقشے پر ٹیپ کریں
+use_this_location|یہ مقام استعمال کریں
+clear_location|مقام ہٹائیں
+field_organizer|منتظم (اختیاری)
+field_website|ویب سائٹ (اختیاری)
+field_registration|رجسٹریشن لنک (اختیاری)
+field_tickets|بیرونی ٹکٹ لنک (اختیاری)
+field_tickets_hint|EventEU ٹکٹ فروخت نہیں کرتا۔ اپنے ٹکٹ فراہم کنندہ کا لنک دیں۔
+image_hint|ہر فہرست کے لیے ایک تصویر۔ اپ لوڈ سے پہلے اسے چھوٹا کیا جاتا ہے اور مقام کا ڈیٹا ہٹا دیا جاتا ہے۔
+add_image|تصویر شامل کریں
+change_image|تصویر بدلیں
+remove_image|تصویر ہٹائیں
+image_too_small|تصویر بہت چھوٹی ہے (کم از کم 200 × 200 پکسل)۔
+upload_failed|اپ لوڈ ناکام۔ دوبارہ کوشش کریں۔
+preview_hint|آپ کی فہرست فہرستوں میں ایسی نظر آئے گی۔
+error_required|لازمی
+error_title_length|3 سے 160 حروف استعمال کریں
+error_description_length|کم از کم 10 حروف استعمال کریں
+error_end_before_start|اختتام شروع کے بعد ہونا چاہیے
+error_start_in_past|تقریب پہلے ہی ختم ہو چکی ہے
+error_url|https:// سے شروع ہونے والا مکمل لنک درج کریں
+error_expiry|منتخب کریں کہ فہرست کتنی دیر دکھائی جائے
+error_email|درست ای میل درج کریں
+error_generic|کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔
+error_network|کنکشن نہیں۔ اپنا انٹرنیٹ چیک کریں۔
+map_unavailable|نقشہ دستیاب نہیں
+map_unavailable_hint|نقشے کی سروس ابھی ترتیب نہیں دی گئی۔ آپ پھر بھی فہرست دیکھ سکتے ہیں۔
+map_truncated|تمام فہرستیں دیکھنے کے لیے زوم ان کریں
+open_details|تفصیلات کھولیں
+@days.one|%1$d دن
+@days.other|%1$d دن

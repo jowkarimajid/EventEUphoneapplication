@@ -1,0 +1,203 @@
+nav_discover|Keşfet
+nav_map|Harita
+nav_publish|Yayınla
+nav_my_listings|İlanlarım
+nav_account|Hesap
+discover_search_hint|Etkinlik, şehir, kategori ara
+chip_all|Tümü
+chip_today|Bugün
+chip_weekend|Bu hafta sonu
+chip_free|Ücretsiz giriş
+chip_gatherings|Buluşmalar
+chip_announcements|Duyurular
+section_upcoming|Yaklaşanlar
+section_latest|En yeniler
+choose_location|Ülke ve şehir seçin
+choose_country|Ülke seçin
+choose_city|Şehir seçin
+all_cities|Tüm şehirler
+filter_list|Filtrele
+no_scope_title|Nereyi keşfetmek istiyorsunuz?
+no_scope_hint|Bir ülke ve isterseniz bir şehir seçin. Etkinlikleri çevrimdışı görebilmeniz için telefonunuza kaydedilir.
+offline_banner|Çevrimdışısınız. Kayıtlı ilanlar gösteriliyor.
+sync_failed|İlanlar güncellenemedi. Kayıtlı veriler gösteriliyor.
+last_synced|Güncellendi: %1$s
+sync_now|Şimdi güncelle
+no_results|İlan bulunamadı
+no_results_hint|Başka bir filtre, kategori veya şehir deneyin.
+no_results_offline|Bu filtre için kayıtlı bir şey yok. Daha fazlasını yüklemek için internete bağlanın.
+retry|Tekrar dene
+ad_label|Sponsorlu
+type_event|Etkinlik
+type_announcement|Duyuru
+type_gathering|Buluşma
+type_call_for_participation|Katılım çağrısı
+admission_free|Ücretsiz
+admission_paid|Ücretli
+admission_donation|Bağış
+admission_invitation_only|Yalnızca davetle
+admission_not_applicable|Giriş ücreti yok
+attendance_in_person|Yüz yüze
+attendance_online|Çevrimiçi
+attendance_hybrid|Yüz yüze ve çevrimiçi
+attendance_not_applicable|Katılım biçimi geçerli değil
+detail_published_by|Yayınlayan: %1$s
+detail_organizer|Düzenleyen: %1$s
+published_by_eventeu|EventEU tarafından yayınlandı
+expires_on|%1$s tarihine kadar gösterilir
+detail_expired|Bu ilan artık mevcut değil
+detail_expired_hint|Sona ermiş veya yayıncısı tarafından kaldırılmış olabilir.
+link_website|Web sitesi
+link_registration|Kayıt
+link_tickets|Biletler (harici site)
+action_directions|Yol tarifi
+action_show_on_map|Haritada göster
+action_share|Paylaş
+action_report|Bu ilanı bildir
+action_update_report|Etkinlik değişikliği bildir
+translate|Çevir
+translating|Cihazınızda çevriliyor…
+translated_from|Cihazda çevrildi, kaynak dil: %1$s
+show_original|Orijinali göster
+show_translation|Çeviriyi göster
+report_translation|Hatalı çeviriyi bildir
+translation_unavailable|Bu dil için çeviri yok. Orijinal metin gösteriliyor.
+translation_download_hint|Dil modeli (yaklaşık 30 MB) bir kez indirilir, ardından çeviri çevrimdışı çalışır.
+report_title|Bunu neden bildiriyorsunuz?
+report_explanation|Ayrıntılar (isteğe bağlı)
+report_submit|Bildirimi gönder
+report_thanks|Teşekkürler. Ekibimiz inceleyecek.
+report_duplicate|Bu ilanı zaten bildirdiniz.
+reason_fake_scam|Sahte veya dolandırıcılık
+reason_spam|Spam
+reason_inappropriate|Uygunsuz içerik
+reason_illegal|Yasa dışı içerik
+reason_privacy_violation|Gizlilik ihlali
+reason_harassment|Taciz
+reason_misleading_link|Yanıltıcı bağlantı
+reason_other|Diğer
+update_report_title|Etkinlik değişikliği
+update_report_intro|Bu etkinlikteki bir değişikliği EventEU'ya bildirin. Ekibimiz bir şeyi değiştirmeden önce bilgileri doğrular.
+update_report_privacy|E-postanız ve telefonunuz yalnızca EventEU ekibine görünür ve yalnızca bu bildirimi doğrulamak için kullanılır.
+update_report_sign_in_hint|Etkinlik değişikliği bildirmek için Google ile giriş yapın.
+update_change_type|Ne değişti?
+change_date_change|Tarih değişti
+change_time_change|Saat değişti
+change_venue_change|Mekân değişti
+change_address_correction|Adres düzeltmesi
+change_cancelled|İptal edildi
+change_no_longer_taking_place|Artık yapılmıyor
+change_other_detail|Başka bir ayrıntı
+change_new_information|Yeni bilgi
+update_description|Değişikliği açıklayın
+proposed_date|Yeni tarih ve saat (biliniyorsa)
+update_report_thanks|Teşekkürler. EventEU bildiriminizi inceleyecek.
+field_email|E-posta
+field_phone|Telefon
+submit|Gönder
+sign_in_with_google|Google ile giriş yap
+sign_in_to_publish|Yayınlamak için giriş yapın. Yayınlamak ücretsiz ve sınırsızdır.
+sign_in_my_listings|İlanlarınızı görmek ve yönetmek için giriş yapın.
+sign_in_benefits|İlan yayınlamak ve yönetmek için giriş yapın. Göz atmak için hesap gerekmez.
+sign_in_privacy_note|E-postanız gizli kalır. İlanlarda yalnızca seçtiğiniz herkese açık ad görünür.
+sign_in_failed|Giriş yapılamadı.
+signed_in_as|%1$s olarak giriş yapıldı (gizli)
+public_profile|Herkese açık yayıncı profili
+public_profile_hint|Bu ad ilanlarınızda görünür. Bir kişi, şirket, kuruluş veya topluluk olabilir.
+display_name|Herkese açık ad
+bio|Hakkında (isteğe bağlı)
+save|Kaydet
+profile_saved|Profil kaydedildi
+offline_area|Çevrimdışı bölge
+change|Değiştir
+language|Uygulama dili
+language_system|Sistem varsayılanı
+auto_translate|İlanları otomatik çevir
+auto_translate_hint|Dil modeli önceden indirilmişse cihazda çeviri kullanır.
+privacy_settings|Reklam gizlilik ayarları
+privacy_policy|Gizlilik politikası
+terms|Kullanım koşulları
+sign_out|Çıkış yap
+delete_account|Hesabı sil
+delete_account_text|Hesabınız, herkese açık profiliniz, ilanlarınız ve görselleriniz kalıcı olarak silinir.
+delete_account_type|Onaylamak için %1$s yazın
+delete_confirm_word|SİL
+version|Sürüm %1$s
+my_listings_empty|Henüz bir şey yayınlamadınız
+my_listings_empty_hint|Yayınlamak ücretsiz ve sınırsızdır.
+edit|Düzenle
+delete|Sil
+delete_confirm_title|İlan silinsin mi?
+delete_confirm_text|“%1$s” kalıcı olarak silinecek.
+cancel|İptal
+ok|Tamam
+back|Geri
+next|İleri
+publish|Yayınla
+save_changes|Değişiklikleri kaydet
+published_success|İlanınız yayınlandı
+updated_success|Değişiklikleriniz kaydedildi
+view_listing|İlanı görüntüle
+step_type|Tür ve kategori
+step_text|Başlık ve açıklama
+step_date|Tarih veya gösterim süresi
+step_location|Ülke ve şehir
+step_map|Haritadaki konum (isteğe bağlı)
+step_links|Düzenleyen ve bağlantılar
+step_image|Görsel (isteğe bağlı)
+step_preview|Önizleme
+field_category|Kategori
+field_subcategory|Alt kategori
+field_custom_subcategory|Kategoriyi açıklayın
+field_title|Başlık
+field_description|Açıklama
+field_language|Metnin dili
+field_tags|Etiketler (isteğe bağlı)
+field_tags_hint|En fazla 10, virgülle ayrılmış
+has_dates|Bu ilanın bir etkinlik tarihi var
+field_start_date|Başlangıç tarihi
+field_start_time|Başlangıç saati
+field_end_date|Bitiş tarihi
+field_end_time|Bitiş saati
+field_timezone|Saat dilimi
+field_expiry|Bu ilanı şu süre göster
+max_future_days|Etkinlikler en geç bugünden %1$d gün sonra başlayabilir.
+field_attendance|Katılım
+field_admission|Giriş
+field_country|Ülke
+field_city|Şehir
+field_location_name|Mekân adı
+field_address|Adres
+location_optional_hint|İsterseniz tam yeri haritada işaretleyin. İşaretlemezseniz ilan listelerde görünür ama haritada işaret olarak görünmez.
+pick_on_map|Haritada seç
+pick_on_map_hint|İşaret koymak için haritaya dokunun
+use_this_location|Bu konumu kullan
+clear_location|Konumu temizle
+field_organizer|Düzenleyen (isteğe bağlı)
+field_website|Web sitesi (isteğe bağlı)
+field_registration|Kayıt bağlantısı (isteğe bağlı)
+field_tickets|Harici bilet bağlantısı (isteğe bağlı)
+field_tickets_hint|EventEU bilet satmaz. Bilet sağlayıcınızın bağlantısını ekleyin.
+image_hint|İlan başına bir görsel. Yüklemeden önce küçültülür ve konum bilgisi silinir.
+add_image|Görsel ekle
+change_image|Görseli değiştir
+remove_image|Görseli kaldır
+image_too_small|Görsel çok küçük (en az 200 × 200 piksel).
+upload_failed|Yükleme başarısız. Lütfen tekrar deneyin.
+preview_hint|İlanınız listelerde böyle görünecek.
+error_required|Zorunlu
+error_title_length|3 ile 160 karakter arasında olmalı
+error_description_length|En az 10 karakter kullanın
+error_end_before_start|Bitiş, başlangıçtan sonra olmalı
+error_start_in_past|Etkinlik zaten sona erdi
+error_url|https:// ile başlayan tam bir bağlantı girin
+error_expiry|İlanın ne kadar süre gösterileceğini seçin
+error_email|Geçerli bir e-posta girin
+error_generic|Bir sorun oluştu. Lütfen tekrar deneyin.
+error_network|Bağlantı yok. İnternetinizi kontrol edin.
+map_unavailable|Harita kullanılamıyor
+map_unavailable_hint|Harita hizmeti henüz yapılandırılmadı. Listeye yine de göz atabilirsiniz.
+map_truncated|Tüm ilanları görmek için yakınlaştırın
+open_details|Ayrıntıları aç
+@days.one|%1$d gün
+@days.other|%1$d gün
