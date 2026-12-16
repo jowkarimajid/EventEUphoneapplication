@@ -100,7 +100,6 @@ fun DetailScreen(
     vm: DetailViewModel = viewModel(),
 ) {
     val listing by vm.listing.collectAsStateWithLifecycle()
-    val adsAllowed = rememberAdsAllowed()
     val gone by vm.gone.collectAsStateWithLifecycle()
     val failed by vm.loadFailed.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -144,6 +143,7 @@ private fun DetailBody(
     modifier: Modifier,
 ) {
     val ctx = LocalContext.current
+    val adsAllowed = rememberAdsAllowed()
     val translation by vm.translation.collectAsStateWithLifecycle()
     val showOriginal by vm.showOriginal.collectAsStateWithLifecycle()
     val session by vm.signedIn.collectAsStateWithLifecycle()
@@ -171,7 +171,6 @@ private fun DetailBody(
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     stringResource(listingTypeLabel(l.listingType)) + " · " +
