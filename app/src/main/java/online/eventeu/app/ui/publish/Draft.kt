@@ -116,7 +116,7 @@ data class Draft(
         contactEmail = contactEmail.trim(),
         contactPhone = contactPhone.trim(),
         contactWhatsapp = contactWhatsapp.trim(),
-        remoteImageUrl = remoteImageUrl.trim().ifBlank { null },
+        remoteImageUrl = remoteImageUrl.trim().takeIf { it.isNotBlank() },
         remoteImageAltText = remoteImageAltText.trim(),
         remoteImageCaption = remoteImageCaption.trim(),
         imageAltText = imageAltText.trim(),
