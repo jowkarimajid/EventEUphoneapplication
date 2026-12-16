@@ -60,6 +60,9 @@ import java.time.ZoneId
 private val TYPES = listOf("event", "announcement", "gathering", "call_for_participation")
 private val ATTENDANCE = listOf("in_person", "online", "hybrid", "not_applicable")
 private val ADMISSION = listOf("free", "paid", "donation", "invitation_only", "not_applicable")
+private val EVENT_FORMATS = listOf("", "concert", "festival", "workshop", "conference", "exhibition", "theatre", "sports", "party", "market", "screening", "other")
+private val INDOOR_OUTDOOR = listOf("unknown", "indoor", "outdoor", "both")
+private val SALES_STATUSES = listOf("unknown", "not_on_sale", "on_sale", "sold_out", "sales_ended", "cancelled")
 
 /** Progressive publishing flow (spec §21.7). Publishing is free and unlimited. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -141,6 +144,7 @@ fun PublishScreen(
                         TimeField(stringResource(R.string.field_start_time), d.startTime, null) { v -> vm.edit { it.copy(startTime = v) } }
                         DateField(stringResource(R.string.field_end_date), d.endDate, null) { v -> vm.edit { it.copy(endDate = v) } }
                         TimeField(stringResource(R.string.field_end_time), d.endTime, err["end_at"]) { v -> vm.edit { it.copy(endTime = v) } }
+                        TimeField("Doors open (optional)", d.doorTime, err["door_time"]) { v -> vm.edit { it.copy(doorTime = v) } }
                         Text(stringResource(R.string.max_future_days, ui.meta?.maxFutureDays ?: 365), style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(stringResource(R.string.field_expiry), style = MaterialTheme.typography.titleSmall)
@@ -164,6 +168,21 @@ fun PublishScreen(
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
+                Step.EVENT_DETAILS -> {
+                    Dropdown("Event format", EVENT_FORMATS, d.eventFormat, { it.ifBlank { "Not specified" } }) { v -> vm.edit { it.copy(eventFormat = v) } }
+                    Field(d.minimumAge?.toString().orEmpty(), { v -> vm.edit { it.copy(minimumAge = v.toIntOrNull()) } }, "Minimum age", err["minimum_age"], 3, keyboard = KeyboardType.Number)
+                    Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, "Age restriction details", err["age_restriction_note"], 1000)
+                    Dropdown("Indoor / outdoor", INDOOR_OUTDOOR, d.indoorOutdoor, { it.replace('_', ' ') }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
+                    val yesNo = listOf("not specified", "yes", "no")
+                    Dropdown("Parking available", yesNo, when (d.parkingAvailable) { true -> "yes"; false -> "no"; null -> "not specified" }, { it.replaceFirstChar { ch -> ch.uppercase() } }) { v ->
+                        vm.edit { it.copy(parkingAvailable = when (v) { "yes" -> true; "no" -> false; else -> null }) }
+                    }
+                    Dropdown("Wheelchair accessible", yesNo, when (d.wheelchairAccessible) { true -> "yes"; false -> "no"; null -> "not specified" }, { it.replaceFirstChar { ch -> ch.uppercase() } }) { v ->
+                        vm.edit { it.copy(wheelchairAccessible = when (v) { "yes" -> true; "no" -> false; else -> null }) }
+                    }
+                    Field(d.publicTransportInfo, { v -> vm.edit { it.copy(publicTransportInfo = v) } }, "Public transport information", err["public_transport_info"], 2000, minLines = 2)
+                    Field(d.venueFacilities, { v -> vm.edit { it.copy(venueFacilities = v) } }, "Venue facilities (comma separated)", err["venue_facilities"], 1000, hint = "Cloakroom, food, toilets, quiet room")
+                }
                 Step.MAP -> MapStep(ui, vm)
                 Step.LINKS -> {
                     Field(d.organizerName, { v -> vm.edit { it.copy(organizerName = v) } }, stringResource(R.string.field_organizer), err["organizer_name"], 200)
@@ -171,6 +190,11 @@ fun PublishScreen(
                     Field(d.registrationUrl, { v -> vm.edit { it.copy(registrationUrl = v) } }, stringResource(R.string.field_registration), err["registration_url"], 500, keyboard = KeyboardType.Uri)
                     Field(d.ticketUrl, { v -> vm.edit { it.copy(ticketUrl = v) } }, stringResource(R.string.field_tickets), err["ticket_url"], 500, keyboard = KeyboardType.Uri,
                         hint = stringResource(R.string.field_tickets_hint))
+                    Dropdown("Ticket sales status", SALES_STATUSES, d.salesStatus, { it.replace('_', ' ') }) { v -> vm.edit { it.copy(salesStatus = v) } }
+                    Field(d.refundPolicy, { v -> vm.edit { it.copy(refundPolicy = v) } }, "Refund policy", err["refund_policy"], 4000, minLines = 3)
+                    Field(d.contactEmail, { v -> vm.edit { it.copy(contactEmail = v) } }, "Contact email", err["contact_email"], 254, keyboard = KeyboardType.Email)
+                    Field(d.contactPhone, { v -> vm.edit { it.copy(contactPhone = v) } }, "Contact phone", err["contact_phone"], 40, keyboard = KeyboardType.Phone)
+                    Field(d.contactWhatsapp, { v -> vm.edit { it.copy(contactWhatsapp = v) } }, "WhatsApp contact", err["contact_whatsapp"], 40, keyboard = KeyboardType.Phone)
                 }
                 Step.IMAGE -> ImageStep(ui, vm)
                 Step.PREVIEW -> {
@@ -232,7 +256,8 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     val d = ui.draft
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::attachImage) }
     Text(stringResource(R.string.image_hint), style = MaterialTheme.typography.bodyMedium)
-    ListingImage(d.imageUrl, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
+    val shownImage = d.remoteImageUrl.ifBlank { d.imageUrl.orEmpty() }.ifBlank { null }
+    ListingImage(shownImage, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
     if (ui.uploading) LinearProgressIndicator(Modifier.fillMaxWidth())
     ui.imageError?.let {
         Text(
@@ -248,8 +273,13 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
         Button(enabled = !ui.uploading, onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
             Text(stringResource(if (d.imageUrl == null) R.string.add_image else R.string.change_image))
         }
-        if (d.imageUrl != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
+        if (shownImage != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
     }
+    Field(d.remoteImageUrl, { v -> vm.edit { it.copy(remoteImageUrl = v, imageId = null) } }, "Or use an image URL", err["remote_image_url"], 2048, keyboard = KeyboardType.Uri)
+    Field(d.imageAltText, { v -> vm.edit { it.copy(imageAltText = v) } }, "Image alt text", err["image_alt_text"], 500)
+    Field(d.imageCaption, { v -> vm.edit { it.copy(imageCaption = v) } }, "Image caption", err["image_caption"], 1000)
+    Field(d.remoteImageAltText, { v -> vm.edit { it.copy(remoteImageAltText = v) } }, "Remote image alt text", err["remote_image_alt_text"], 500)
+    Field(d.remoteImageCaption, { v -> vm.edit { it.copy(remoteImageCaption = v) } }, "Remote image caption", err["remote_image_caption"], 1000)
 }
 
 @Composable
@@ -277,6 +307,7 @@ private fun Step.title() = when (this) {
     Step.TEXT -> R.string.step_text
     Step.DATE -> R.string.step_date
     Step.PLACE -> R.string.step_location
+    Step.EVENT_DETAILS -> R.string.step_event_details
     Step.MAP -> R.string.step_map
     Step.LINKS -> R.string.step_links
     Step.IMAGE -> R.string.step_image
