@@ -8,6 +8,11 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import online.eventeu.app.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
@@ -224,12 +229,44 @@ private fun ColorScheme.withThemeContainers(dark: Boolean): ColorScheme {
 /** Swatch shown in the theme picker (the light primary). */
 fun ColorTheme.swatch(): Color = colorSchemeFor(this, dark = false).primary
 
-private val EditorialTypography = Typography().run {
-    copy(
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        labelSmall = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.6.sp),
+/** Inter (Latin, Greek, Cyrillic) and Vazirmatn (Persian, Arabic, Urdu); both variable fonts, OFL. */
+val Inter = FontFamily(
+    Font(R.font.inter, FontWeight.Normal),
+    Font(R.font.inter, FontWeight.Medium),
+    Font(R.font.inter, FontWeight.SemiBold),
+    Font(R.font.inter, FontWeight.Bold),
+)
+val Vazirmatn = FontFamily(
+    Font(R.font.vazirmatn, FontWeight.Normal),
+    Font(R.font.vazirmatn, FontWeight.Medium),
+    Font(R.font.vazirmatn, FontWeight.SemiBold),
+    Font(R.font.vazirmatn, FontWeight.Bold),
+)
+
+private val RTL_SCRIPT_LANGUAGES = setOf("fa", "ar", "ur", "ps", "ku")
+
+/** Type scale of the final design (sp): headline 26/24/20, title 18/16/14, body 16/14/12, label 14/12. */
+fun editorialTypography(family: FontFamily, relaxed: Boolean): Typography {
+    // Arabic-script text needs taller lines (design: body 16/28 instead of 16/24).
+    fun lh(latin: Int, arabic: Int) = (if (relaxed) arabic else latin).sp
+    fun style(size: Int, weight: FontWeight, line: Int, arabicLine: Int, spacing: Double = 0.0) = TextStyle(
+        fontFamily = family, fontSize = size.sp, fontWeight = weight, lineHeight = lh(line, arabicLine),
+        letterSpacing = if (relaxed) 0.sp else spacing.sp,
+    )
+    return Typography(
+        displaySmall = style(32, FontWeight.SemiBold, 38, 48, -0.25),
+        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.2),
+        headlineMedium = style(24, FontWeight.SemiBold, 30, 38, -0.15),
+        headlineSmall = style(20, FontWeight.SemiBold, 26, 30),
+        titleLarge = style(18, FontWeight.SemiBold, 24, 30),
+        titleMedium = style(16, FontWeight.SemiBold, 22, 26),
+        titleSmall = style(14, FontWeight.SemiBold, 20, 24, 0.1),
+        bodyLarge = style(16, FontWeight.Normal, 24, 28),
+        bodyMedium = style(14, FontWeight.Normal, 21, 24, 0.1),
+        bodySmall = style(12, FontWeight.Normal, 17, 20, 0.2),
+        labelLarge = style(14, FontWeight.SemiBold, 20, 22, 0.1),
+        labelMedium = style(12, FontWeight.SemiBold, 16, 18, 0.25),
+        labelSmall = style(12, FontWeight.SemiBold, 16, 18, 0.3),
     )
 }
 
@@ -240,13 +277,19 @@ fun EventEuTheme(
     content: @Composable () -> Unit,
 ) {
     val dark = darkMode.isDark(isSystemInDarkTheme())
+    val language = LocalConfiguration.current.locales[0]?.language.orEmpty()
+    val arabicScript = language in RTL_SCRIPT_LANGUAGES
+    val typography = remember(arabicScript) { editorialTypography(if (arabicScript) Vazirmatn else Inter, arabicScript) }
     MaterialTheme(
         colorScheme = colorSchemeFor(colorTheme, dark),
-        typography = EditorialTypography,
+        typography = typography,
+        // Design: 8 dp buttons and chips, 12 dp cards and fields, 16 dp featured cards and sheets.
         shapes = Shapes(
+            extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(8.dp),
-            medium = RoundedCornerShape(14.dp),
-            large = RoundedCornerShape(20.dp),
+            medium = RoundedCornerShape(12.dp),
+            large = RoundedCornerShape(16.dp),
+            extraLarge = RoundedCornerShape(24.dp),
         ),
         content = content,
     )

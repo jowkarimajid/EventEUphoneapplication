@@ -6,6 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import online.eventeu.app.ui.components.BadgeTone
+import online.eventeu.app.ui.components.StatusBadge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -68,10 +80,8 @@ import online.eventeu.app.R
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
-import online.eventeu.app.ui.components.IconLine
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
-import online.eventeu.app.ui.components.Pill
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
@@ -86,6 +96,7 @@ fun DetailScreen(
     onBack: () -> Unit,
     onUpdateReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
+    onOpenPublisher: (String) -> Unit = {},
     vm: DetailViewModel = viewModel(),
 ) {
     val listing by vm.listing.collectAsStateWithLifecycle()
@@ -97,7 +108,7 @@ fun DetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {},
+                title = { Text(stringResource(R.string.detail_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
                 },
@@ -117,7 +128,7 @@ fun DetailScreen(
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
-            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, Modifier.padding(padding))
+            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
         }
     }
 }
@@ -129,6 +140,7 @@ private fun DetailBody(
     snackbar: SnackbarHostState,
     onUpdateReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
+    onOpenPublisher: (String) -> Unit,
     modifier: Modifier,
 ) {
     val ctx = LocalContext.current
@@ -146,70 +158,153 @@ private fun DetailBody(
     val title = if (shown != null && !showOriginal) shown.title else l.title
     val description = if (shown != null && !showOriginal) shown.description else l.description
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().heightIn(min = 180.dp).height(220.dp))
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Pill(stringResource(listingTypeLabel(l.listingType)))
-                Pill(listOfNotNull(l.categoryName, l.subcategoryName ?: l.customSubcategoryName).joinToString(" · "))
-                Pill(stringResource(admissionLabel(l.admissionType)), highlight = l.admissionType == "free")
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Final design: a listing without an image shows no placeholder box at all.
+        if (l.imageUrl != null) {
+            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large))
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(listingTypeLabel(l.listingType)) + " · " +
+                        listOfNotNull(l.categoryName, l.subcategoryName ?: l.customSubcategoryName).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (Dates.isToday(l.startAt, l.endAt, l.timezone)) StatusBadge(stringResource(R.string.chip_today), BadgeTone.WARM)
+                if (l.isAdminPublished) StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
+                StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
+            }
+            Text(title, style = MaterialTheme.typography.headlineMedium)
+        }
+
+        // Key facts card: when, where, who.
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val dates = Dates.range(l.startAt, l.endAt, l.timezone)
+                if (dates != null) {
+                    FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
+                } else if (l.expiresAt != null) {
+                    FactRow(Icons.Outlined.CalendarMonth, stringResource(R.string.expires_on, Dates.day(l.expiresAt)))
+                }
+                val venue = l.locationName.ifBlank { null }
+                val address = listOf(l.address, l.cityName.orEmpty(), l.countryName).filter { it.isNotBlank() }.joinToString(", ")
+                if (venue != null || address.isNotBlank()) {
+                    FactRow(Icons.Outlined.Place, venue ?: address, if (venue != null) address.ifBlank { null } else null)
+                }
+                FactRow(Icons.Outlined.Groups, stringResource(attendanceLabel(l.attendanceType)))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 if (l.isAdminPublished) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Outlined.Verified, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(R.string.published_by_eventeu), style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.published_by_eventeu), style = MaterialTheme.typography.bodyMedium)
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.detail_published_by, l.publisherName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // The profile link sits beside "Published by", never beside the organiser (design v5).
+                        val pid = l.publisherId
+                        if (pid != null) {
+                            TextButton(onClick = { onOpenPublisher(pid) }) { Text(stringResource(R.string.profile_link)) }
+                        }
                     }
                 }
+                l.organizerName?.ifBlank { null }?.let {
+                    Text(
+                        stringResource(R.string.detail_organizer, it),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Text(title, style = MaterialTheme.typography.headlineSmall)
+        }
 
-            TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
+        TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
 
-            Dates.range(l.startAt, l.endAt, l.timezone)?.let { IconLine(Icons.Outlined.CalendarMonth, it) }
-                ?: l.expiresAt?.let { IconLine(Icons.Outlined.CalendarMonth, stringResource(R.string.expires_on, Dates.day(it))) }
-            val place = listOf(l.locationName, l.address, l.cityName.orEmpty(), l.countryName).filter { it.isNotBlank() }.joinToString(", ")
-            if (place.isNotBlank()) IconLine(Icons.Outlined.Place, place)
-            Text(stringResource(attendanceLabel(l.attendanceType)), style = MaterialTheme.typography.bodySmall)
-
-            HorizontalDivider()
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.about_listing), style = MaterialTheme.typography.titleMedium)
             Text(description, style = MaterialTheme.typography.bodyLarge)
-            HorizontalDivider()
+        }
 
-            Text(stringResource(R.string.detail_published_by, l.publisherName), style = MaterialTheme.typography.bodyMedium)
-            l.organizerName?.let { Text(stringResource(R.string.detail_organizer, it), style = MaterialTheme.typography.bodyMedium) }
-            if (l.tags.isNotBlank()) Text(l.tags.split(",").joinToString("  ") { "#$it" }, color = MaterialTheme.colorScheme.primary)
+        if (l.tags.isNotBlank()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                l.tags.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { StatusBadge("#$it", BadgeTone.NEUTRAL) }
+            }
+        }
 
-            // External links (EventEU never sells tickets; links lead to the organiser's services).
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                l.websiteUrl?.let { LinkButton(stringResource(R.string.link_website)) { openUrl(ctx, it) } }
+        // External links (EventEU never sells tickets; links lead to the organiser's services).
+        if (l.websiteUrl != null || l.registrationUrl != null || l.ticketUrl != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                l.websiteUrl?.let { url ->
+                    Button(onClick = { openUrl(ctx, url) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.link_organizer_website)); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+                    }
+                }
                 l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
                 l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
             }
+        }
 
-            if (l.latitude != null && l.longitude != null) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { openDirections(ctx, l.latitude, l.longitude) }) {
-                        Icon(Icons.Outlined.Directions, null); Spacer(Modifier.padding(2.dp)); Text(stringResource(R.string.action_directions))
+        if (l.latitude != null && l.longitude != null) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(onClick = { openDirections(ctx, l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Outlined.Directions, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_directions))
                     }
-                    OutlinedButton(onClick = { onOpenMap(l.latitude, l.longitude) }) {
-                        Icon(Icons.Outlined.Place, null); Spacer(Modifier.padding(2.dp)); Text(stringResource(R.string.action_show_on_map))
+                    OutlinedButton(onClick = { onOpenMap(l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Outlined.Map, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_show_on_map))
                     }
                 }
             }
+        }
 
-            if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
-            HorizontalDivider()
-            TextButton(onClick = { reportOpen = true }) {
-                Icon(Icons.Outlined.Flag, null); Spacer(Modifier.padding(2.dp)); Text(stringResource(R.string.action_report))
+        if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
+        HorizontalDivider()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { share(ctx, l) }) {
+                Icon(Icons.Outlined.Share, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_share))
             }
-            if (l.isAdminPublished) {
+            TextButton(onClick = { reportOpen = true }) {
+                Icon(Icons.Outlined.Flag, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_report))
+            }
+        }
+        if (l.isAdminPublished) {
+            Column {
                 TextButton(onClick = { onUpdateReport(l.id) }) {
-                    Icon(Icons.Outlined.EditCalendar, null); Spacer(Modifier.padding(2.dp)); Text(stringResource(R.string.action_update_report))
+                    Icon(Icons.Outlined.EditCalendar, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_update_report))
                 }
                 if (session == null) {
                     Text(stringResource(R.string.update_report_sign_in_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        Spacer(Modifier.height(16.dp))
     }
 
     if (reportOpen) {
@@ -269,9 +364,22 @@ private fun TranslationRow(
 }
 
 @Composable
+private fun FactRow(icon: ImageVector, primary: String, secondary: String? = null) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(primary, style = MaterialTheme.typography.bodyLarge)
+            if (secondary != null) {
+                Text(secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
 private fun LinkButton(label: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick) {
-        Text(label); Spacer(Modifier.padding(2.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(label); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
     }
 }
 

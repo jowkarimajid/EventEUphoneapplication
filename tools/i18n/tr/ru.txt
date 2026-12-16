@@ -219,3 +219,16 @@ mode|Режим
 mode_light|Светлый
 mode_dark|Тёмный
 mode_system|Как в телефоне
+detail_title|Подробности объявления
+profile_link|Профиль
+about_listing|Об этом объявлении
+link_organizer_website|Сайт организатора
+time_zone|Часовой пояс: %1$s
+saved_offline|Сохранено офлайн
+publisher_title|Публичный профиль автора
+active_listings_count|Активных объявлений: %1$d
+active_listings|Активные объявления
+no_active_listings|Сейчас нет активных объявлений.
+share_profile|Поделиться профилем
+publisher_about|О себе
+publisher_not_found|Этот профиль недоступен

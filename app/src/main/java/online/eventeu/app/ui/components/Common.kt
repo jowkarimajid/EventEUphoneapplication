@@ -1,6 +1,8 @@
 package online.eventeu.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -41,47 +40,153 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
-import online.eventeu.app.ui.theme.DeepNavy
-import online.eventeu.app.ui.theme.Teal
-import online.eventeu.app.ui.theme.WarmAccent
 
-/** Listing card (spec §21.6): optional image, type/category, title, date, place, admission, publisher. */
+/** Badge tones of the final design: warm (Today, Free), neutral (Paid), official (EventEU). */
+enum class BadgeTone { WARM, NEUTRAL, OFFICIAL }
+
 @Composable
-fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun StatusBadge(text: String, tone: BadgeTone, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val bg = when (tone) {
+        BadgeTone.WARM -> cs.tertiaryContainer
+        BadgeTone.OFFICIAL -> cs.secondaryContainer
+        BadgeTone.NEUTRAL -> cs.surfaceVariant
+    }
+    val fg = when (tone) {
+        BadgeTone.WARM -> cs.onTertiaryContainer
+        BadgeTone.OFFICIAL -> cs.onSecondaryContainer
+        BadgeTone.NEUTRAL -> cs.onSurfaceVariant
+    }
+    Surface(shape = CircleShape, color = bg, modifier = modifier) {
+        Text(
+            text,
+            Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = fg,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The one badge a card shows: Today, then Published by EventEU, then Free / Paid. */
+@Composable
+fun ListingBadge(item: ListingEntity) {
+    when {
+        Dates.isToday(item.startAt, item.endAt, item.timezone) -> StatusBadge(stringResource(R.string.chip_today), BadgeTone.WARM)
+        item.isAdminPublished -> StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
+        item.admissionType == "free" -> StatusBadge(stringResource(R.string.admission_free), BadgeTone.WARM)
+        item.admissionType == "paid" -> StatusBadge(stringResource(R.string.admission_paid), BadgeTone.NEUTRAL)
+    }
+}
+
+/** "Event · Music & Concerts" plus the card's badge. */
+@Composable
+fun ListingKicker(item: ListingEntity) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        Text(
+            text = stringResource(listingTypeLabel(item.listingType)) + " · " + item.categoryName,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (item.isAdminPublished) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        ListingBadge(item)
+    }
+}
+
+/** "Fri, 18 Dec · 21:00 · Paris, France" (or "Listed until …" for undated listings). */
+@Composable
+fun listingMetaLine(item: ListingEntity): String {
+    val date = Dates.short(item.startAt, item.endAt, item.timezone)
+        ?: item.expiresAt?.let { stringResource(R.string.expires_on, Dates.day(it)) }
+    val place = listOfNotNull(item.cityName?.ifBlank { null }, item.countryName.ifBlank { null }).joinToString(", ")
+    return listOfNotNull(date, place.ifBlank { null }).joinToString(" · ")
+}
+
+/**
+ * Listing card (final design, component sheet A2). Three states: large with image ([featured]),
+ * compact with a thumbnail, and text-only with a short summary when there is no image (never a
+ * grey placeholder box).
+ */
+@Composable
+fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = Modifier, featured: Boolean = false) {
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = if (featured) MaterialTheme.shapes.large else MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = if (item.imageUrl == null && item.isAdminPublished) MaterialTheme.colorScheme.surfaceContainerLow
+            else MaterialTheme.colorScheme.surface,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ListingImage(item.imageUrl, item.listingType, Modifier.width(96.dp).aspectRatio(1f).clip(MaterialTheme.shapes.small))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = (stringResource(listingTypeLabel(item.listingType)) + " · " + item.categoryName).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+        val url = item.imageUrl
+        when {
+            url != null && featured -> {
+                AsyncImage(
+                    model = url,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
-                Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Dates.range(item.startAt, item.endAt, item.timezone)?.let {
-                    IconLine(Icons.Outlined.CalendarMonth, it)
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ListingKicker(item)
+                    Text(item.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    MetaText(listingMetaLine(item))
+                    PublishedByLine(item)
                 }
-                val place = listOfNotNull(item.cityName?.ifBlank { null }, item.countryName.ifBlank { null }).joinToString(", ")
-                if (place.isNotEmpty()) IconLine(Icons.Outlined.Place, place)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Pill(stringResource(admissionLabel(item.admissionType)), highlight = item.admissionType == "free")
+            }
+            url != null -> Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AsyncImage(
+                    model = url,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(96.dp).aspectRatio(1f).clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ListingKicker(item)
+                    Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    MetaText(listingMetaLine(item))
+                }
+            }
+            else -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ListingKicker(item)
+                Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (item.description.isNotBlank()) {
                     Text(
-                        item.publisherName,
-                        style = MaterialTheme.typography.bodySmall,
+                        item.description,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                MetaText(listingMetaLine(item))
             }
         }
+    }
+}
+
+@Composable
+private fun MetaText(text: String) {
+    if (text.isNotEmpty()) {
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun PublishedByLine(item: ListingEntity) {
+    if (!item.isAdminPublished && item.publisherName.isNotBlank()) {
+        Text(
+            stringResource(R.string.detail_published_by, item.publisherName),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -96,12 +201,7 @@ fun IconLine(icon: ImageVector, text: String) {
 
 @Composable
 fun Pill(text: String, highlight: Boolean = false) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (highlight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-    ) {
-        Text(text, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
-    }
+    StatusBadge(text, if (highlight) BadgeTone.WARM else BadgeTone.NEUTRAL)
 }
 
 /** Image or a polished fallback for listings without an image (spec §10.4). */
@@ -110,11 +210,8 @@ fun ListingImage(url: String?, listingType: String, modifier: Modifier = Modifie
     if (url != null) {
         AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
-        Box(
-            modifier.background(Brush.linearGradient(listOf(DeepNavy, Teal))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Outlined.Event, contentDescription = null, tint = WarmAccent, modifier = Modifier.size(32.dp))
+        Box(modifier.background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(32.dp))
         }
     }
 }

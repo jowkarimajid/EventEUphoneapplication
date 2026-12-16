@@ -217,3 +217,16 @@ mode|मोड
 mode_light|हल्का
 mode_dark|गहरा
 mode_system|फ़ोन के अनुसार
+detail_title|सूची का विवरण
+profile_link|प्रोफ़ाइल
+about_listing|इस सूची के बारे में
+link_organizer_website|आयोजक की वेबसाइट
+time_zone|समय क्षेत्र: %1$s
+saved_offline|ऑफ़लाइन सहेजा गया
+publisher_title|प्रकाशक की सार्वजनिक प्रोफ़ाइल
+active_listings_count|%1$d सक्रिय सूचियाँ
+active_listings|सक्रिय सूचियाँ
+no_active_listings|अभी कोई सक्रिय सूची नहीं है।
+share_profile|प्रोफ़ाइल साझा करें
+publisher_about|परिचय
+publisher_not_found|यह प्रोफ़ाइल उपलब्ध नहीं है

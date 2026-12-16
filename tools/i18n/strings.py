@@ -225,6 +225,19 @@ S = {
 "mode_light": ("Light", "روشن"),
 "mode_dark": ("Dark", "تیره"),
 "mode_system": ("Same as phone", "مطابق گوشی"),
+"detail_title": ('Listing details', 'جزئیات آگهی'),
+"profile_link": ('Profile', 'پروفایل'),
+"about_listing": ('About this listing', 'درباره این آگهی'),
+"link_organizer_website": ('Organizer website', 'وب\u200cسایت برگزارکننده'),
+"time_zone": ('Time zone: %1$s', 'منطقه زمانی: %1$s'),
+"saved_offline": ('Saved offline', 'ذخیره\u200cشده برای آفلاین'),
+"publisher_title": ('Public publisher profile', 'پروفایل عمومی منتشرکننده'),
+"active_listings_count": ('%1$d active listings', '%1$d آگهی فعال'),
+"active_listings": ('Active listings', 'آگهی\u200cهای فعال'),
+"no_active_listings": ('No active listings right now.', 'در حال حاضر آگهی فعالی وجود ندارد.'),
+"share_profile": ('Share profile', 'اشتراک\u200cگذاری پروفایل'),
+"publisher_about": ('About', 'درباره'),
+"publisher_not_found": ('This profile is not available', 'این پروفایل در دسترس نیست'),
 }
 
 PLURALS = {"days": ({"one": "%1$d day", "other": "%1$d days"}, {"one": "%1$d روز", "other": "%1$d روز"})}

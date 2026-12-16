@@ -1,6 +1,9 @@
 package online.eventeu.app.ui.discover
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +30,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,6 +118,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                             onValueChange = vm::setText,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            shape = CircleShape,
                             leadingIcon = { Icon(Icons.Outlined.Search, null) },
                             placeholder = { Text(stringResource(R.string.discover_search_hint)) },
                         )
@@ -144,13 +149,18 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                 }
                             }
                         }
-                        when {
-                            sync.failed -> Text(stringResource(R.string.sync_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                            sync.lastSyncedAt > 0 -> Text(
-                                stringResource(R.string.last_synced, Dates.dateTime(sync.lastSyncedAt)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) {
+                                when {
+                                    sync.failed -> Text(stringResource(R.string.sync_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                    sync.lastSyncedAt > 0 -> Text(
+                                        stringResource(R.string.last_synced, if (DateUtils.isToday(sync.lastSyncedAt)) Dates.time(sync.lastSyncedAt) else Dates.dateTime(sync.lastSyncedAt)) + " · " + stringResource(R.string.saved_offline),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            if (online) TextButton(onClick = vm::refresh, enabled = !sync.running) { Text(stringResource(R.string.sync_now)) }
                         }
                     }
                 }
@@ -170,7 +180,12 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
 
                 itemsIndexed(items, key = { _, it -> it.id }) { index, listing ->
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ListingCard(listing, onClick = { onOpen(listing.id) })
+                        // The first upcoming listing with an image is the featured card (final design).
+                        ListingCard(
+                            listing,
+                            onClick = { onOpen(listing.id) },
+                            featured = index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING,
+                        )
                         if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
                             // Native ads are preferred (spec §3.2); without a native unit a banner is used.
                             if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) FeedNativeAd(stringResource(R.string.ad_label))

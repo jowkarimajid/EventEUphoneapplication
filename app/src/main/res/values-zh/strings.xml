@@ -217,6 +217,19 @@
     <string name="mode_light">浅色</string>
     <string name="mode_dark">深色</string>
     <string name="mode_system">跟随手机</string>
+    <string name="detail_title">信息详情</string>
+    <string name="profile_link">主页</string>
+    <string name="about_listing">关于此信息</string>
+    <string name="link_organizer_website">主办方网站</string>
+    <string name="time_zone">时区：%1$s</string>
+    <string name="saved_offline">已离线保存</string>
+    <string name="publisher_title">发布者公开主页</string>
+    <string name="active_listings_count">%1$d 条有效信息</string>
+    <string name="active_listings">有效信息</string>
+    <string name="no_active_listings">目前没有有效信息。</string>
+    <string name="share_profile">分享主页</string>
+    <string name="publisher_about">简介</string>
+    <string name="publisher_not_found">此个人资料不可用</string>
     <plurals name="days">
         <item quantity="other">%1$d 天</item>
     </plurals>

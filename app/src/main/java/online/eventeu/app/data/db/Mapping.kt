@@ -48,4 +48,5 @@ fun ListingDto.toEntity(synced: Boolean, now: Long, resolveUrl: (String?) -> Str
     occurrenceId = occurrenceId,
     synced = synced,
     cachedAt = now,
+    publisherId = publisherId?.ifBlank { null },
 )

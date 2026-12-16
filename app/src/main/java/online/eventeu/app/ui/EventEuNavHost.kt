@@ -2,6 +2,13 @@ package online.eventeu.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AddCircleOutline
@@ -47,6 +54,7 @@ import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
 import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.publish.PublishScreen
+import online.eventeu.app.ui.publisher.PublisherScreen
 
 /** The five primary destinations (spec §21.4). */
 enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
@@ -67,7 +75,21 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
 
     Scaffold(
         topBar = {
-            if (tab != null) CenterAlignedTopAppBar(title = { Text(stringResource(if (tab == Tab.DISCOVER) R.string.app_name else tab.label)) })
+            when (tab) {
+                null -> Unit
+                // Final design: the brand name sits at the start of Discover's top bar.
+                Tab.DISCOVER -> TopAppBar(
+                    title = {
+                        Text(
+                            stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                )
+                else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
+            }
         },
         bottomBar = {
             if (tab != null) {
@@ -76,7 +98,21 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                         NavigationBarItem(
                             selected = tab == t,
                             onClick = { nav.switchTab(t.route) },
-                            icon = { Icon(t.icon, contentDescription = null) },
+                            icon = {
+                                if (t == Tab.PUBLISH) {
+                                    // Publish is the emphasised centre action of the bar.
+                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                                        Icon(
+                                            Icons.Outlined.Add,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                } else {
+                                    Icon(t.icon, contentDescription = null)
+                                }
+                            },
                             label = { Text(stringResource(t.label)) },
                         )
                     }
@@ -121,7 +157,15 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                     onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) },
                     onUpdateReport = { nav.navigate("update-report/$it") },
                     onOpenMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
+                    onOpenPublisher = { nav.navigate("publisher/$it") },
                 )
+            }
+            composable(
+                "publisher/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType }),
+                deepLinks = listOf(navDeepLink { uriPattern = "$base/publishers/{id}" }),
+            ) {
+                PublisherScreen(onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) }, onOpen = { nav.navigate("detail/$it") })
             }
             composable("update-report/{id}") { e ->
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
