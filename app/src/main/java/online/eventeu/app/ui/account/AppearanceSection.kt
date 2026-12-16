@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -73,7 +72,7 @@ fun AppearanceSection(
                 val selected = theme == colorTheme
                 Column(
                     Modifier
-                        .width(68.dp)
+                        .weight(1f)
                         .selectable(selected = selected, role = Role.RadioButton, onClick = { onColorTheme(theme) })
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
