@@ -2,6 +2,7 @@ package online.eventeu.app.data.auth
 
 import android.content.Context
 import android.util.Base64
+import kotlinx.coroutines.CancellationException
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -46,18 +47,28 @@ class GoogleSignInClient(private val serverClientId: String) {
         return try {
             extract(manager.getCredential(activityContext, GetCredentialRequest(listOf(quick))), nonce)
         } catch (e: NoCredentialException) {
+            // If no Google account is immediately available, show the explicit Google button flow.
             try {
                 val button = GetSignInWithGoogleOption.Builder(serverClientId).setNonce(nonce).build()
                 extract(manager.getCredential(activityContext, GetCredentialRequest(listOf(button))), nonce)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: GetCredentialCancellationException) {
                 GoogleSignInResult.Cancelled
             } catch (e: GetCredentialException) {
-                GoogleSignInResult.Failed(e.message ?: e.type)
+                GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type)
+            } catch (e: Exception) {
+                GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: "Google sign-in could not be completed")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: GetCredentialCancellationException) {
             GoogleSignInResult.Cancelled
         } catch (e: GetCredentialException) {
-            GoogleSignInResult.Failed(e.message ?: e.type)
+            GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type)
+        } catch (e: Exception) {
+            // Credential parsing can also fail after the provider returns a result.
+            GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: "Google sign-in could not be completed")
         }
     }
 
