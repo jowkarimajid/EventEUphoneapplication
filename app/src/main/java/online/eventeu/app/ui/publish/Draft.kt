@@ -121,6 +121,7 @@ data class Draft(
         remoteImageCaption = remoteImageCaption.trim(),
         imageAltText = imageAltText.trim(),
         imageCaption = imageCaption.trim(),
+        eventDetailsPresent = true,
         languageCode = languageCode,
         imageId = imageId,
         removeImage = if (removeImage) true else null,
