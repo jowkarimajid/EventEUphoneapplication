@@ -256,6 +256,7 @@ data class ListingInputDto(
     @SerialName("remote_image_caption") val remoteImageCaption: String = "",
     @SerialName("image_alt_text") val imageAltText: String = "",
     @SerialName("image_caption") val imageCaption: String = "",
+    @SerialName("event_details_present") val eventDetailsPresent: Boolean = false,
     @SerialName("language_code") val languageCode: String,
     @SerialName("image_id") val imageId: String? = null,
     @SerialName("remove_image") val removeImage: Boolean? = null,
