@@ -153,20 +153,27 @@ class AuthRepository(
         } catch (e: Exception) {
             return Result.failure(e)
         }
-        return when (val r = google.signIn(activityContext, nonce)) {
-            is GoogleSignInResult.Success -> resultOf {
-                val login = api.loginWithGoogle(r.idToken, r.nonce)
-                Session(
-                    userId = login.user.id,
-                    email = login.user.email,
-                    displayName = login.user.displayName,
-                    accessToken = login.tokens.accessToken,
-                    accessExpiresAtMillis = parseInstantMillis(login.tokens.accessExpiresAt),
-                    refreshToken = login.tokens.refreshToken,
-                ).also(store::save)
+        return try {
+            when (val r = google.signIn(activityContext, nonce)) {
+                is GoogleSignInResult.Success -> resultOf {
+                    val login = api.loginWithGoogle(r.idToken, r.nonce)
+                    Session(
+                        userId = login.user.id,
+                        email = login.user.email,
+                        displayName = login.user.displayName,
+                        accessToken = login.tokens.accessToken,
+                        accessExpiresAtMillis = parseInstantMillis(login.tokens.accessExpiresAt),
+                        refreshToken = login.tokens.refreshToken,
+                    ).also(store::save)
+                }
+                GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled())
+                is GoogleSignInResult.Failed -> Result.failure(IllegalStateException(r.message))
             }
-            GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled())
-            is GoogleSignInResult.Failed -> Result.failure(IllegalStateException(r.message))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Credential Manager may throw runtime exceptions as well as typed credential errors.
+            Result.failure(e)
         }
     }
 

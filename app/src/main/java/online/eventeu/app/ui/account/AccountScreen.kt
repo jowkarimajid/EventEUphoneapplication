@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.AdPolicy
@@ -58,6 +59,7 @@ import online.eventeu.app.ui.theme.DarkMode
 fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val c = (ctx.applicationContext as EventEuApp).container
+    val activity = ctx.findActivity()
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -71,14 +73,24 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
         Text(reason, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
         Text(stringResource(R.string.sign_in_privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(
-            enabled = !busy,
+            enabled = !busy && activity != null,
             modifier = Modifier.padding(top = 16.dp),
             onClick = {
+                val signInActivity = activity ?: return@Button
                 busy = true
                 error = null
                 scope.launch {
-                    c.auth.signIn(ctx).onFailure { if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "") }
-                    busy = false
+                    try {
+                        c.auth.signIn(signInActivity).onFailure {
+                            if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        error = failed + "\n" + (e.message ?: "")
+                    } finally {
+                        busy = false
+                    }
                 }
             },
         ) { Text(stringResource(R.string.sign_in_with_google)) }
@@ -103,18 +115,48 @@ fun AccountScreen() {
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
     var websiteUrl by remember { mutableStateOf("") }
+    var profileExists by remember { mutableStateOf(false) }
+    var profileLoading by remember { mutableStateOf(false) }
+    var profileLoadError by remember { mutableStateOf<String?>(null) }
+    var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
 
+    suspend fun loadProfile(fallbackDisplayName: String) {
+        profileLoading = true
+        profileLoadError = null
+        try {
+            resultOf { c.auth.profile() }.fold(
+                onSuccess = { profile ->
+                    profileExists = profile != null
+                    // A legacy account may not yet have a publisher profile. Start with the
+                    // verified Google name so the user can complete it without retyping.
+                    displayName = profile?.displayName.orEmpty().ifBlank { fallbackDisplayName }
+                    bio = profile?.bio.orEmpty()
+                    websiteUrl = profile?.websiteUrl.orEmpty()
+                },
+                onFailure = { error ->
+                    profileLoadError = error.message ?: generic
+                    displayName = fallbackDisplayName
+                },
+            )
+        } finally {
+            profileLoading = false
+        }
+    }
+
     LaunchedEffect(session?.userId) {
-        if (session != null) {
-            resultOf { c.auth.profile() }.getOrNull()?.let {
-                displayName = it.displayName
-                bio = it.bio
-                websiteUrl = it.websiteUrl.orEmpty()
-            }
+        val current = session
+        if (current == null) {
+            profileExists = false
+            profileLoadError = null
+            displayName = ""
+            bio = ""
+            websiteUrl = ""
+        } else {
+            loadProfile(current.displayName)
         }
     }
 
@@ -126,20 +168,44 @@ fun AccountScreen() {
             Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bio, { bio = it.take(500) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            if (profileLoading) {
+                Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
+            }
+            profileLoadError?.let {
+                Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(enabled = !profileLoading, onClick = {
+                    scope.launch { loadProfile(s.displayName) }
+                }) { Text(stringResource(R.string.profile_retry)) }
+            }
+            val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
+            if (profileNeedsCompletion) {
+                Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
+            val nameInvalid = displayName.trim().length !in 2..80
+            OutlinedTextField(
+                displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
+                isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
             val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
             OutlinedTextField(
                 websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
                 isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
-            Button(enabled = !urlInvalid, onClick = {
+            Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
                 scope.launch {
-                    // Send every profile field: the backend replaces the whole profile, so an omitted
-                    // website would be cleared.
-                    message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
-                        .fold({ saved }, { it.message ?: generic })
+                    savingProfile = true
+                    try {
+                        message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
+                            .fold(
+                                { profileExists = true; saved },
+                                { it.message ?: generic },
+                            )
+                    } finally {
+                        savingProfile = false
+                    }
                 }
             }) { Text(stringResource(R.string.save)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
