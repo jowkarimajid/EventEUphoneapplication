@@ -1,5 +1,6 @@
 package online.eventeu.app.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -60,23 +61,23 @@ data class ListingEntity(
     val cachedAt: Long,
     /** Public profile ID of an ordinary publisher (null for EventEU listings and old cache rows). */
     val publisherId: String? = null,
-    val eventFormat: String = "",
+    @ColumnInfo(defaultValue = "''") val eventFormat: String = "",
     val minimumAge: Int? = null,
-    val ageRestrictionNote: String = "",
-    val indoorOutdoor: String = "unknown",
+    @ColumnInfo(defaultValue = "''") val ageRestrictionNote: String = "",
+    @ColumnInfo(defaultValue = "'unknown'") val indoorOutdoor: String = "unknown",
     val parkingAvailable: Boolean? = null,
     val wheelchairAccessible: Boolean? = null,
-    val publicTransportInfo: String = "",
-    val venueFacilities: String = "",
+    @ColumnInfo(defaultValue = "''") val publicTransportInfo: String = "",
+    @ColumnInfo(defaultValue = "''") val venueFacilities: String = "",
     val doorTime: Long? = null,
-    val salesStatus: String = "unknown",
-    val refundPolicy: String = "",
-    val contactEmail: String = "",
-    val contactPhone: String = "",
-    val contactWhatsapp: String = "",
+    @ColumnInfo(defaultValue = "'unknown'") val salesStatus: String = "unknown",
+    @ColumnInfo(defaultValue = "''") val refundPolicy: String = "",
+    @ColumnInfo(defaultValue = "''") val contactEmail: String = "",
+    @ColumnInfo(defaultValue = "''") val contactPhone: String = "",
+    @ColumnInfo(defaultValue = "''") val contactWhatsapp: String = "",
     val remoteImageUrl: String? = null,
-    val imageAltText: String = "",
-    val imageCaption: String = "",
+    @ColumnInfo(defaultValue = "''") val imageAltText: String = "",
+    @ColumnInfo(defaultValue = "''") val imageCaption: String = "",
 ) {
     val isAdminPublished get() = creatorType == "admin"
 }
