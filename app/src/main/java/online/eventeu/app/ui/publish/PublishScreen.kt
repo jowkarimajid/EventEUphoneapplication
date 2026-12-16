@@ -254,6 +254,7 @@ private fun MapStep(ui: PublishUi, vm: PublishViewModel) {
 @Composable
 private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     val d = ui.draft
+    val err = errorTexts(ui)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::attachImage) }
     Text(stringResource(R.string.image_hint), style = MaterialTheme.typography.bodyMedium)
     val shownImage = d.remoteImageUrl.ifBlank { d.imageUrl.orEmpty() }.ifBlank { null }
@@ -324,7 +325,7 @@ private fun Draft.toPreview(ui: PublishUi): ListingEntity {
         cityName = cityName.ifBlank { null }, locationName = locationName, address = address, latitude = latitude, longitude = longitude,
         startAt = if (hasDates) startInstant()?.toEpochMilli() else null, endAt = if (hasDates) endInstant()?.toEpochMilli() else null,
         timezone = timezone, attendanceType = attendanceType, admissionType = admissionType, websiteUrl = null, registrationUrl = null,
-        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = imageUrl, imageWidth = 0,
+        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = remoteImageUrl.ifBlank { imageUrl.orEmpty() }.ifBlank { null }, imageWidth = 0,
         imageHeight = 0, tags = tagList().joinToString(","), expiresAt = null, createdAt = now, updatedAt = now, occurrenceId = null,
         synced = false, cachedAt = now,
     )
