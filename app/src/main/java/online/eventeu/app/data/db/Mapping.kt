@@ -63,7 +63,7 @@ fun ListingDto.toEntity(synced: Boolean, now: Long, resolveUrl: (String?) -> Str
     contactEmail = contactEmail,
     contactPhone = contactPhone,
     contactWhatsapp = contactWhatsapp,
-    remoteImageUrl = remoteImageUrl.ifBlank { null },
+    remoteImageUrl = remoteImageUrl.takeIf { it.isNotBlank() },
     imageAltText = image?.altText?.ifBlank { remoteImageAltText } ?: remoteImageAltText,
     imageCaption = image?.caption?.ifBlank { remoteImageCaption } ?: remoteImageCaption,
 )
