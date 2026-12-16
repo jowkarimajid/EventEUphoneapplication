@@ -246,8 +246,6 @@ object DraftValidator {
 
     private fun Instant?.orElse(other: Instant) = this ?: other
 
-    private fun String.toNullableBoolean(): Boolean? = when (this) { "true" -> true; "false" -> false; else -> null }
-
     fun isWebUrl(s: String): Boolean {
         val lower = s.lowercase()
         if (!lower.startsWith("https://") && !lower.startsWith("http://")) return false

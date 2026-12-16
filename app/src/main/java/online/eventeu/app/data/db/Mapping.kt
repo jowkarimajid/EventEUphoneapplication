@@ -38,7 +38,7 @@ fun ListingDto.toEntity(synced: Boolean, now: Long, resolveUrl: (String?) -> Str
     ticketUrl = ticketUrl?.ifBlank { null },
     organizerName = organizerName?.ifBlank { null },
     publisherName = publisherName,
-    imageUrl = resolveUrl(image?.url) ?: remoteImageUrl.ifBlank { null },
+    imageUrl = resolveUrl(image?.url) ?: remoteImageUrl.takeIf { it.isNotBlank() },
     imageWidth = image?.width ?: 0,
     imageHeight = image?.height ?: 0,
     tags = tags.joinToString(","),
