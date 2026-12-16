@@ -121,7 +121,7 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
     private fun logCacheFailure(e: Exception) {
         Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
     }
-    suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
+    suspend fun uploadImage(bytes: ByteArray, originalFilename: String, originalMimeType: String): UploadedImageDto = api.uploadImage(bytes, originalFilename, originalMimeType)
     suspend fun discardImage(id: String) = resultOf { api.deleteImage(id) }
 
     // --- reports ---
