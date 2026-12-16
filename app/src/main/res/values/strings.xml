@@ -112,7 +112,8 @@
     <string name="save">Save</string>
     <string name="profile_saved">Profile saved</string>
     <string name="profile_loading">Loading your profile…</string>
-    <string name="profile_load_failed">Could not load your profile. You can still complete and save it.</string>
+    <string name="profile_load_failed">Could not load your profile. Retry before saving to protect existing profile details.</string>
+    <string name="profile_retry">Retry loading profile</string>
     <string name="profile_complete_hint">Complete your public profile so people can recognise you as the event organiser.</string>
     <string name="error_display_name">Use 2 to 80 characters</string>
     <string name="offline_area">Offline area</string>
