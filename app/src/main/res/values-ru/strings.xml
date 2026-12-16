@@ -206,6 +206,17 @@
     <string name="ad_free_button">Смотреть видео</string>
     <string name="ad_free_active">Реклама скрыта до %1$s</string>
     <string name="ad_unavailable">Сейчас нет доступного видео. Попробуйте позже.</string>
+    <string name="appearance">Оформление</string>
+    <string name="color_theme">Цветовая тема</string>
+    <string name="theme_teal">Бирюзовая</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_violet">Фиолетовая</string>
+    <string name="theme_sunset">Закат</string>
+    <string name="theme_berry">Ягодная</string>
+    <string name="mode">Режим</string>
+    <string name="mode_light">Светлый</string>
+    <string name="mode_dark">Тёмный</string>
+    <string name="mode_system">Как в телефоне</string>
     <plurals name="days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>

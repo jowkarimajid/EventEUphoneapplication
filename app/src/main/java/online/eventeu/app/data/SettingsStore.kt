@@ -21,6 +21,10 @@ data class AppSettings(
     val autoTranslate: Boolean = true,
     /** Epoch millis until which ads are hidden (earned by watching a rewarded video). */
     val adFreeUntil: Long = 0L,
+    /** Selected color theme id (see ui.theme.ColorTheme); only colors change, never content. */
+    val colorTheme: String = "teal",
+    /** "system", "light" or "dark". */
+    val darkMode: String = "system",
 )
 
 class SettingsStore(private val context: Context) {
@@ -31,6 +35,8 @@ class SettingsStore(private val context: Context) {
         val cityName = stringPreferencesKey("city_name")
         val autoTranslate = booleanPreferencesKey("auto_translate")
         val adFreeUntil = longPreferencesKey("ad_free_until")
+        val colorTheme = stringPreferencesKey("color_theme")
+        val darkMode = stringPreferencesKey("dark_mode")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -41,6 +47,8 @@ class SettingsStore(private val context: Context) {
             cityName = p[Keys.cityName],
             autoTranslate = p[Keys.autoTranslate] ?: true,
             adFreeUntil = p[Keys.adFreeUntil] ?: 0L,
+            colorTheme = p[Keys.colorTheme] ?: "teal",
+            darkMode = p[Keys.darkMode] ?: "system",
         )
     }
 
@@ -64,5 +72,13 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setAdFreeUntil(epochMillis: Long) {
         context.dataStore.edit { it[Keys.adFreeUntil] = epochMillis }
+    }
+
+    suspend fun setColorTheme(id: String) {
+        context.dataStore.edit { it[Keys.colorTheme] = id }
+    }
+
+    suspend fun setDarkMode(id: String) {
+        context.dataStore.edit { it[Keys.darkMode] = id }
     }
 }

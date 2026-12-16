@@ -206,3 +206,14 @@ ad_free_active|Reklamlar %1$s tarihine kadar gizli
 ad_unavailable|Şu anda video yok. Lütfen daha sonra tekrar deneyin.
 @days.one|%1$d gün
 @days.other|%1$d gün
+appearance|Görünüm
+color_theme|Renk teması
+theme_teal|Camgöbeği
+theme_ocean|Okyanus
+theme_violet|Mor
+theme_sunset|Gün batımı
+theme_berry|Böğürtlen
+mode|Mod
+mode_light|Açık
+mode_dark|Koyu
+mode_system|Telefonla aynı

@@ -206,3 +206,14 @@ ad_free_active|विज्ञापन %1$s तक छिपे हैं
 ad_unavailable|अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।
 @days.one|%1$d दिन
 @days.other|%1$d दिन
+appearance|रूप
+color_theme|रंग थीम
+theme_teal|टील
+theme_ocean|समुद्री
+theme_violet|बैंगनी
+theme_sunset|सूर्यास्त
+theme_berry|बेरी
+mode|मोड
+mode_light|हल्का
+mode_dark|गहरा
+mode_system|फ़ोन के अनुसार

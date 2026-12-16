@@ -206,6 +206,17 @@
     <string name="ad_free_button">Ver vídeo</string>
     <string name="ad_free_active">Anúncios ocultos até %1$s</string>
     <string name="ad_unavailable">Nenhum vídeo disponível agora. Tente mais tarde.</string>
+    <string name="appearance">Aparência</string>
+    <string name="color_theme">Tema de cores</string>
+    <string name="theme_teal">Azul-petróleo</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_violet">Violeta</string>
+    <string name="theme_sunset">Pôr do sol</string>
+    <string name="theme_berry">Frutas vermelhas</string>
+    <string name="mode">Modo</string>
+    <string name="mode_light">Claro</string>
+    <string name="mode_dark">Escuro</string>
+    <string name="mode_system">Igual ao telefone</string>
     <plurals name="days">
         <item quantity="one">%1$d dia</item>
         <item quantity="many">%1$d dias</item>

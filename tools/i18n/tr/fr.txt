@@ -207,3 +207,14 @@ ad_unavailable|Aucune vidéo disponible pour le moment. Réessayez plus tard.
 @days.one|%1$d jour
 @days.many|%1$d jours
 @days.other|%1$d jours
+appearance|Apparence
+color_theme|Thème de couleur
+theme_teal|Bleu canard
+theme_ocean|Océan
+theme_violet|Violet
+theme_sunset|Coucher de soleil
+theme_berry|Baie
+mode|Mode
+mode_light|Clair
+mode_dark|Sombre
+mode_system|Comme le téléphone

@@ -207,6 +207,17 @@
     <string name="ad_free_button">Watch video</string>
     <string name="ad_free_active">Ads are hidden until %1$s</string>
     <string name="ad_unavailable">No video is available right now. Please try again later.</string>
+    <string name="appearance">Appearance</string>
+    <string name="color_theme">Color theme</string>
+    <string name="theme_teal">Teal</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_violet">Violet</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="theme_berry">Berry</string>
+    <string name="mode">Mode</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="mode_system">Same as phone</string>
     <plurals name="days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

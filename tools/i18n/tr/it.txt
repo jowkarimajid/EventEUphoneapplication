@@ -207,3 +207,14 @@ ad_unavailable|Nessun video disponibile ora. Riprova più tardi.
 @days.one|%1$d giorno
 @days.many|%1$d giorni
 @days.other|%1$d giorni
+appearance|Aspetto
+color_theme|Tema colore
+theme_teal|Verde acqua
+theme_ocean|Oceano
+theme_violet|Viola
+theme_sunset|Tramonto
+theme_berry|Frutti di bosco
+mode|Modalità
+mode_light|Chiaro
+mode_dark|Scuro
+mode_system|Come il telefono

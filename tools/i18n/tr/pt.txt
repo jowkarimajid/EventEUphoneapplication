@@ -207,3 +207,14 @@ ad_unavailable|Nenhum vídeo disponível agora. Tente mais tarde.
 @days.one|%1$d dia
 @days.many|%1$d dias
 @days.other|%1$d dias
+appearance|Aparência
+color_theme|Tema de cores
+theme_teal|Azul-petróleo
+theme_ocean|Oceano
+theme_violet|Violeta
+theme_sunset|Pôr do sol
+theme_berry|Frutas vermelhas
+mode|Modo
+mode_light|Claro
+mode_dark|Escuro
+mode_system|Igual ao telefone
