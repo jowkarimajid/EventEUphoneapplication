@@ -60,6 +60,23 @@ data class ListingEntity(
     val cachedAt: Long,
     /** Public profile ID of an ordinary publisher (null for EventEU listings and old cache rows). */
     val publisherId: String? = null,
+    val eventFormat: String = "",
+    val minimumAge: Int? = null,
+    val ageRestrictionNote: String = "",
+    val indoorOutdoor: String = "unknown",
+    val parkingAvailable: Boolean? = null,
+    val wheelchairAccessible: Boolean? = null,
+    val publicTransportInfo: String = "",
+    val venueFacilities: String = "",
+    val doorTime: Long? = null,
+    val salesStatus: String = "unknown",
+    val refundPolicy: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = "",
+    val contactWhatsapp: String = "",
+    val remoteImageUrl: String? = null,
+    val imageAltText: String = "",
+    val imageCaption: String = "",
 ) {
     val isAdminPublished get() = creatorType == "admin"
 }
