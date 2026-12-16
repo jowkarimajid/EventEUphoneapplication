@@ -134,9 +134,10 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
         put(url("listings", id), input, ListingInputDto.serializer(), ListingDto.serializer())
     suspend fun deleteListing(id: String) { send(Request.Builder().url(url("listings", id)).delete().build()) }
 
-    suspend fun uploadImage(bytes: ByteArray, mimeType: String = "image/jpeg"): UploadedImageDto {
+    suspend fun uploadImage(bytes: ByteArray, originalFilename: String, originalMimeType: String): UploadedImageDto {
         val body = MultipartBody.Builder().setType(MultipartBody.FORM)
-            .addFormDataPart("image", "upload.jpg", bytes.toRequestBody(mimeType.toMediaType()))
+            .addFormDataPart("image", originalFilename.ifBlank { "upload.jpg" }, bytes.toRequestBody("image/jpeg".toMediaType()))
+            .addFormDataPart("original_mime_type", originalMimeType)
             .build()
         return call(Request.Builder().url(url("images")).post(body).build(), UploadedImageDto.serializer())
     }
