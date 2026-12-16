@@ -156,7 +156,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 val img = c.listings.uploadImage(bytes)
                 pendingUploads += img.id
                 _ui.value.draft.imageId?.let { old -> discard(old) }
-                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), removeImage = false) }
+                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), remoteImageUrl = "", removeImage = false) }
                 _ui.update { it.copy(uploading = false) }
             } catch (e: ImageTooSmallException) {
                 _ui.update { it.copy(uploading = false, imageError = "too_small") }
@@ -172,7 +172,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
 
     fun removeImage() {
         _ui.value.draft.imageId?.let(::discard)
-        edit { it.copy(imageId = null, imageUrl = null, removeImage = it.editingId != null) }
+        edit { it.copy(imageId = null, imageUrl = null, remoteImageUrl = "", remoteImageAltText = "", remoteImageCaption = "", removeImage = it.editingId != null) }
     }
 
     private fun discard(id: String) {
