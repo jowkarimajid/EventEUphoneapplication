@@ -181,8 +181,8 @@ data class Draft(
                 remoteImageUrl = l.remoteImageUrl,
                 remoteImageAltText = l.remoteImageAltText,
                 remoteImageCaption = l.remoteImageCaption,
-                imageAltText = l.image?.altText.orEmpty(),
-                imageCaption = l.image?.caption.orEmpty(),
+                imageAltText = if (l.image?.id?.isNotBlank() == true) l.image.altText else "",
+                imageCaption = if (l.image?.id?.isNotBlank() == true) l.image.caption else "",
                 tags = l.tags.joinToString(", "),
                 imageId = null, // keep the current image unless a new one is uploaded or removed
                 imageUrl = imageUrl,
@@ -261,7 +261,7 @@ object DraftValidator {
         "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities", "door_time" -> Step.EVENT_DETAILS
         "latitude", "longitude" -> Step.MAP
         "website_url", "registration_url", "ticket_url", "organizer_name" -> Step.LINKS
-        "image_id", "remote_image_url", "remote_image_alt_text", "remote_image_caption" -> Step.IMAGE
+        "image_id", "remote_image_url", "remote_image_alt_text", "remote_image_caption", "image_alt_text", "image_caption" -> Step.IMAGE
         else -> Step.PREVIEW
     }
 }
