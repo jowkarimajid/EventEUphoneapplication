@@ -118,6 +118,7 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
+                    Field(d.eventFormat, { v -> vm.edit { it.copy(eventFormat = v) } }, stringResource(R.string.field_event_format), maxLength = 40)
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
@@ -141,6 +142,7 @@ fun PublishScreen(
                         TimeField(stringResource(R.string.field_start_time), d.startTime, null) { v -> vm.edit { it.copy(startTime = v) } }
                         DateField(stringResource(R.string.field_end_date), d.endDate, null) { v -> vm.edit { it.copy(endDate = v) } }
                         TimeField(stringResource(R.string.field_end_time), d.endTime, err["end_at"]) { v -> vm.edit { it.copy(endTime = v) } }
+                        TimeField(stringResource(R.string.field_door_time), d.doorTime, err["door_time"]) { v -> vm.edit { it.copy(doorTime = v) } }
                         Text(stringResource(R.string.max_future_days, ui.meta?.maxFutureDays ?: 365), style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(stringResource(R.string.field_expiry), style = MaterialTheme.typography.titleSmall)
@@ -164,6 +166,15 @@ fun PublishScreen(
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
+                Step.DETAILS -> {
+                    Field(d.minimumAge, { v -> vm.edit { it.copy(minimumAge = v) } }, stringResource(R.string.field_minimum_age), err["minimum_age"], 3, keyboard = KeyboardType.Number)
+                    Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, stringResource(R.string.field_age_note), maxLength = 1000)
+                    Dropdown(stringResource(R.string.field_indoor_outdoor), listOf("unknown", "indoor", "outdoor", "both"), d.indoorOutdoor, { it }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
+                    Dropdown(stringResource(R.string.field_parking), listOf("unknown", "true", "false"), d.parkingAvailable.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(parkingAvailable = if (v == "unknown") "" else v) } }
+                    Dropdown(stringResource(R.string.field_wheelchair), listOf("unknown", "true", "false"), d.wheelchairAccessible.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(wheelchairAccessible = if (v == "unknown") "" else v) } }
+                    Field(d.publicTransportInfo, { v -> vm.edit { it.copy(publicTransportInfo = v) } }, stringResource(R.string.field_public_transport), maxLength = 2000, minLines = 2)
+                    Field(d.venueFacilities, { v -> vm.edit { it.copy(venueFacilities = v) } }, stringResource(R.string.field_venue_facilities), maxLength = 1500)
+                }
                 Step.MAP -> MapStep(ui, vm)
                 Step.LINKS -> {
                     Field(d.organizerName, { v -> vm.edit { it.copy(organizerName = v) } }, stringResource(R.string.field_organizer), err["organizer_name"], 200)
@@ -171,6 +182,11 @@ fun PublishScreen(
                     Field(d.registrationUrl, { v -> vm.edit { it.copy(registrationUrl = v) } }, stringResource(R.string.field_registration), err["registration_url"], 500, keyboard = KeyboardType.Uri)
                     Field(d.ticketUrl, { v -> vm.edit { it.copy(ticketUrl = v) } }, stringResource(R.string.field_tickets), err["ticket_url"], 500, keyboard = KeyboardType.Uri,
                         hint = stringResource(R.string.field_tickets_hint))
+                    Dropdown(stringResource(R.string.field_sales_status), listOf("unknown", "not_on_sale", "on_sale", "sold_out", "sales_ended", "cancelled"), d.salesStatus, { it }) { v -> vm.edit { it.copy(salesStatus = v) } }
+                    Field(d.refundPolicy, { v -> vm.edit { it.copy(refundPolicy = v) } }, stringResource(R.string.field_refund_policy), maxLength = 4000, minLines = 2)
+                    Field(d.contactEmail, { v -> vm.edit { it.copy(contactEmail = v) } }, stringResource(R.string.field_contact_email), maxLength = 254, keyboard = KeyboardType.Email)
+                    Field(d.contactPhone, { v -> vm.edit { it.copy(contactPhone = v) } }, stringResource(R.string.field_contact_phone), maxLength = 40, keyboard = KeyboardType.Phone)
+                    Field(d.contactWhatsApp, { v -> vm.edit { it.copy(contactWhatsApp = v) } }, stringResource(R.string.field_contact_whatsapp), maxLength = 40, keyboard = KeyboardType.Phone)
                 }
                 Step.IMAGE -> ImageStep(ui, vm)
                 Step.PREVIEW -> {
@@ -232,7 +248,7 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     val d = ui.draft
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::attachImage) }
     Text(stringResource(R.string.image_hint), style = MaterialTheme.typography.bodyMedium)
-    ListingImage(d.imageUrl, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
+    ListingImage(d.imageUrl ?: d.remoteImageUrl.takeIf { it.isNotBlank() }, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
     if (ui.uploading) LinearProgressIndicator(Modifier.fillMaxWidth())
     ui.imageError?.let {
         Text(
@@ -244,11 +260,23 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
             color = MaterialTheme.colorScheme.error,
         )
     }
+    Field(d.remoteImageUrl, { value ->
+        vm.edit { old ->
+            val url = value.trim()
+            old.copy(remoteImageUrl = url, imageUrl = url.ifBlank { if (old.imageId != null) old.imageUrl else null },
+                imageId = if (url.isNotBlank()) null else old.imageId,
+                removeImage = if (url.isNotBlank() && old.editingId != null) true else old.removeImage)
+        }
+    }, stringResource(R.string.field_remote_image_url), maxLength = 2048, keyboard = KeyboardType.Uri)
+    Field(d.remoteImageAltText, { v -> vm.edit { it.copy(remoteImageAltText = v) } }, stringResource(R.string.field_image_alt), maxLength = 500)
+    Field(d.remoteImageCaption, { v -> vm.edit { it.copy(remoteImageCaption = v) } }, stringResource(R.string.field_image_caption), maxLength = 1000)
+    Field(d.imageAltText, { v -> vm.edit { it.copy(imageAltText = v) } }, stringResource(R.string.field_uploaded_image_alt), maxLength = 500)
+    Field(d.imageCaption, { v -> vm.edit { it.copy(imageCaption = v) } }, stringResource(R.string.field_uploaded_image_caption), maxLength = 1000)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(enabled = !ui.uploading, onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
             Text(stringResource(if (d.imageUrl == null) R.string.add_image else R.string.change_image))
         }
-        if (d.imageUrl != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
+        if (d.imageUrl != null || d.remoteImageUrl.isNotBlank()) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
     }
 }
 
@@ -266,6 +294,7 @@ private fun errorTexts(ui: PublishUi): Map<String, String> {
             DraftError.INVALID_URL -> stringResource(R.string.error_url)
             DraftError.INVALID_TIMEZONE -> stringResource(R.string.error_required)
             DraftError.EXPIRY_REQUIRED -> stringResource(R.string.error_expiry)
+            DraftError.INVALID_AGE -> stringResource(R.string.error_age)
         }
     }
     out.putAll(ui.serverErrors.filterKeys { it !in out })
@@ -277,6 +306,7 @@ private fun Step.title() = when (this) {
     Step.TEXT -> R.string.step_text
     Step.DATE -> R.string.step_date
     Step.PLACE -> R.string.step_location
+    Step.DETAILS -> R.string.step_details
     Step.MAP -> R.string.step_map
     Step.LINKS -> R.string.step_links
     Step.IMAGE -> R.string.step_image

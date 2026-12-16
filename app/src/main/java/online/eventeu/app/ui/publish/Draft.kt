@@ -106,8 +106,8 @@ data class Draft(
         minimumAge = minimumAge.trim().toIntOrNull(),
         ageRestrictionNote = ageRestrictionNote.trim(),
         indoorOutdoor = indoorOutdoor,
-        parkingAvailable = parkingAvailable.toNullableBoolean(),
-        wheelchairAccessible = wheelchairAccessible.toNullableBoolean(),
+        parkingAvailable = when (parkingAvailable) { "true" -> true; "false" -> false; else -> null },
+        wheelchairAccessible = when (wheelchairAccessible) { "true" -> true; "false" -> false; else -> null },
         publicTransportInfo = publicTransportInfo.trim(),
         venueFacilities = venueFacilities.split(",").map { it.trim() }.filter { it.isNotBlank() },
         doorTime = if (hasDates && startDate != null && doorTime != null) {
@@ -233,7 +233,8 @@ object DraftValidator {
             if (d.attendanceType != "online" && d.cityId.isBlank()) e["city_id"] = DraftError.REQUIRED
         }
         if (on(Step.DETAILS)) {
-            if (d.minimumAge.isNotBlank() && d.minimumAge.toIntOrNull() !in 0..120) e["minimum_age"] = DraftError.INVALID_AGE
+            val age = d.minimumAge.toIntOrNull()
+            if (d.minimumAge.isNotBlank() && (age == null || age !in 0..120)) e["minimum_age"] = DraftError.INVALID_AGE
         }
         if (on(Step.IMAGE) && d.remoteImageUrl.isNotBlank() && !isWebUrl(d.remoteImageUrl.trim())) e["remote_image_url"] = DraftError.INVALID_URL
         if (on(Step.LINKS)) {
