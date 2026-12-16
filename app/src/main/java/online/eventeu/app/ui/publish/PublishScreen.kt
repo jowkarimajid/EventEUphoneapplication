@@ -118,7 +118,7 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
-                    Field(d.eventFormat, { v -> vm.edit { it.copy(eventFormat = v) } }, stringResource(R.string.field_event_format), maxLength = 40)
+                    Dropdown(stringResource(R.string.field_event_format), listOf("", "concert", "festival", "conference", "workshop", "exhibition", "sports", "theatre", "market", "screening", "other"), d.eventFormat, { if (it.isBlank()) "—" else it.replaceFirstChar { ch -> ch.uppercase() } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
