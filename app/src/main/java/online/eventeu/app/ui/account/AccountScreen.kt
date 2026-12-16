@@ -124,6 +124,29 @@ fun AccountScreen() {
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
 
+    suspend fun loadProfile(fallbackDisplayName: String) {
+        profileLoading = true
+        profileLoadError = null
+        try {
+            resultOf { c.auth.profile() }.fold(
+                onSuccess = { profile ->
+                    profileExists = profile != null
+                    // A legacy account may not yet have a publisher profile. Start with the
+                    // verified Google name so the user can complete it without retyping.
+                    displayName = profile?.displayName.orEmpty().ifBlank { fallbackDisplayName }
+                    bio = profile?.bio.orEmpty()
+                    websiteUrl = profile?.websiteUrl.orEmpty()
+                },
+                onFailure = { error ->
+                    profileLoadError = error.message ?: generic
+                    displayName = fallbackDisplayName
+                },
+            )
+        } finally {
+            profileLoading = false
+        }
+    }
+
     LaunchedEffect(session?.userId) {
         val current = session
         if (current == null) {
@@ -133,23 +156,7 @@ fun AccountScreen() {
             bio = ""
             websiteUrl = ""
         } else {
-            profileLoading = true
-            profileLoadError = null
-            resultOf { c.auth.profile() }.fold(
-                onSuccess = { profile ->
-                    profileExists = profile != null
-                    // A legacy account may not yet have a publisher profile. Start with the
-                    // verified Google name so the user can complete it without retyping.
-                    displayName = profile?.displayName.orEmpty().ifBlank { current.displayName }
-                    bio = profile?.bio.orEmpty()
-                    websiteUrl = profile?.websiteUrl.orEmpty()
-                },
-                onFailure = { error ->
-                    profileLoadError = error.message ?: generic
-                    displayName = current.displayName
-                },
-            )
-            profileLoading = false
+            loadProfile(current.displayName)
         }
     }
 
@@ -166,6 +173,9 @@ fun AccountScreen() {
             }
             profileLoadError?.let {
                 Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(enabled = !profileLoading, onClick = {
+                    scope.launch { loadProfile(s.displayName) }
+                }) { Text(stringResource(R.string.profile_retry)) }
             }
             val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
             if (profileNeedsCompletion) {
@@ -184,15 +194,18 @@ fun AccountScreen() {
                 isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
-            Button(enabled = !urlInvalid && !nameInvalid && !savingProfile, onClick = {
+            Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
                 scope.launch {
                     savingProfile = true
-                    message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
-                        .fold(
-                            { profileExists = true; saved },
-                            { it.message ?: generic },
-                        )
-                    savingProfile = false
+                    try {
+                        message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
+                            .fold(
+                                { profileExists = true; saved },
+                                { it.message ?: generic },
+                            )
+                    } finally {
+                        savingProfile = false
+                    }
                 }
             }) { Text(stringResource(R.string.save)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
