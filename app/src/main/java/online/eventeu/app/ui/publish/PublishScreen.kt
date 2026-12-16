@@ -122,6 +122,7 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
+                    Dropdown("Event format", EVENT_FORMATS, d.eventFormat, { it.ifBlank { "Not specified" } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
@@ -170,7 +171,6 @@ fun PublishScreen(
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
                 Step.EVENT_DETAILS -> {
-                    Dropdown("Event format", EVENT_FORMATS, d.eventFormat, { it.ifBlank { "Not specified" } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                     Field(d.minimumAge?.toString().orEmpty(), { v -> vm.edit { it.copy(minimumAge = v.toIntOrNull()) } }, "Minimum age", err["minimum_age"], 3, keyboard = KeyboardType.Number)
                     Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, "Age restriction details", err["age_restriction_note"], 1000)
                     Dropdown("Indoor / outdoor", INDOOR_OUTDOOR, d.indoorOutdoor, { it.replace('_', ' ') }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
