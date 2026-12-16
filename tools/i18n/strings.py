@@ -214,6 +214,17 @@ S = {
 "ad_free_button": ('Watch video', 'تماشای ویدیو'),
 "ad_free_active": ('Ads are hidden until %1$s', 'تبلیغات تا %1$s پنهان هستند'),
 "ad_unavailable": ('No video is available right now. Please try again later.', 'الان ویدیویی در دسترس نیست. بعداً دوباره امتحان کنید.'),
+"appearance": ("Appearance", "ظاهر"),
+"color_theme": ("Color theme", "تم رنگی"),
+"theme_teal": ("EventEU Teal", "فیروزه‌ای EventEU"),
+"theme_ocean": ("Ocean Blue", "آبی اقیانوسی"),
+"theme_violet": ("Night Violet", "بنفش شب"),
+"theme_sunset": ("Sunset Orange", "غروب نارنجی"),
+"theme_berry": ("Berry Pink", "تمشکی صورتی"),
+"mode": ("Mode", "حالت"),
+"mode_light": ("Light", "روشن"),
+"mode_dark": ("Dark", "تیره"),
+"mode_system": ("Same as phone", "مطابق گوشی"),
 }
 
 PLURALS = {"days": ({"one": "%1$d day", "other": "%1$d days"}, {"one": "%1$d روز", "other": "%1$d روز"})}

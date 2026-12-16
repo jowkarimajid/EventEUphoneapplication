@@ -1,0 +1,48 @@
+package online.eventeu.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ColorThemeTest {
+    private fun contrast(a: Color, b: Color): Double {
+        val la = a.luminance() + 0.05
+        val lb = b.luminance() + 0.05
+        return (maxOf(la, lb) / minOf(la, lb)).toDouble()
+    }
+
+    @Test
+    fun everyThemeMeetsWcagAaForText() {
+        for (theme in ColorTheme.entries) for (dark in listOf(false, true)) {
+            val s = colorSchemeFor(theme, dark)
+            val pairs = mapOf(
+                "onPrimary/primary" to (s.onPrimary to s.primary),
+                "onBackground/background" to (s.onBackground to s.background),
+                "onSurface/surface" to (s.onSurface to s.surface),
+                "primary/background" to (s.primary to s.background),
+                "primary/surface" to (s.primary to s.surface),
+                "onSurfaceVariant/surface" to (s.onSurfaceVariant to s.surface),
+                "onSurfaceVariant/surfaceVariant" to (s.onSurfaceVariant to s.surfaceVariant),
+                "onPrimaryContainer/primaryContainer" to (s.onPrimaryContainer to s.primaryContainer),
+                "onSecondaryContainer/secondaryContainer" to (s.onSecondaryContainer to s.secondaryContainer),
+                "onTertiaryContainer/tertiaryContainer" to (s.onTertiaryContainer to s.tertiaryContainer),
+                "onSurface/surfaceContainer" to (s.onSurface to s.surfaceContainer),
+            )
+            for ((name, pair) in pairs) {
+                val ratio = contrast(pair.first, pair.second)
+                assertTrue("$theme dark=$dark $name is $ratio", ratio >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun unknownIdsFallBackToDefaults() {
+        assertEquals(ColorTheme.TEAL, ColorTheme.fromId(null))
+        assertEquals(ColorTheme.TEAL, ColorTheme.fromId("neon"))
+        assertEquals(ColorTheme.OCEAN, ColorTheme.fromId("ocean"))
+        assertEquals(DarkMode.SYSTEM, DarkMode.fromId(null))
+        assertEquals(DarkMode.DARK, DarkMode.fromId("dark"))
+    }
+}

@@ -206,3 +206,14 @@ ad_free_active|اشتہارات %1$s تک چھپے ہوئے ہیں
 ad_unavailable|ابھی کوئی ویڈیو دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔
 @days.one|%1$d دن
 @days.other|%1$d دن
+appearance|ظاہری شکل
+color_theme|رنگ تھیم
+theme_teal|فیروزی EventEU
+theme_ocean|سمندری نیلا
+theme_violet|رات کا بنفشی
+theme_sunset|غروب نارنجی
+theme_berry|بیری گلابی
+mode|موڈ
+mode_light|روشن
+mode_dark|تاریک
+mode_system|فون کے مطابق

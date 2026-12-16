@@ -206,6 +206,17 @@
     <string name="ad_free_button">Video ansehen</string>
     <string name="ad_free_active">Anzeigen sind ausgeblendet bis %1$s</string>
     <string name="ad_unavailable">Gerade ist kein Video verfügbar. Bitte versuche es später erneut.</string>
+    <string name="appearance">Darstellung</string>
+    <string name="color_theme">Farbschema</string>
+    <string name="theme_teal">EventEU Petrol</string>
+    <string name="theme_ocean">Ozeanblau</string>
+    <string name="theme_violet">Nachtviolett</string>
+    <string name="theme_sunset">Sonnenuntergangsorange</string>
+    <string name="theme_berry">Beerenrosa</string>
+    <string name="mode">Modus</string>
+    <string name="mode_light">Hell</string>
+    <string name="mode_dark">Dunkel</string>
+    <string name="mode_system">Wie Telefon</string>
     <plurals name="days">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>

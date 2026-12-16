@@ -208,3 +208,14 @@ ad_unavailable|Сейчас нет доступного видео. Попроб
 @days.few|%1$d дня
 @days.many|%1$d дней
 @days.other|%1$d дня
+appearance|Оформление
+color_theme|Цветовая тема
+theme_teal|Бирюзовая EventEU
+theme_ocean|Синий океан
+theme_violet|Ночной фиолетовый
+theme_sunset|Оранжевый закат
+theme_berry|Ягодный розовый
+mode|Режим
+mode_light|Светлый
+mode_dark|Тёмный
+mode_system|Как в телефоне

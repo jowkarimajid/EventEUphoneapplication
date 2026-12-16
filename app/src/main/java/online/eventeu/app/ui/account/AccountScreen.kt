@@ -50,6 +50,8 @@ import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
 import online.eventeu.app.ui.publish.DraftValidator
 import online.eventeu.app.ui.publish.Dropdown
+import online.eventeu.app.ui.theme.ColorTheme
+import online.eventeu.app.ui.theme.DarkMode
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -163,6 +165,15 @@ fun AccountScreen() {
             }
             Switch(checked = settings?.autoTranslate ?: true, onCheckedChange = { v -> scope.launch { c.settings.setAutoTranslate(v) } })
         }
+
+        HorizontalDivider()
+        AppearanceSection(
+            colorTheme = ColorTheme.fromId(settings?.colorTheme),
+            darkMode = DarkMode.fromId(settings?.darkMode),
+            onColorTheme = { t -> scope.launch { c.settings.setColorTheme(t.id) } },
+            onDarkMode = { m -> scope.launch { c.settings.setDarkMode(m.id) } },
+        )
+        HorizontalDivider()
         if (canRequestAds && activity != null) {
             AdFreeSection(
                 adFreeUntil = settings?.adFreeUntil ?: 0L,

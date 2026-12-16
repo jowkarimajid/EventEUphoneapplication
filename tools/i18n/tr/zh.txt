@@ -205,3 +205,14 @@ ad_free_button|观看视频
 ad_free_active|广告已隐藏至 %1$s
 ad_unavailable|目前没有可用的视频，请稍后再试。
 @days.other|%1$d 天
+appearance|外观
+color_theme|颜色主题
+theme_teal|EventEU 青绿
+theme_ocean|海洋蓝
+theme_violet|夜幕紫
+theme_sunset|日落橙
+theme_berry|莓果粉
+mode|模式
+mode_light|浅色
+mode_dark|深色
+mode_system|跟随手机

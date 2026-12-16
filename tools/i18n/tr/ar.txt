@@ -210,3 +210,14 @@ ad_unavailable|لا يتوفر فيديو الآن. حاول لاحقًا.
 @days.few|%1$d أيام
 @days.many|%1$d يومًا
 @days.other|%1$d يوم
+appearance|المظهر
+color_theme|سمة الألوان
+theme_teal|EventEU أزرق مخضر
+theme_ocean|أزرق المحيط
+theme_violet|بنفسجي الليل
+theme_sunset|برتقالي الغروب
+theme_berry|وردي التوت
+mode|الوضع
+mode_light|فاتح
+mode_dark|داكن
+mode_system|مثل الهاتف

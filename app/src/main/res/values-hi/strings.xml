@@ -206,6 +206,17 @@
     <string name="ad_free_button">वीडियो देखें</string>
     <string name="ad_free_active">विज्ञापन %1$s तक छिपे हैं</string>
     <string name="ad_unavailable">अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="appearance">रूप</string>
+    <string name="color_theme">रंग थीम</string>
+    <string name="theme_teal">EventEU टील</string>
+    <string name="theme_ocean">समुद्री नीला</string>
+    <string name="theme_violet">रात्रि बैंगनी</string>
+    <string name="theme_sunset">सूर्यास्त नारंगी</string>
+    <string name="theme_berry">बेरी गुलाबी</string>
+    <string name="mode">मोड</string>
+    <string name="mode_light">हल्का</string>
+    <string name="mode_dark">गहरा</string>
+    <string name="mode_system">फ़ोन के अनुसार</string>
     <plurals name="days">
         <item quantity="one">%1$d दिन</item>
         <item quantity="other">%1$d दिन</item>

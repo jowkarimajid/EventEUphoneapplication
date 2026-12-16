@@ -206,6 +206,17 @@
     <string name="ad_free_button">Videoyu izle</string>
     <string name="ad_free_active">Reklamlar %1$s tarihine kadar gizli</string>
     <string name="ad_unavailable">Şu anda video yok. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="appearance">Görünüm</string>
+    <string name="color_theme">Renk teması</string>
+    <string name="theme_teal">EventEU Camgöbeği</string>
+    <string name="theme_ocean">Okyanus Mavisi</string>
+    <string name="theme_violet">Gece Moru</string>
+    <string name="theme_sunset">Gün Batımı Turuncusu</string>
+    <string name="theme_berry">Böğürtlen Pembesi</string>
+    <string name="mode">Mod</string>
+    <string name="mode_light">Açık</string>
+    <string name="mode_dark">Koyu</string>
+    <string name="mode_system">Telefonla aynı</string>
     <plurals name="days">
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>

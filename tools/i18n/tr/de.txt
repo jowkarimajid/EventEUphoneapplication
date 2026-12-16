@@ -206,3 +206,14 @@ ad_free_active|Anzeigen sind ausgeblendet bis %1$s
 ad_unavailable|Gerade ist kein Video verfügbar. Bitte versuche es später erneut.
 @days.one|%1$d Tag
 @days.other|%1$d Tage
+appearance|Darstellung
+color_theme|Farbschema
+theme_teal|EventEU Petrol
+theme_ocean|Ozeanblau
+theme_violet|Nachtviolett
+theme_sunset|Sonnenuntergangsorange
+theme_berry|Beerenrosa
+mode|Modus
+mode_light|Hell
+mode_dark|Dunkel
+mode_system|Wie Telefon
