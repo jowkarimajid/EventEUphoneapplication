@@ -280,8 +280,6 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     Field(d.remoteImageUrl, { v -> vm.edit { it.copy(remoteImageUrl = v, imageId = null) } }, "Or use an image URL", err["remote_image_url"], 2048, keyboard = KeyboardType.Uri)
     Field(d.imageAltText, { v -> vm.edit { it.copy(imageAltText = v) } }, "Image alt text", err["image_alt_text"], 500)
     Field(d.imageCaption, { v -> vm.edit { it.copy(imageCaption = v) } }, "Image caption", err["image_caption"], 1000)
-    Field(d.remoteImageAltText, { v -> vm.edit { it.copy(remoteImageAltText = v) } }, "Remote image alt text", err["remote_image_alt_text"], 500)
-    Field(d.remoteImageCaption, { v -> vm.edit { it.copy(remoteImageCaption = v) } }, "Remote image caption", err["remote_image_caption"], 1000)
 }
 
 @Composable
