@@ -272,7 +272,7 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(enabled = !ui.uploading, onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-            Text(stringResource(if (d.imageUrl == null) R.string.add_image else R.string.change_image))
+            Text(stringResource(if (shownImage == null) R.string.add_image else R.string.change_image))
         }
         if (shownImage != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
     }
@@ -328,6 +328,23 @@ private fun Draft.toPreview(ui: PublishUi): ListingEntity {
         ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = remoteImageUrl.ifBlank { imageUrl.orEmpty() }.ifBlank { null }, imageWidth = 0,
         imageHeight = 0, tags = tagList().joinToString(","), expiresAt = null, createdAt = now, updatedAt = now, occurrenceId = null,
         synced = false, cachedAt = now,
+        eventFormat = eventFormat,
+        minimumAge = minimumAge,
+        ageRestrictionNote = ageRestrictionNote,
+        indoorOutdoor = indoorOutdoor,
+        parkingAvailable = parkingAvailable,
+        wheelchairAccessible = wheelchairAccessible,
+        publicTransportInfo = publicTransportInfo,
+        venueFacilities = venueFacilities,
+        doorTime = if (hasDates && startDate != null && doorTime != null) ZonedDateTime.of(startDate, doorTime, ZoneId.of(timezone)).toInstant().toEpochMilli() else null,
+        salesStatus = salesStatus,
+        refundPolicy = refundPolicy,
+        contactEmail = contactEmail,
+        contactPhone = contactPhone,
+        contactWhatsapp = contactWhatsapp,
+        remoteImageUrl = remoteImageUrl.ifBlank { null },
+        imageAltText = if (remoteImageUrl.isNotBlank()) remoteImageAltText else imageAltText,
+        imageCaption = if (remoteImageUrl.isNotBlank()) remoteImageCaption else imageCaption,
     )
 }
 
