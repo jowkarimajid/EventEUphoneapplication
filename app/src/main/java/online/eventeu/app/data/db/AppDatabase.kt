@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [ListingEntity::class, SyncStateEntity::class, TranslationEntity::class, ReferenceEntity::class],
-    version = 2, // 2: listings.publisherId (cache is rebuilt by the destructive fallback)
+    version = 3, // 3: cached event detail fields (cache is rebuilt by the destructive fallback)
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
