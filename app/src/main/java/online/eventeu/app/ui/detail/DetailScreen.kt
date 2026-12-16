@@ -87,6 +87,9 @@ import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
 import online.eventeu.app.ui.components.reportReasonLabel
 import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 private val REPORT_REASONS = listOf("fake_scam", "spam", "inappropriate", "illegal", "privacy_violation", "harassment", "misleading_link", "other")
 
@@ -165,6 +168,7 @@ private fun DetailBody(
         // Final design: a listing without an image shows no placeholder box at all.
         if (l.imageUrl != null) {
             ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large))
+            if (l.imageCaption.isNotBlank()) Text(l.imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +178,7 @@ private fun DetailBody(
             ) {
                 Text(
                     stringResource(listingTypeLabel(l.listingType)) + " · " +
-                        listOfNotNull(l.categoryName, l.subcategoryName ?: l.customSubcategoryName).joinToString(" · "),
+                        listOfNotNull(l.eventFormat.takeIf { it.isNotBlank() }, l.categoryName, l.subcategoryName ?: l.customSubcategoryName).joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -196,6 +200,10 @@ private fun DetailBody(
                 val dates = Dates.range(l.startAt, l.endAt, l.timezone)
                 if (dates != null) {
                     FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
+                    l.doorTime?.let { millis ->
+                        val door = runCatching { Instant.ofEpochMilli(millis).atZone(ZoneId.of(l.timezone)).format(DateTimeFormatter.ofPattern("HH:mm")) }.getOrNull()
+                        if (door != null) FactRow(Icons.Outlined.CalendarMonth, "Doors open: $door")
+                    }
                 } else if (l.expiresAt != null) {
                     FactRow(Icons.Outlined.CalendarMonth, stringResource(R.string.expires_on, Dates.day(l.expiresAt)))
                 }
@@ -236,6 +244,27 @@ private fun DetailBody(
             }
         }
 
+        if (l.minimumAge != null || l.ageRestrictionNote.isNotBlank() || l.indoorOutdoor != "unknown" ||
+            l.parkingAvailable != null || l.wheelchairAccessible != null || l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank()) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Venue and accessibility", style = MaterialTheme.typography.titleMedium)
+                    l.minimumAge?.let { Text("Minimum age: $it+") }
+                    if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
+                    if (l.indoorOutdoor != "unknown") Text("Setting: ${l.indoorOutdoor.replace('_', ' ')}")
+                    l.parkingAvailable?.let { Text("Parking: ${if (it) "Available" else "Not available"}") }
+                    l.wheelchairAccessible?.let { Text("Wheelchair access: ${if (it) "Available" else "Not available"}") }
+                    if (l.publicTransportInfo.isNotBlank()) Text("Public transport: ${l.publicTransportInfo}")
+                    if (l.venueFacilities.isNotBlank()) Text("Facilities: ${l.venueFacilities}")
+                }
+            }
+        }
+
         TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -259,6 +288,18 @@ private fun DetailBody(
                 }
                 l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
                 l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
+            }
+        }
+
+        if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || l.contactEmail.isNotBlank() ||
+            l.contactPhone.isNotBlank() || l.contactWhatsapp.isNotBlank()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Tickets and contact", style = MaterialTheme.typography.titleMedium)
+                if (l.salesStatus != "unknown") Text("Ticket sales: ${l.salesStatus.replace('_', ' ')}")
+                if (l.refundPolicy.isNotBlank()) Text("Refund policy: ${l.refundPolicy}")
+                if (l.contactEmail.isNotBlank()) Text("Contact email: ${l.contactEmail}")
+                if (l.contactPhone.isNotBlank()) Text("Contact phone: ${l.contactPhone}")
+                if (l.contactWhatsapp.isNotBlank()) Text("WhatsApp: ${l.contactWhatsapp}")
             }
         }
 
