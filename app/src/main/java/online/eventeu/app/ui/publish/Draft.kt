@@ -43,6 +43,25 @@ data class Draft(
     val websiteUrl: String = "",
     val registrationUrl: String = "",
     val ticketUrl: String = "",
+    val eventFormat: String = "",
+    val minimumAge: Int? = null,
+    val ageRestrictionNote: String = "",
+    val indoorOutdoor: String = "unknown",
+    val parkingAvailable: Boolean? = null,
+    val wheelchairAccessible: Boolean? = null,
+    val publicTransportInfo: String = "",
+    val venueFacilities: String = "",
+    val doorTime: LocalTime? = null,
+    val salesStatus: String = "unknown",
+    val refundPolicy: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = "",
+    val contactWhatsapp: String = "",
+    val remoteImageUrl: String = "",
+    val remoteImageAltText: String = "",
+    val remoteImageCaption: String = "",
+    val imageAltText: String = "",
+    val imageCaption: String = "",
     val tags: String = "",
     val imageId: String? = null,
     val imageUrl: String? = null,
@@ -83,6 +102,25 @@ data class Draft(
         registrationUrl = registrationUrl.trim().ifBlank { null },
         ticketUrl = ticketUrl.trim().ifBlank { null },
         organizerName = organizerName.trim().ifBlank { null },
+        eventFormat = eventFormat,
+        minimumAge = minimumAge,
+        ageRestrictionNote = ageRestrictionNote.trim(),
+        indoorOutdoor = indoorOutdoor,
+        parkingAvailable = parkingAvailable,
+        wheelchairAccessible = wheelchairAccessible,
+        publicTransportInfo = publicTransportInfo.trim(),
+        venueFacilities = venueFacilities.split(",").map { it.trim() }.filter { it.isNotBlank() }.distinct().take(30),
+        doorTime = if (hasDates && startDate != null && doorTime != null) ZonedDateTime.of(startDate, doorTime, ZoneId.of(timezone)).toInstant().let(DateTimeFormatter.ISO_INSTANT::format) else null,
+        salesStatus = salesStatus,
+        refundPolicy = refundPolicy.trim(),
+        contactEmail = contactEmail.trim(),
+        contactPhone = contactPhone.trim(),
+        contactWhatsapp = contactWhatsapp.trim(),
+        remoteImageUrl = remoteImageUrl.trim().ifBlank { null },
+        remoteImageAltText = remoteImageAltText.trim(),
+        remoteImageCaption = remoteImageCaption.trim(),
+        imageAltText = imageAltText.trim(),
+        imageCaption = imageCaption.trim(),
         languageCode = languageCode,
         imageId = imageId,
         removeImage = if (removeImage) true else null,
@@ -125,6 +163,25 @@ data class Draft(
                 websiteUrl = l.websiteUrl.orEmpty(),
                 registrationUrl = l.registrationUrl.orEmpty(),
                 ticketUrl = l.ticketUrl.orEmpty(),
+                eventFormat = l.eventFormat,
+                minimumAge = l.minimumAge,
+                ageRestrictionNote = l.ageRestrictionNote,
+                indoorOutdoor = l.indoorOutdoor,
+                parkingAvailable = l.parkingAvailable,
+                wheelchairAccessible = l.wheelchairAccessible,
+                publicTransportInfo = l.publicTransportInfo,
+                venueFacilities = l.venueFacilities.joinToString(", "),
+                doorTime = parseTime(l.doorTime)?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() },
+                salesStatus = l.salesStatus,
+                refundPolicy = l.refundPolicy,
+                contactEmail = l.contactEmail,
+                contactPhone = l.contactPhone,
+                contactWhatsapp = l.contactWhatsapp,
+                remoteImageUrl = l.remoteImageUrl,
+                remoteImageAltText = l.remoteImageAltText,
+                remoteImageCaption = l.remoteImageCaption,
+                imageAltText = l.image?.altText.orEmpty(),
+                imageCaption = l.image?.caption.orEmpty(),
                 tags = l.tags.joinToString(", "),
                 imageId = null, // keep the current image unless a new one is uploaded or removed
                 imageUrl = imageUrl,
@@ -139,7 +196,7 @@ enum class DraftError {
     INVALID_URL, INVALID_TIMEZONE, EXPIRY_REQUIRED,
 }
 
-enum class Step { TYPE, TEXT, DATE, PLACE, MAP, LINKS, IMAGE, PREVIEW }
+enum class Step { TYPE, TEXT, DATE, PLACE, EVENT_DETAILS, MAP, LINKS, IMAGE, PREVIEW }
 
 object DraftValidator {
     fun validate(d: Draft, step: Step?, now: Instant, maxFutureDays: Int, expiryChoices: List<Int>): Map<String, DraftError> {
@@ -173,10 +230,15 @@ object DraftValidator {
             if (d.countryCode.isBlank()) e["country_code"] = DraftError.REQUIRED
             if (d.attendanceType != "online" && d.cityId.isBlank()) e["city_id"] = DraftError.REQUIRED
         }
+        if (on(Step.EVENT_DETAILS)) {
+            if (d.minimumAge != null && d.minimumAge !in 0..120) e["minimum_age"] = DraftError.REQUIRED
+            if (d.contactEmail.isNotBlank() && !d.contactEmail.contains("@")) e["contact_email"] = DraftError.INVALID_URL
+        }
         if (on(Step.LINKS)) {
             listOf("website_url" to d.websiteUrl, "registration_url" to d.registrationUrl, "ticket_url" to d.ticketUrl)
                 .forEach { (k, v) -> if (v.isNotBlank() && !isWebUrl(v.trim())) e[k] = DraftError.INVALID_URL }
         }
+        if (on(Step.IMAGE) && d.remoteImageUrl.isNotBlank() && !isWebUrl(d.remoteImageUrl.trim())) e["remote_image_url"] = DraftError.INVALID_URL
         return e
     }
 
@@ -195,9 +257,10 @@ object DraftValidator {
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days" -> Step.DATE
         "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
+        "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities", "door_time" -> Step.EVENT_DETAILS
         "latitude", "longitude" -> Step.MAP
         "website_url", "registration_url", "ticket_url", "organizer_name" -> Step.LINKS
-        "image_id" -> Step.IMAGE
+        "image_id", "remote_image_url", "remote_image_alt_text", "remote_image_caption" -> Step.IMAGE
         else -> Step.PREVIEW
     }
 }
