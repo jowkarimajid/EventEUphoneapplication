@@ -84,6 +84,7 @@ class DraftValidatorTest {
     }
 
     @Test
+    // Verifies the API contract used by both create and edit requests.
     fun `event details and remote poster are sent to the API`() {
         val d = valid.copy(
             eventFormat = "festival",
