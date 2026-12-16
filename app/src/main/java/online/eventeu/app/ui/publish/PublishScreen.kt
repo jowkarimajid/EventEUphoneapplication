@@ -277,7 +277,7 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
         }
         if (shownImage != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
     }
-    Field(d.remoteImageUrl, { v -> vm.edit { it.copy(remoteImageUrl = v, imageId = null) } }, "Or use an image URL", err["remote_image_url"], 2048, keyboard = KeyboardType.Uri)
+    Field(d.remoteImageUrl, { v -> vm.edit { it.copy(remoteImageUrl = v, imageUrl = v.takeIf { it.isNotBlank() }, imageId = null) } }, "Or use an image URL", err["remote_image_url"], 2048, keyboard = KeyboardType.Uri)
     Field(d.imageAltText, { v -> vm.edit { it.copy(imageAltText = v) } }, "Image alt text", err["image_alt_text"], 500)
     Field(d.imageCaption, { v -> vm.edit { it.copy(imageCaption = v) } }, "Image caption", err["image_caption"], 1000)
 }
