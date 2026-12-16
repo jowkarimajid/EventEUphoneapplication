@@ -57,7 +57,6 @@ import online.eventeu.app.ui.components.listingTypeLabel
 import online.eventeu.app.ui.components.localName
 import online.eventeu.app.ui.map.LocationPickerDialog
 import org.maplibre.android.geometry.LatLng
-import java.time.ZoneId
 
 private val TYPES = listOf("event", "announcement", "gathering", "call_for_participation")
 private val ATTENDANCE = listOf("in_person", "online", "hybrid", "not_applicable")
