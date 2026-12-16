@@ -1,0 +1,73 @@
+name: App-server contract
+
+# Runs the app's real API client against the real EventEU server (Go + PostgreSQL), so a change
+# in either repository that breaks the other fails here. The backend repository runs the same
+# job against this repository's main branch.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Backend branch, tag or commit to test against
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eventeu
+          POSTGRES_PASSWORD: eventeu
+          POSTGRES_DB: eventeu
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eventeu"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: jowkarimajid/EventEUbackend
+          ref: ${{ github.event.inputs.backend_ref || 'main' }}
+          path: backend
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Start the server
+        working-directory: backend
+        env:
+          EVENTEU_ENV: development
+          EVENTEU_DEV_LOGIN: "true"
+          EVENTEU_DATABASE_URL: postgres://eventeu:eventeu@localhost:5432/eventeu?sslmode=disable
+          EVENTEU_IMAGE_DIR: ${{ runner.temp }}/images
+          EVENTEU_GOOGLE_CLIENT_IDS: contract-test.apps.googleusercontent.com
+        run: |
+          go build -o "$RUNNER_TEMP/eventeu" ./cmd/eventeu
+          nohup "$RUNNER_TEMP/eventeu" > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/api/v1/meta > /dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/server.log"; exit 1
+      - name: Contract tests
+        env:
+          EVENTEU_CONTRACT_URL: http://127.0.0.1:8080
+        run: gradle -p app/contract-test test --stacktrace
+      - name: Server log
+        if: always()
+        run: tail -n 200 "$RUNNER_TEMP/server.log" || true
