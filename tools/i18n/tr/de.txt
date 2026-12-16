@@ -217,3 +217,16 @@ mode|Modus
 mode_light|Hell
 mode_dark|Dunkel
 mode_system|Wie Telefon
+detail_title|Eintragsdetails
+profile_link|Profil
+about_listing|Über diesen Eintrag
+link_organizer_website|Website des Veranstalters
+time_zone|Zeitzone: %1$s
+saved_offline|Offline gespeichert
+publisher_title|Öffentliches Anbieterprofil
+active_listings_count|%1$d aktive Einträge
+active_listings|Aktive Einträge
+no_active_listings|Derzeit keine aktiven Einträge.
+share_profile|Profil teilen
+publisher_about|Über
+publisher_not_found|Dieses Profil ist nicht verfügbar

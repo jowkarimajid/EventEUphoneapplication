@@ -175,7 +175,7 @@ fun PublishScreen(
                 Step.IMAGE -> ImageStep(ui, vm)
                 Step.PREVIEW -> {
                     Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
-                    ListingCard(d.toPreview(ui), onClick = {})
+                    ListingCard(d.toPreview(ui), onClick = {}, featured = d.imageUrl != null)
                     if (ui.serverErrors.isNotEmpty() || ui.submitError != null || ui.submitFailed) {
                         Text(ui.submitError ?: stringResource(R.string.error_generic), color = MaterialTheme.colorScheme.error)
                         ui.serverErrors.forEach { (k, v) ->

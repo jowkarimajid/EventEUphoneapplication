@@ -6,7 +6,9 @@ import androidx.compose.ui.res.stringResource
 import online.eventeu.app.R
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.data.api.CountryDto
+import android.text.format.DateFormat
 import java.time.Instant
+import java.time.chrono.IsoChronology
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -69,17 +71,36 @@ fun typeText(type: String) = stringResource(listingTypeLabel(type))
 fun CategoryDto.localName(locale: Locale = Locale.getDefault()): String = translations[locale.language] ?: name
 fun CountryDto.localName(locale: Locale = Locale.getDefault()): String = localizedNames[locale.language] ?: name
 
+/**
+ * Date formatting. Dates are always shown in the Gregorian calendar (user decision, 2026-12-16),
+ * also in Persian, Arabic and every other UI language, so every formatter is pinned to
+ * [IsoChronology]. Locale-specific digits and month names are kept.
+ */
 object Dates {
+    private fun zoneOf(tz: String): ZoneId = runCatching { ZoneId.of(tz) }.getOrDefault(ZoneId.systemDefault())
+
+    private fun DateTimeFormatter.gregorian(locale: Locale): DateTimeFormatter =
+        withLocale(locale).withChronology(IsoChronology.INSTANCE)
+
+    private fun dateFmt(locale: Locale) = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).gregorian(locale)
+    private fun timeFmt(locale: Locale) = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).gregorian(locale)
+
+    /** Short weekday + day + month, such as "Fri, 18 Dec" or "جمعه ۱۸ دسامبر". */
+    private fun shortDayFmt(locale: Locale): DateTimeFormatter {
+        val pattern = runCatching { DateFormat.getBestDateTimePattern(locale, "EEEdMMM") }.getOrDefault("EEE d MMM")
+        return DateTimeFormatter.ofPattern(pattern).gregorian(locale)
+    }
+
     /**
      * Formats an event's date range in the event's own time zone (spec §5.7), using the UI
      * locale. If the viewer is in a different zone, the zone ID is appended to avoid ambiguity.
      */
     fun range(startMs: Long?, endMs: Long?, tz: String, locale: Locale = Locale.getDefault()): String? {
         if (startMs == null) return null
-        val zone = runCatching { ZoneId.of(tz) }.getOrDefault(ZoneId.systemDefault())
+        val zone = zoneOf(tz)
         val start = Instant.ofEpochMilli(startMs).atZone(zone)
-        val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
-        val timeFmt = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+        val dateFmt = dateFmt(locale)
+        val timeFmt = timeFmt(locale)
         val sb = StringBuilder(start.format(dateFmt)).append(", ").append(start.format(timeFmt))
         if (endMs != null) {
             val end = Instant.ofEpochMilli(endMs).atZone(zone)
@@ -93,11 +114,45 @@ object Dates {
         return sb.toString()
     }
 
+    /** Compact date for cards: "Fri, 18 Dec · 21:00" (or "Fri, 18 Dec – Sun, 20 Dec" for multi-day events). */
+    fun short(startMs: Long?, endMs: Long?, tz: String, locale: Locale = Locale.getDefault()): String? {
+        if (startMs == null) return null
+        val zone = zoneOf(tz)
+        val start = Instant.ofEpochMilli(startMs).atZone(zone)
+        val dayFmt = shortDayFmt(locale)
+        val end = endMs?.let { Instant.ofEpochMilli(it).atZone(zone) }
+        return if (end != null && end.toLocalDate() != start.toLocalDate()) {
+            start.format(dayFmt) + " – " + end.format(dayFmt)
+        } else {
+            start.format(dayFmt) + " · " + start.format(timeFmt(locale))
+        }
+    }
+
+    /** True when the event runs today in its own time zone (start day up to end day). */
+    fun isToday(startMs: Long?, endMs: Long?, tz: String, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (startMs == null) return false
+        val zone = zoneOf(tz)
+        val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        val startDay = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
+        val endDay = endMs?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } ?: startDay
+        return !today.isBefore(startDay) && !today.isAfter(endDay)
+    }
+
+    /** "Europe/Paris (UTC+01:00)" for the detail screen. */
+    fun zoneLabel(startMs: Long?, tz: String): String {
+        val zone = zoneOf(tz)
+        val offset = zone.rules.getOffset(Instant.ofEpochMilli(startMs ?: System.currentTimeMillis()))
+        val o = if (offset.totalSeconds == 0) "UTC" else "UTC" + offset.id
+        return zone.id + " (" + o + ")"
+    }
+
     fun day(ms: Long, locale: Locale = Locale.getDefault()): String =
-        Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+        Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(dateFmt(locale))
+
+    fun time(ms: Long, locale: Locale = Locale.getDefault()): String =
+        Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(timeFmt(locale))
 
     fun dateTime(ms: Long, locale: Locale = Locale.getDefault()): String =
         Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale))
+            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).gregorian(locale))
 }

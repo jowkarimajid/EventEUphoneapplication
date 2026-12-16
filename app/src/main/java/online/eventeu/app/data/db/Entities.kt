@@ -58,6 +58,8 @@ data class ListingEntity(
     val occurrenceId: String?,
     val synced: Boolean,
     val cachedAt: Long,
+    /** Public profile ID of an ordinary publisher (null for EventEU listings and old cache rows). */
+    val publisherId: String? = null,
 ) {
     val isAdminPublished get() = creatorType == "admin"
 }

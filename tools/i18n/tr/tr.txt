@@ -217,3 +217,16 @@ mode|Mod
 mode_light|Açık
 mode_dark|Koyu
 mode_system|Telefonla aynı
+detail_title|İlan ayrıntıları
+profile_link|Profil
+about_listing|Bu ilan hakkında
+link_organizer_website|Düzenleyicinin web sitesi
+time_zone|Saat dilimi: %1$s
+saved_offline|Çevrimdışı kaydedildi
+publisher_title|Yayıncının herkese açık profili
+active_listings_count|%1$d etkin ilan
+active_listings|Etkin ilanlar
+no_active_listings|Şu anda etkin ilan yok.
+share_profile|Profili paylaş
+publisher_about|Hakkında
+publisher_not_found|Bu profil kullanılamıyor

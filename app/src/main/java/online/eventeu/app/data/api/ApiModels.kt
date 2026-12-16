@@ -47,6 +47,15 @@ data class UserDto(
 )
 
 @Serializable
+data class PublisherDto(
+    @SerialName("user_id") val userId: String = "",
+    @SerialName("display_name") val displayName: String = "",
+    val bio: String = "",
+    @SerialName("website_url") val websiteUrl: String? = null,
+    @SerialName("active_listings") val activeListings: Int = 0,
+)
+
+@Serializable
 data class ProfileDto(
     @SerialName("user_id") val userId: String = "",
     @SerialName("display_name") val displayName: String = "",
@@ -172,6 +181,8 @@ data class ListingDto(
     @SerialName("ticket_url") val ticketUrl: String? = null,
     @SerialName("organizer_name") val organizerName: String? = null,
     @SerialName("publisher_name") val publisherName: String = "",
+    /** Public profile ID of an ordinary publisher; null for EventEU-created listings. */
+    @SerialName("publisher_id") val publisherId: String? = null,
     @SerialName("language_code") val languageCode: String = "",
     val status: String = "active",
     val image: ImageInfoDto? = null,

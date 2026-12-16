@@ -53,6 +53,8 @@ data class ListingQuery(
     val free: Boolean = false,
     val sort: String? = null,
     val timezone: String? = null,
+    /** Only this ordinary publisher's listings (public profile). */
+    val publisher: String? = null,
     val limit: Int = 30,
     val offset: Int = 0,
 ) {
@@ -60,7 +62,7 @@ data class ListingQuery(
         fun p(name: String, v: String?) { if (!v.isNullOrBlank()) b.addQueryParameter(name, v) }
         p("q", q); p("country", country); p("city", city); p("category", category); p("type", type)
         p("admission", admission); p("attendance", attendance); p("language", language); p("when", `when`)
-        p("sort", sort); p("tz", timezone)
+        p("sort", sort); p("tz", timezone); p("publisher", publisher)
         if (free) b.addQueryParameter("free", "1")
         b.addQueryParameter("limit", limit.toString())
         if (offset > 0) b.addQueryParameter("offset", offset.toString())
@@ -98,6 +100,7 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     }
 
     suspend fun listing(id: String): ListingDto = get(url("listings", id), ListingDto.serializer())
+    suspend fun publisher(id: String): PublisherDto = get(url("publishers", id), PublisherDto.serializer())
 
     suspend fun mapListings(query: ListingQuery, bbox: DoubleArray): MapResponse {
         val b = url("map", "listings").newBuilder().also(query.copy(limit = 500)::applyTo)

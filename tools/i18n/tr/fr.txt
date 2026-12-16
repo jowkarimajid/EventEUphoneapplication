@@ -218,3 +218,16 @@ mode|Mode
 mode_light|Clair
 mode_dark|Sombre
 mode_system|Comme le téléphone
+detail_title|Détails de l'annonce
+profile_link|Profil
+about_listing|À propos de cette annonce
+link_organizer_website|Site de l'organisateur
+time_zone|Fuseau horaire : %1$s
+saved_offline|Enregistré hors ligne
+publisher_title|Profil public de l'éditeur
+active_listings_count|%1$d annonces actives
+active_listings|Annonces actives
+no_active_listings|Aucune annonce active pour le moment.
+share_profile|Partager le profil
+publisher_about|À propos
+publisher_not_found|Ce profil n’est pas disponible

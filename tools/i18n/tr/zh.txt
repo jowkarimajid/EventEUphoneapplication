@@ -216,3 +216,16 @@ mode|模式
 mode_light|浅色
 mode_dark|深色
 mode_system|跟随手机
+detail_title|信息详情
+profile_link|主页
+about_listing|关于此信息
+link_organizer_website|主办方网站
+time_zone|时区：%1$s
+saved_offline|已离线保存
+publisher_title|发布者公开主页
+active_listings_count|%1$d 条有效信息
+active_listings|有效信息
+no_active_listings|目前没有有效信息。
+share_profile|分享主页
+publisher_about|简介
+publisher_not_found|此个人资料不可用

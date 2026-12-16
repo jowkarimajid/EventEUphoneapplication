@@ -32,6 +32,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -106,7 +107,7 @@ fun PickerField(value: String, label: String, error: String?, onClick: () -> Uni
 @Composable
 fun DateField(label: String, value: LocalDate?, error: String?, onPick: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    PickerField(value?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)).orEmpty(), label, error) { open = true }
+    PickerField(value?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withChronology(IsoChronology.INSTANCE)).orEmpty(), label, error) { open = true }
     if (open) {
         val state = rememberDatePickerState(initialSelectedDateMillis = value?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli())
         DatePickerDialog(
@@ -126,7 +127,7 @@ fun DateField(label: String, value: LocalDate?, error: String?, onPick: (LocalDa
 @Composable
 fun TimeField(label: String, value: LocalTime?, error: String?, onPick: (LocalTime) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    PickerField(value?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)).orEmpty(), label, error) { open = true }
+    PickerField(value?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withChronology(IsoChronology.INSTANCE)).orEmpty(), label, error) { open = true }
     if (open) {
         val state = rememberTimePickerState(initialHour = value?.hour ?: 19, initialMinute = value?.minute ?: 0)
         AlertDialog(

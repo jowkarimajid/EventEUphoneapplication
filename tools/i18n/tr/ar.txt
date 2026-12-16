@@ -221,3 +221,16 @@ mode|الوضع
 mode_light|فاتح
 mode_dark|داكن
 mode_system|مثل الهاتف
+detail_title|تفاصيل الإعلان
+profile_link|الملف الشخصي
+about_listing|حول هذا الإعلان
+link_organizer_website|موقع المنظّم
+time_zone|المنطقة الزمنية: %1$s
+saved_offline|محفوظ للاستخدام دون اتصال
+publisher_title|الملف العام للناشر
+active_listings_count|%1$d إعلانات نشطة
+active_listings|الإعلانات النشطة
+no_active_listings|لا توجد إعلانات نشطة حاليًا.
+share_profile|مشاركة الملف الشخصي
+publisher_about|نبذة
+publisher_not_found|هذا الملف الشخصي غير متاح
