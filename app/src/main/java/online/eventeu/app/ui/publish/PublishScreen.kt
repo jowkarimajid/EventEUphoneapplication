@@ -327,7 +327,7 @@ private fun Draft.toPreview(ui: PublishUi): ListingEntity {
         cityName = cityName.ifBlank { null }, locationName = locationName, address = address, latitude = latitude, longitude = longitude,
         startAt = if (hasDates) startInstant()?.toEpochMilli() else null, endAt = if (hasDates) endInstant()?.toEpochMilli() else null,
         timezone = timezone, attendanceType = attendanceType, admissionType = admissionType, websiteUrl = null, registrationUrl = null,
-        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = remoteImageUrl.ifBlank { imageUrl.orEmpty() }.ifBlank { null }, imageWidth = 0,
+        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = remoteImageUrl.ifBlank { imageUrl.orEmpty() }.takeIf { it.isNotBlank() }, imageWidth = 0,
         imageHeight = 0, tags = tagList().joinToString(","), expiresAt = null, createdAt = now, updatedAt = now, occurrenceId = null,
         synced = false, cachedAt = now,
         eventFormat = eventFormat,
@@ -344,7 +344,7 @@ private fun Draft.toPreview(ui: PublishUi): ListingEntity {
         contactEmail = contactEmail,
         contactPhone = contactPhone,
         contactWhatsapp = contactWhatsapp,
-        remoteImageUrl = remoteImageUrl.ifBlank { null },
+        remoteImageUrl = remoteImageUrl.takeIf { it.isNotBlank() },
         imageAltText = if (remoteImageUrl.isNotBlank()) remoteImageAltText else imageAltText,
         imageCaption = if (remoteImageUrl.isNotBlank()) remoteImageCaption else imageCaption,
     )
