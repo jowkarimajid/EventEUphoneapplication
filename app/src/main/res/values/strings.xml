@@ -145,6 +145,7 @@
     <string name="step_text">Title and description</string>
     <string name="step_date">Date or listing period</string>
     <string name="step_location">Country and city</string>
+    <string name="step_event_details">Event details and accessibility</string>
     <string name="step_map">Map location (optional)</string>
     <string name="step_links">Organizer and links</string>
     <string name="step_image">Image (optional)</string>
