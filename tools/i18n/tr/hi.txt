@@ -208,11 +208,11 @@ ad_unavailable|अभी कोई वीडियो उपलब्ध नह�
 @days.other|%1$d दिन
 appearance|रूप
 color_theme|रंग थीम
-theme_teal|टील
-theme_ocean|समुद्री
-theme_violet|बैंगनी
-theme_sunset|सूर्यास्त
-theme_berry|बेरी
+theme_teal|EventEU टील
+theme_ocean|समुद्री नीला
+theme_violet|रात्रि बैंगनी
+theme_sunset|सूर्यास्त नारंगी
+theme_berry|बेरी गुलाबी
 mode|मोड
 mode_light|हल्का
 mode_dark|गहरा

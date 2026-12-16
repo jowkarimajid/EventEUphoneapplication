@@ -208,11 +208,11 @@ ad_unavailable|Gerade ist kein Video verfügbar. Bitte versuche es später erneu
 @days.other|%1$d Tage
 appearance|Darstellung
 color_theme|Farbschema
-theme_teal|Petrol
-theme_ocean|Ozean
-theme_violet|Violett
-theme_sunset|Sonnenuntergang
-theme_berry|Beere
+theme_teal|EventEU Petrol
+theme_ocean|Ozeanblau
+theme_violet|Nachtviolett
+theme_sunset|Sonnenuntergangsorange
+theme_berry|Beerenrosa
 mode|Modus
 mode_light|Hell
 mode_dark|Dunkel

@@ -208,11 +208,11 @@
     <string name="ad_unavailable">ابھی کوئی ویڈیو دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="appearance">ظاہری شکل</string>
     <string name="color_theme">رنگ تھیم</string>
-    <string name="theme_teal">فیروزی</string>
-    <string name="theme_ocean">سمندری</string>
-    <string name="theme_violet">بنفشی</string>
-    <string name="theme_sunset">غروب</string>
-    <string name="theme_berry">بیری</string>
+    <string name="theme_teal">فیروزی EventEU</string>
+    <string name="theme_ocean">سمندری نیلا</string>
+    <string name="theme_violet">رات کا بنفشی</string>
+    <string name="theme_sunset">غروب نارنجی</string>
+    <string name="theme_berry">بیری گلابی</string>
     <string name="mode">موڈ</string>
     <string name="mode_light">روشن</string>
     <string name="mode_dark">تاریک</string>

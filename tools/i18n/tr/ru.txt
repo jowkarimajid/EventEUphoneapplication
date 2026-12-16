@@ -210,11 +210,11 @@ ad_unavailable|Сейчас нет доступного видео. Попроб
 @days.other|%1$d дня
 appearance|Оформление
 color_theme|Цветовая тема
-theme_teal|Бирюзовая
-theme_ocean|Океан
-theme_violet|Фиолетовая
-theme_sunset|Закат
-theme_berry|Ягодная
+theme_teal|Бирюзовая EventEU
+theme_ocean|Синий океан
+theme_violet|Ночной фиолетовый
+theme_sunset|Оранжевый закат
+theme_berry|Ягодный розовый
 mode|Режим
 mode_light|Светлый
 mode_dark|Тёмный

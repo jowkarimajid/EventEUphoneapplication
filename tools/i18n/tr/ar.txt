@@ -212,11 +212,11 @@ ad_unavailable|لا يتوفر فيديو الآن. حاول لاحقًا.
 @days.other|%1$d يوم
 appearance|المظهر
 color_theme|سمة الألوان
-theme_teal|أزرق مخضر
-theme_ocean|محيطي
-theme_violet|بنفسجي
-theme_sunset|غروب
-theme_berry|توتي
+theme_teal|EventEU أزرق مخضر
+theme_ocean|أزرق المحيط
+theme_violet|بنفسجي الليل
+theme_sunset|برتقالي الغروب
+theme_berry|وردي التوت
 mode|الوضع
 mode_light|فاتح
 mode_dark|داكن

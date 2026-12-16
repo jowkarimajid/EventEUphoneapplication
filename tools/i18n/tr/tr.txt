@@ -208,11 +208,11 @@ ad_unavailable|Şu anda video yok. Lütfen daha sonra tekrar deneyin.
 @days.other|%1$d gün
 appearance|Görünüm
 color_theme|Renk teması
-theme_teal|Camgöbeği
-theme_ocean|Okyanus
-theme_violet|Mor
-theme_sunset|Gün batımı
-theme_berry|Böğürtlen
+theme_teal|EventEU Camgöbeği
+theme_ocean|Okyanus Mavisi
+theme_violet|Gece Moru
+theme_sunset|Gün Batımı Turuncusu
+theme_berry|Böğürtlen Pembesi
 mode|Mod
 mode_light|Açık
 mode_dark|Koyu

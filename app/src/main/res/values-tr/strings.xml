@@ -208,11 +208,11 @@
     <string name="ad_unavailable">Şu anda video yok. Lütfen daha sonra tekrar deneyin.</string>
     <string name="appearance">Görünüm</string>
     <string name="color_theme">Renk teması</string>
-    <string name="theme_teal">Camgöbeği</string>
-    <string name="theme_ocean">Okyanus</string>
-    <string name="theme_violet">Mor</string>
-    <string name="theme_sunset">Gün batımı</string>
-    <string name="theme_berry">Böğürtlen</string>
+    <string name="theme_teal">EventEU Camgöbeği</string>
+    <string name="theme_ocean">Okyanus Mavisi</string>
+    <string name="theme_violet">Gece Moru</string>
+    <string name="theme_sunset">Gün Batımı Turuncusu</string>
+    <string name="theme_berry">Böğürtlen Pembesi</string>
     <string name="mode">Mod</string>
     <string name="mode_light">Açık</string>
     <string name="mode_dark">Koyu</string>

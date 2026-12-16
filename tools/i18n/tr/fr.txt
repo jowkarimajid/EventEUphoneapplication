@@ -209,11 +209,11 @@ ad_unavailable|Aucune vidéo disponible pour le moment. Réessayez plus tard.
 @days.other|%1$d jours
 appearance|Apparence
 color_theme|Thème de couleur
-theme_teal|Bleu canard
-theme_ocean|Océan
-theme_violet|Violet
-theme_sunset|Coucher de soleil
-theme_berry|Baie
+theme_teal|Bleu canard EventEU
+theme_ocean|Bleu océan
+theme_violet|Violet nuit
+theme_sunset|Orange coucher de soleil
+theme_berry|Rose baie
 mode|Mode
 mode_light|Clair
 mode_dark|Sombre

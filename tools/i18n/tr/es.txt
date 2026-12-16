@@ -209,11 +209,11 @@ ad_unavailable|No hay ningún vídeo disponible ahora. Inténtalo más tarde.
 @days.other|%1$d días
 appearance|Apariencia
 color_theme|Tema de color
-theme_teal|Verde azulado
-theme_ocean|Océano
-theme_violet|Violeta
-theme_sunset|Atardecer
-theme_berry|Frutos rojos
+theme_teal|Verde azulado EventEU
+theme_ocean|Azul océano
+theme_violet|Violeta noche
+theme_sunset|Naranja atardecer
+theme_berry|Rosa frutos rojos
 mode|Modo
 mode_light|Claro
 mode_dark|Oscuro

@@ -208,11 +208,11 @@
     <string name="ad_unavailable">لا يتوفر فيديو الآن. حاول لاحقًا.</string>
     <string name="appearance">المظهر</string>
     <string name="color_theme">سمة الألوان</string>
-    <string name="theme_teal">أزرق مخضر</string>
-    <string name="theme_ocean">محيطي</string>
-    <string name="theme_violet">بنفسجي</string>
-    <string name="theme_sunset">غروب</string>
-    <string name="theme_berry">توتي</string>
+    <string name="theme_teal">EventEU أزرق مخضر</string>
+    <string name="theme_ocean">أزرق المحيط</string>
+    <string name="theme_violet">بنفسجي الليل</string>
+    <string name="theme_sunset">برتقالي الغروب</string>
+    <string name="theme_berry">وردي التوت</string>
     <string name="mode">الوضع</string>
     <string name="mode_light">فاتح</string>
     <string name="mode_dark">داكن</string>

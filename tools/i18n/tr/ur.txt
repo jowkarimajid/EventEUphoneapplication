@@ -208,11 +208,11 @@ ad_unavailable|ابھی کوئی ویڈیو دستیاب نہیں۔ بعد می�
 @days.other|%1$d دن
 appearance|ظاہری شکل
 color_theme|رنگ تھیم
-theme_teal|فیروزی
-theme_ocean|سمندری
-theme_violet|بنفشی
-theme_sunset|غروب
-theme_berry|بیری
+theme_teal|فیروزی EventEU
+theme_ocean|سمندری نیلا
+theme_violet|رات کا بنفشی
+theme_sunset|غروب نارنجی
+theme_berry|بیری گلابی
 mode|موڈ
 mode_light|روشن
 mode_dark|تاریک

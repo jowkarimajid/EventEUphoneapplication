@@ -208,11 +208,11 @@
     <string name="ad_unavailable">Сейчас нет доступного видео. Попробуйте позже.</string>
     <string name="appearance">Оформление</string>
     <string name="color_theme">Цветовая тема</string>
-    <string name="theme_teal">Бирюзовая</string>
-    <string name="theme_ocean">Океан</string>
-    <string name="theme_violet">Фиолетовая</string>
-    <string name="theme_sunset">Закат</string>
-    <string name="theme_berry">Ягодная</string>
+    <string name="theme_teal">Бирюзовая EventEU</string>
+    <string name="theme_ocean">Синий океан</string>
+    <string name="theme_violet">Ночной фиолетовый</string>
+    <string name="theme_sunset">Оранжевый закат</string>
+    <string name="theme_berry">Ягодный розовый</string>
     <string name="mode">Режим</string>
     <string name="mode_light">Светлый</string>
     <string name="mode_dark">Тёмный</string>

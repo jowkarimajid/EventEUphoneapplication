@@ -73,7 +73,7 @@ fun AppearanceSection(
                 val selected = theme == colorTheme
                 Column(
                     Modifier
-                        .width(64.dp)
+                        .width(68.dp)
                         .selectable(selected = selected, role = Role.RadioButton, onClick = { onColorTheme(theme) })
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -93,6 +93,7 @@ fun AppearanceSection(
                     Text(
                         theme.label(),
                         style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 4.dp),
                     )

@@ -208,11 +208,11 @@
     <string name="ad_unavailable">Gerade ist kein Video verfügbar. Bitte versuche es später erneut.</string>
     <string name="appearance">Darstellung</string>
     <string name="color_theme">Farbschema</string>
-    <string name="theme_teal">Petrol</string>
-    <string name="theme_ocean">Ozean</string>
-    <string name="theme_violet">Violett</string>
-    <string name="theme_sunset">Sonnenuntergang</string>
-    <string name="theme_berry">Beere</string>
+    <string name="theme_teal">EventEU Petrol</string>
+    <string name="theme_ocean">Ozeanblau</string>
+    <string name="theme_violet">Nachtviolett</string>
+    <string name="theme_sunset">Sonnenuntergangsorange</string>
+    <string name="theme_berry">Beerenrosa</string>
     <string name="mode">Modus</string>
     <string name="mode_light">Hell</string>
     <string name="mode_dark">Dunkel</string>
