@@ -49,14 +49,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
-import online.eventeu.app.data.api.CategoryDto
-import online.eventeu.app.data.api.SubcategoryDto
-import online.eventeu.app.ui.components.listingTypeLabel
 import online.eventeu.app.ui.components.localName
 
 private data class PublishTypeChoice(
@@ -117,7 +113,7 @@ fun PublishTypeCategoryStep(
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     )
                     Text(
-                        text = stringResource(R.string.step_type),
+                        text = stringResource(R.string.publish_type_category_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -300,7 +296,7 @@ private fun <T> PublishTaxonomyDropdown(
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
             )
-            androidx.compose.material3.ExposedDropdownMenu(
+            ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
             ) {
