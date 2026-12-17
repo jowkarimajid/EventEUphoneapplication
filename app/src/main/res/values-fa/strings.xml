@@ -306,4 +306,10 @@
     <string name="update_report_received_body">مدیران هر اصلاح پیشنهادی را بررسی می‌کنند. ارسال گزارش به‌طور خودکار رویداد منتشرشده را تغییر نمی‌دهد.</string>
     <string name="report_thank_you_body">از کمک شما برای دقیق، قابل‌اعتماد و خوشایند ماندن EventEU سپاسگزاریم.</string>
     <string name="reporter_contact_private">اطلاعات تماس گزارش‌دهنده (خصوصی)</string>
+
+    <string name="report_listing_title">گزارش آگهی</string>
+    <string name="report_intro">به تیم نظارت کمک کنید مشکل این آگهی عمومی را بررسی کند.</string>
+    <string name="report_moderation_notice">گزارش‌ها توسط ناظران EventEU بررسی می‌شوند. ارسال گزارش به‌طور خودکار آگهی را حذف یا تغییر نمی‌دهد.</string>
+    <string name="report_reason_heading">دلیل گزارش را انتخاب کنید</string>
+    <string name="report_received_body">سپاسگزاریم. تیم نظارت ما این آگهی را بررسی خواهد کرد.</string>
 </resources>
