@@ -1,6 +1,17 @@
 package online.eventeu.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Add
@@ -93,28 +104,66 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
         },
         bottomBar = {
             if (tab != null) {
-                NavigationBar {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t,
-                            onClick = { nav.switchTab(t.route) },
-                            icon = {
-                                if (t == Tab.PUBLISH) {
-                                    // Publish is the emphasised centre action of the bar.
-                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                // Floating five-destination dock from the Luxury Universal handoff.
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .navigationBarsPadding()
+                        .padding(bottom = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    tonalElevation = 2.dp,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Tab.entries.forEach { t ->
+                            val selected = tab == t
+                            Surface(
+                                onClick = { nav.switchTab(t.route) },
+                                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    if (t == Tab.PUBLISH) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(30.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Outlined.Add,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                )
+                                            }
+                                        }
+                                    } else {
                                         Icon(
-                                            Icons.Outlined.Add,
+                                            t.icon,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                } else {
-                                    Icon(t.icon, contentDescription = null)
+                                    Text(
+                                        stringResource(t.label),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
                                 }
-                            },
-                            label = { Text(stringResource(t.label)) },
-                        )
+                            }
+                        }
                     }
                 }
             }
