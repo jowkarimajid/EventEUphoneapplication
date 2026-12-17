@@ -68,6 +68,7 @@ import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
+import online.eventeu.app.ui.language.LanguageSelectionScreen
 import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
@@ -243,10 +244,14 @@ fun EventEuNavHost(
                 AccountScreen(
                     onOpenGeographicScope = { nav.navigate("geographic-scope") },
                     onOpenAppearance = { nav.navigate("appearance-themes") },
+                    onOpenLanguage = { nav.navigate("language-selection") },
                 )
             }
             composable("appearance-themes") {
                 AppearanceThemesScreen(onBack = { nav.popBackStack() })
+            }
+            composable("language-selection") {
+                LanguageSelectionScreen(onBack = { nav.popBackStack() })
             }
             composable(
                 "detail/{id}",
