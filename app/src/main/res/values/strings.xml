@@ -331,4 +331,20 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="nav_share_events">Share events</string>
+
+    <string name="publish_location_title">Location &amp; Classification</string>
+    <string name="publish_back_to_step_three">Back to Step 3</string>
+    <string name="publish_next_map_pin">Next: Map Pin</string>
+    <string name="publish_add_city">Add city</string>
+    <string name="publish_add_city_name_hint">Enter a new city name</string>
+    <string name="publish_add_city_to_shared">Add to EventEU cities</string>
+    <string name="publish_city_added_shared">City added to EventEU’s shared list and is now available to all users.</string>
+    <string name="publish_attendance_type">Attendance type</string>
+    <string name="publish_admission_type">Admission type</string>
+    <string name="publish_country_search_hint">Search European countries…</string>
+    <string name="publish_city_search_hint">Search cities…</string>
+    <string name="publish_no_countries">No countries found.</string>
+    <string name="publish_no_cities">No cities found for this country.</string>
+    <string name="publish_shared_city_note">New cities are added to the shared EventEU reference list.</string>
+
 </resources>
