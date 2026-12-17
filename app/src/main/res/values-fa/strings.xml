@@ -289,4 +289,10 @@
     <string name="theme_preview_supporting">پالت رنگ و روشنایی را انتخاب کنید. پیش‌نمایش با تم فعال برنامه به‌روز می‌شود.</string>
     <string name="theme_preview_body">سطوح تحریریه‌ای گرم، اطلاعات خوانا و رنگ تأکیدی برای اقدام‌های مهم.</string>
     <string name="theme_preview_action">کشف رویدادها</string>
+
+    <string name="my_listings_supporting">وضعیت انتشار را بررسی کنید، جزئیات را ویرایش کنید و همه آگهی‌های خود را مدیریت کنید.</string>
+    <string name="publisher_profile_supporting">نمایه عمومی و آگهی‌های فعال فعلی.</string>
+    <string name="search_this_area">جست‌وجو در این محدوده</string>
+    <string name="map_pin_count">%1$d آگهی در این محدوده</string>
+    <string name="map_category_all">همه دسته‌ها</string>
 </resources>
