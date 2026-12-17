@@ -61,6 +61,7 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.detail.DetailScreen
+import online.eventeu.app.ui.detail.ListingReportScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
@@ -186,6 +187,7 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                 DetailScreen(
                     onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) },
                     onUpdateReport = { nav.navigate("update-report/$it") },
+                    onReport = { nav.navigate("report/$it") },
                     onOpenMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
                     onOpenPublisher = { nav.navigate("publisher/$it") },
                 )
@@ -196,6 +198,12 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                 deepLinks = listOf(navDeepLink { uriPattern = "$base/publishers/{id}" }),
             ) {
                 PublisherScreen(onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) }, onOpen = { nav.navigate("detail/$it") })
+            }
+            composable("report/{id}") { e ->
+                ListingReportScreen(
+                    listingId = e.arguments?.getString("id").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable("update-report/{id}") { e ->
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
