@@ -218,13 +218,13 @@ fun AccountScreen() {
                         try {
                             c.auth.signIn(signInActivity).onFailure { error ->
                                 if (error !is SignInCancelled) {
-                                    signInError = failed + "\\n" + (error.message ?: "")
+                                    signInError = failed + "\n" + (error.message ?: "")
                                 }
                             }
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
-                            signInError = failed + "\\n" + (error.message ?: "")
+                            signInError = failed + "\n" + (error.message ?: "")
                         } finally {
                             signInBusy = false
                         }
