@@ -59,9 +59,13 @@ fun PublishPreviewConfirmScreen(
     val published = ui.publishedId != null
     val adsAllowed = rememberAdsAllowed()
     val category = ui.categories.firstOrNull { it.id == draft.categoryId }?.localName().orEmpty()
-    val subcategory = ui.subcategories.firstOrNull { it.id == draft.subcategoryId }
-        ?.let { it.translations[Locale.getDefault().language] ?: it.name }
-        ?: draft.customSubcategory.takeIf { it.isNotBlank() }.orEmpty()
+    val subcategory = if (draft.subcategoryIsOther) {
+        draft.customSubcategory
+    } else {
+        ui.subcategories.firstOrNull { it.id == draft.subcategoryId }
+            ?.let { it.translations[Locale.getDefault().language] ?: it.name }
+            .orEmpty()
+    }
     val categoryLine = listOf(
         androidx.compose.ui.res.stringResource(listingTypeLabel(draft.listingType)),
         category,
