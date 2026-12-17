@@ -118,6 +118,7 @@ fun AccountScreen() {
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var pendingDeleteAcknowledged by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
     var websiteUrl by remember { mutableStateOf("") }
@@ -134,6 +135,7 @@ fun AccountScreen() {
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
+    val privateSaved = privateSaved
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
 
@@ -292,7 +294,7 @@ fun AccountScreen() {
                     phoneE164,
                     { phoneE164 = it.filter { ch -> ch.isDigit() || ch == '+' }.take(16) },
                     label = { Text(stringResource(R.string.field_phone_e164)) },
-                    supportingText = { Text("+357XXXXXXXX format") },
+                    supportingText = { Text(stringResource(R.string.field_phone_e164_hint)) },
                     singleLine = true,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),
@@ -387,7 +389,7 @@ fun AccountScreen() {
         TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
         if (session != null) {
             OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
-            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = { pendingDeleteAcknowledged = false; confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
         }
         Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -405,14 +407,23 @@ fun AccountScreen() {
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_account)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                var acknowledged by remember { mutableStateOf(false) }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.delete_account_text))
+                    Text(stringResource(R.string.account_delete_consequences), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })
+                        Text(stringResource(R.string.delete_account_acknowledge), style = MaterialTheme.typography.bodySmall)
+                    }
                     OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
                 }
+                // The acknowledgement is intentionally part of the confirmation gate.
+                pendingDeleteAcknowledged = acknowledged
             },
             confirmButton = {
-                TextButton(enabled = typed.trim().equals(word, ignoreCase = true), onClick = {
+                TextButton(enabled = pendingDeleteAcknowledged && typed.trim().equals(word, ignoreCase = true), onClick = {
                     confirmDelete = false
+                    pendingDeleteAcknowledged = false
                     scope.launch { message = resultOf { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
