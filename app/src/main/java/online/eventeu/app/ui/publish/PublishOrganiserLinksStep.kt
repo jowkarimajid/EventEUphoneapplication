@@ -116,7 +116,7 @@ fun PublishOrganiserLinksStep(
                             modifier = Modifier.weight(1f).height(48.dp),
                         ) {
                             // Event Details is retained as step 7 in the existing publishing flow.
-                            Text("Next: Event Details", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text("Next: Image", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
