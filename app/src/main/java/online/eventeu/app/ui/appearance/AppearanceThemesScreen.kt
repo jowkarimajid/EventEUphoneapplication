@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -269,8 +268,7 @@ fun AppearanceThemesScreen(
                             saveError = null
                             scope.launch {
                                 try {
-                                    container.settings.setColorTheme(selectedTheme.id)
-                                    container.settings.setDarkMode(selectedMode.id)
+                                    container.settings.setAppearance(selectedTheme.id, selectedMode.id)
                                     onBack()
                                 } catch (error: Exception) {
                                     saveError = error.message ?: "Could not save appearance settings. Please try again."
