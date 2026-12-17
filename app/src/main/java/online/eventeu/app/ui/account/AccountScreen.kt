@@ -44,6 +44,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.AdPolicy
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ads.findActivity
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
@@ -132,6 +134,7 @@ fun AccountScreen() {
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val privacyRequired by c.adsConsent.privacyOptionsRequired.collectAsStateWithLifecycle()
     val canRequestAds by c.adsConsent.canShowAds.collectAsStateWithLifecycle()
+    val adsAllowed = rememberAdsAllowed()
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
@@ -145,6 +148,9 @@ fun AccountScreen() {
     var profileLoadError by remember { mutableStateOf<String?>(null) }
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var appearanceExpanded by remember { mutableStateOf(false) }
+    var signInBusy by remember { mutableStateOf(false) }
+    var signInError by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
@@ -186,12 +192,52 @@ fun AccountScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        EditorialPageHeader(title = stringResource(R.string.nav_account))
-        val s = session
-        if (s == null) {
-            SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
-        } else {
+    if (session == null) {
+        AccountSignedOutScreen(
+            appearanceExpanded = appearanceExpanded,
+            appearanceContent = {
+                AppearanceSection(
+                    colorTheme = ColorTheme.fromId(settings?.colorTheme),
+                    darkMode = DarkMode.fromId(settings?.darkMode),
+                    onColorTheme = { theme -> scope.launch { c.settings.setColorTheme(theme.id) } },
+                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) } },
+                )
+            },
+            onOpenAppearance = { appearanceExpanded = !appearanceExpanded },
+            onOpenLanguage = { languagePickerOpen = true },
+            adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
+            signInBusy = signInBusy,
+            signInError = signInError,
+            onContinueWithGoogle = {
+                val signInActivity = activity
+                if (signInActivity != null && !signInBusy) {
+                    signInBusy = true
+                    signInError = null
+                    scope.launch {
+                        try {
+                            c.auth.signIn(signInActivity).onFailure { error ->
+                                if (error !is SignInCancelled) {
+                                    signInError = failed + "\\n" + (error.message ?: "")
+                                }
+                            }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            signInError = failed + "\\n" + (error.message ?: "")
+                        } finally {
+                            signInBusy = false
+                        }
+                    }
+                }
+            },
+        )
+    } else {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            EditorialPageHeader(title = stringResource(R.string.nav_account))
+            val s = session!!
             EditorialPanel {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -316,6 +362,7 @@ fun AccountScreen() {
             TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
         }
         Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 
     if (pickScope) {
