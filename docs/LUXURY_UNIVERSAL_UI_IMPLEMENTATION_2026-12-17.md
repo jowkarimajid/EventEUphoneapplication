@@ -44,7 +44,7 @@ The visual system uses the five existing persisted palette IDs (Obsidian Gold, M
 
 ## API and offline consistency
 
-The new discovery filters use the current API query parameters: `type`, `admission`, `attendance`, `language`, `when`, `sort` and `tz`. Equivalent predicates are applied to the Room cache. The local date windows match the Go backend semantics, including Friday-evening weekend boundaries and the next calendar-month boundary.
+The new discovery filters use the current API query parameters: `type`, `admission`, `attendance`, `language`, `when`, `sort` and `tz`. Equivalent predicates are applied to the Room cache. The local date windows match the Go backend semantics, including Friday-evening weekend boundaries and the same local date in the following month.
 
 The backend's current Go listing model and service support event detail and public contact fields. The future structured address proposal in screen 25 is deliberately not treated as an implemented endpoint or database contract.
 
