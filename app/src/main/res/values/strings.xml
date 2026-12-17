@@ -20,6 +20,9 @@
     <string name="choose_city">Choose a city</string>
     <string name="all_cities">All cities</string>
     <string name="filter_list">Filter</string>
+    <string name="onboarding_welcome">Welcome to EventEU</string>
+    <string name="onboarding_subtitle">Discover cultural events, community gatherings and public opportunities across Europe.</string>
+    <string name="onboarding_continue">Continue</string>
     <string name="search_filters_title">Search &amp; filters</string>
     <string name="search_filters_hint">Refine listings by type, admission, attendance and language.</string>
     <string name="field_listing_type">Listing type</string>
