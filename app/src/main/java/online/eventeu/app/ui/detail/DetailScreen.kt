@@ -163,17 +163,18 @@ private fun DetailBody(
     val description = if (shown != null && !showOriginal) shown.description else l.description
 
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Final design: a listing without an image shows no placeholder box at all.
         if (l.imageUrl != null) {
-            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
+            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
             val imageCaption = l.imageCaption.ifBlank { l.remoteImageCaption }
             if (imageCaption.isNotBlank()) Text(imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LuxuryPanel(padding = 18.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -189,16 +190,12 @@ private fun DetailBody(
                 StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
             }
             Text(title, style = MaterialTheme.typography.headlineMedium)
+            }
         }
 
         // Key facts card: when, where, who.
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LuxuryPanel(padding = 18.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val dates = Dates.range(l.startAt, l.endAt, l.timezone)
                 if (dates != null) {
                     FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
@@ -282,8 +279,9 @@ private fun DetailBody(
         if (l.eventFormat.isNotBlank() || l.minimumAge != null || l.ageRestrictionNote.isNotBlank() ||
             l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
             l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_details), style = MaterialTheme.typography.titleMedium)
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LuxurySectionHeading(title = stringResource(R.string.event_details))
                 if (l.eventFormat.isNotBlank()) Text(stringResource(R.string.field_event_format) + ": " + l.eventFormat)
                 if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
                 if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
@@ -293,13 +291,16 @@ private fun DetailBody(
                 l.wheelchairAccessible?.let { Text(stringResource(R.string.field_wheelchair) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
                 if (l.publicTransportInfo.isNotBlank()) Text(l.publicTransportInfo)
                 if (l.venueFacilities.isNotBlank()) Text(stringResource(R.string.field_venue_facilities) + ": " + l.venueFacilities)
+                }
             }
         }
 
-        TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
+        LuxuryPanel(padding = 12.dp) {
+            TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
+        }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.about_listing), style = MaterialTheme.typography.titleMedium)
+        LuxuryPanel {
+            LuxurySectionHeading(title = stringResource(R.string.about_listing))
             Text(description, style = MaterialTheme.typography.bodyLarge)
         }
 
@@ -310,19 +311,22 @@ private fun DetailBody(
         }
 
         if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_contact_and_tickets), style = MaterialTheme.typography.titleMedium)
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LuxurySectionHeading(title = stringResource(R.string.event_contact_and_tickets))
                 if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
                 if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
                 l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
                 l.contactPhone?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
                 l.contactWhatsApp?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
+                }
             }
         }
 
         // External links (EventEU never sells tickets; links lead to the organiser's services).
         if (l.websiteUrl != null || l.registrationUrl != null || l.ticketUrl != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 l.websiteUrl?.let { url ->
                     Button(onClick = { openUrl(ctx, url) }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.link_organizer_website)); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
@@ -330,18 +334,14 @@ private fun DetailBody(
                 }
                 l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
                 l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
+                }
             }
         }
 
         if (l.latitude != null && l.longitude != null) {
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            LuxuryPanel(padding = 12.dp) {
                 Row(
-                    Modifier.padding(12.dp),
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(onClick = { openDirections(ctx, l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
