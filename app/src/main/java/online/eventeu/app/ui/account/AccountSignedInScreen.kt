@@ -376,3 +376,43 @@ private fun AccountLegalRow(
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
+
+@Composable
+fun OfflineErrorStatesDialog(onDismiss: () -> Unit) {
+    val examples = listOf(
+        "Offline banner" to "Showing cached listings for the selected geographic scope.",
+        "No internet connection" to "Browsing cached content remains available; retry when online.",
+        "Sync in progress" to "Offline data is currently being synchronized.",
+        "Sync failure" to "The server could not be reached. Retry synchronization later.",
+        "Expired listing" to "Expired listings are excluded from active discovery.",
+        "Translation unavailable" to "The original event description remains visible.",
+        "Image upload failure" to "The upload did not complete; the user can retry.",
+        "Map unavailable" to "Map tiles need an active connection; list discovery remains available.",
+        "Location permission denied" to "Location is optional; manual country and city selection still works.",
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Offline & Error States Gallery") },
+        text = {
+            Column(
+                Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                examples.forEach { (title, description) ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
