@@ -91,6 +91,8 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     suspend fun countries(): List<CountryDto> = get(url("countries"), PageDto.serializer(CountryDto.serializer())).items
     suspend fun cities(country: String): List<CityDto> =
         get(url("countries", country, "cities"), PageDto.serializer(CityDto.serializer())).items
+    suspend fun createCity(country: String, name: String): CityDto =
+        post(url("countries", country, "cities"), CityCreateInputDto(name), CityCreateInputDto.serializer(), CityDto.serializer())
 
     // --- discovery ---
     suspend fun listings(query: ListingQuery): PageDto<ListingDto> {
