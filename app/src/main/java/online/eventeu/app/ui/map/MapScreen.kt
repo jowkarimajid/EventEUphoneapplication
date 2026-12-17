@@ -77,6 +77,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
     }
 
     val url = styleUrl
+    val markerColor = MaterialTheme.colorScheme.primary.toArgb()
     if (!loaded) return
     if (url.isNullOrBlank()) {
         MessageState(stringResource(R.string.map_unavailable), stringResource(R.string.map_unavailable_hint), Icons.Outlined.Map)
@@ -89,7 +90,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
                     PropertyFactory.circleRadius(8f),
-                    PropertyFactory.circleColor(MaterialTheme.colorScheme.primary.toArgb()),
+                    PropertyFactory.circleColor(markerColor),
                     PropertyFactory.circleStrokeWidth(2f),
                     PropertyFactory.circleStrokeColor(Color.WHITE),
                 ),
