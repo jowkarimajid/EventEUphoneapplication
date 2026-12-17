@@ -135,7 +135,7 @@ fun AccountScreen() {
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
-    val privateSaved = privateSaved
+    val privateSaved = stringResource(R.string.private_profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
 
@@ -407,18 +407,16 @@ fun AccountScreen() {
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_account)) },
             text = {
-                var acknowledged by remember { mutableStateOf(false) }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.delete_account_text))
                     Text(stringResource(R.string.account_delete_consequences), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })
+                        Checkbox(checked = pendingDeleteAcknowledged, onCheckedChange = { pendingDeleteAcknowledged = it })
                         Text(stringResource(R.string.delete_account_acknowledge), style = MaterialTheme.typography.bodySmall)
                     }
                     OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
                 }
                 // The acknowledgement is intentionally part of the confirmation gate.
-                pendingDeleteAcknowledged = acknowledged
             },
             confirmButton = {
                 TextButton(enabled = pendingDeleteAcknowledged && typed.trim().equals(word, ignoreCase = true), onClick = {
