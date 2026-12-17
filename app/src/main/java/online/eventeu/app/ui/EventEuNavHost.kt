@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.weight
@@ -87,8 +88,8 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
     Scaffold(
         topBar = {
             when (tab) {
-                null -> Unit
-                // Final design: the brand name sits at the start of Discover's top bar.
+                null, Tab.MAP -> Unit
+                // The Discover content owns its location-first header; avoid duplicating it here.
                 Tab.DISCOVER -> TopAppBar(
                     title = {
                         Text(
