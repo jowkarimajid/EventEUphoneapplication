@@ -39,6 +39,10 @@ import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
+import online.eventeu.app.ui.components.StatusBadge
+import online.eventeu.app.ui.components.BadgeTone
 
 /** The publisher's own listings: open, edit, delete (spec §21.4, My Listings). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +58,16 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
     val scope = rememberCoroutineScope()
 
     if (session == null) {
-        SignInPrompt(stringResource(R.string.sign_in_my_listings))
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            LuxurySectionHeading(
+                title = stringResource(R.string.nav_my_listings),
+                eyebrow = "EVENTEU  /  YOUR EVENTS",
+                supporting = stringResource(R.string.my_listings_supporting),
+            )
+            LuxuryPanel {
+                SignInPrompt(stringResource(R.string.sign_in_my_listings), Modifier.fillMaxWidth())
+            }
+        }
         return
     }
     LaunchedEffect(session?.userId, reload) {
@@ -64,9 +77,31 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
         loading = false
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        LuxurySectionHeading(
+            title = stringResource(R.string.nav_my_listings),
+            eyebrow = "EVENTEU  /  YOUR EVENTS",
+            supporting = stringResource(R.string.my_listings_supporting),
+        )
+        items?.let { list ->
+            LuxuryPanel(padding = 14.dp) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.active_listings), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(list.count { it.status == "active" }.toString(), style = MaterialTheme.typography.headlineMedium)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nav_my_listings), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(list.size.toString(), style = MaterialTheme.typography.headlineMedium)
+                    }
+                }
+            }
+        }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        PullToRefreshBox(isRefreshing = false, onRefresh = { reload++ }) {
+        PullToRefreshBox(isRefreshing = false, onRefresh = { reload++ }, modifier = Modifier.weight(1f)) {
             val list = items
             when {
                 error && list == null -> MessageState(stringResource(R.string.error_network), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
@@ -74,15 +109,24 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
                     stringResource(R.string.my_listings_empty), stringResource(R.string.my_listings_empty_hint), Icons.Outlined.EditNote,
                     actionLabel = stringResource(R.string.nav_publish), onAction = onPublish,
                 )
-                list != null -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                list != null -> LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                     items(list, key = { it.id }) { l ->
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val now = System.currentTimeMillis()
                             ListingCard(l.toEntity(false, now, c.listings::absoluteUrl), onClick = { onOpen(l.id) })
-                            Row {
-                                if (l.status != "active") Text(l.status, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { onEdit(l.id) }) { Text(stringResource(R.string.edit)) }
-                                TextButton(onClick = { toDelete = l }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                            LuxuryPanel(padding = 10.dp) {
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    StatusBadge(
+                                        text = l.status.replaceFirstChar { it.uppercase() },
+                                        tone = if (l.status == "active") BadgeTone.WARM else BadgeTone.NEUTRAL,
+                                    )
+                                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                                    TextButton(onClick = { onEdit(l.id) }) { Text(stringResource(R.string.edit)) }
+                                    TextButton(onClick = { toDelete = l }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                                }
                             }
                         }
                     }
