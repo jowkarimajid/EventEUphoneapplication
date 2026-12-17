@@ -116,15 +116,15 @@ private data class Palette(
  * dark primary on dark background, text on dark background.
  */
 enum class ColorTheme(val id: String) {
-    /** Brand default. 5.9, 5.5, 12.2 / 7.4, 9.8, 14.1. */
+    /** Obsidian Gold. Legacy preference id retained. */
     TEAL("teal"),
-    /** 6.1, 5.7, 14.6 / 7.1, 9.9, 14.6. */
+    /** Midnight Electric. Legacy preference id retained. */
     OCEAN("ocean"),
-    /** 7.3, 6.7, 15.0 / 7.8, 10.2, 15.1. */
+    /** Ivory & Forest. Legacy preference id retained. */
     VIOLET("violet"),
-    /** 5.7, 5.4, 14.8 / 7.4, 10.4, 15.1. */
+    /** Sunset Pop. Legacy preference id retained. */
     SUNSET("sunset"),
-    /** 6.8, 6.3, 15.0 / 7.7, 10.6, 14.9. */
+    /** Emerald Prestige. Legacy preference id retained. */
     BERRY("berry");
 
     companion object {
@@ -148,51 +148,51 @@ enum class DarkMode(val id: String) {
 }
 
 private val Ocean = Palette(
-    primary = Color(0xFF1D5FBF), primaryContainer = Color(0xFFD6E3FF), onPrimaryContainer = Color(0xFF001B3F),
-    secondary = Color(0xFF17233A), secondaryContainer = Color(0xFFDAE2F0),
-    tertiary = Color(0xFF7A5300), tertiaryContainer = Color(0xFFFFDFA6), onTertiaryContainer = Color(0xFF261900),
-    background = Color(0xFFF4F7FC), text = Color(0xFF1B2430),
-    surfaceVariant = Color(0xFFE1E7F0), onSurfaceVariant = Color(0xFF444D5A), outline = Color(0xFF6E7787),
-    darkPrimary = Color(0xFF9DC2FF), darkOnPrimary = Color(0xFF00306B), darkPrimaryContainer = Color(0xFF0E4594),
-    darkSecondary = Color(0xFFBCC7DB), darkTertiary = Color(0xFFF2B544),
-    darkBackground = Color(0xFF0E1726), darkSurface = Color(0xFF17233A), darkText = Color(0xFFE2E8F2),
-    darkSurfaceVariant = Color(0xFF2A3850), darkOnSurfaceVariant = Color(0xFFC2CAD8),
+    primary = Color(0xFF1556A4), primaryContainer = Color(0xFFD9E7FF), onPrimaryContainer = Color(0xFF001B3F),
+    secondary = Color(0xFF15243C), secondaryContainer = Color(0xFFDCE5F4),
+    tertiary = Color(0xFF735C00), tertiaryContainer = Color(0xFFFFE0A6), onTertiaryContainer = Color(0xFF261900),
+    background = Color(0xFFF4F7FC), text = Color(0xFF172235),
+    surfaceVariant = Color(0xFFE1E9F5), onSurfaceVariant = Color(0xFF3F4C61), outline = Color(0xFF68778D),
+    darkPrimary = Color(0xFF58B8FF), darkOnPrimary = Color(0xFF052B47), darkPrimaryContainer = Color(0xFF174B72),
+    darkSecondary = Color(0xFFA8D9FF), darkTertiary = Color(0xFFFFCA80),
+    darkBackground = Color(0xFF0B1220), darkSurface = Color(0xFF151F33), darkText = Color(0xFFF2F6FC),
+    darkSurfaceVariant = Color(0xFF26344A), darkOnSurfaceVariant = Color(0xFFD0D9E8),
 )
 
 private val Violet = Palette(
-    primary = Color(0xFF6236C9), primaryContainer = Color(0xFFE8DDFF), onPrimaryContainer = Color(0xFF21005E),
-    secondary = Color(0xFF1E1830), secondaryContainer = Color(0xFFE4DFF0),
-    tertiary = Color(0xFF00695F), tertiaryContainer = Color(0xFFB8F0E7), onTertiaryContainer = Color(0xFF00201C),
-    background = Color(0xFFF7F5FC), text = Color(0xFF221D33),
-    surfaceVariant = Color(0xFFE7E2F2), onSurfaceVariant = Color(0xFF4A4459), outline = Color(0xFF777089),
-    darkPrimary = Color(0xFFC9B2FF), darkOnPrimary = Color(0xFF2E0F78), darkPrimaryContainer = Color(0xFF4A1FA8),
-    darkSecondary = Color(0xFFCBC3DD), darkTertiary = Color(0xFF2EC4B6),
-    darkBackground = Color(0xFF120E1F), darkSurface = Color(0xFF1E1830), darkText = Color(0xFFE8E3F5),
-    darkSurfaceVariant = Color(0xFF332C47), darkOnSurfaceVariant = Color(0xFFCBC4DB),
+    primary = Color(0xFF28634D), primaryContainer = Color(0xFFD4E9DC), onPrimaryContainer = Color(0xFF082D20),
+    secondary = Color(0xFF243E32), secondaryContainer = Color(0xFFDDE9E0),
+    tertiary = Color(0xFF775B28), tertiaryContainer = Color(0xFFF1E2C2), onTertiaryContainer = Color(0xFF30210A),
+    background = Color(0xFFF3F0E7), text = Color(0xFF1C2922),
+    surfaceVariant = Color(0xFFE3E7DC), onSurfaceVariant = Color(0xFF46564B), outline = Color(0xFF718174),
+    darkPrimary = Color(0xFF8FC6A8), darkOnPrimary = Color(0xFF0B2C20), darkPrimaryContainer = Color(0xFF24543F),
+    darkSecondary = Color(0xFFC1D9CA), darkTertiary = Color(0xFFE1C38B),
+    darkBackground = Color(0xFF101E19), darkSurface = Color(0xFF192B24), darkText = Color(0xFFEAF3EC),
+    darkSurfaceVariant = Color(0xFF2A4036), darkOnSurfaceVariant = Color(0xFFC5D8CC),
 )
 
 private val Sunset = Palette(
-    primary = Color(0xFFB4400F), primaryContainer = Color(0xFFFFE2D6), onPrimaryContainer = Color(0xFF380D00),
-    secondary = Color(0xFF2A1F19), secondaryContainer = Color(0xFFF0E2DA),
-    tertiary = Color(0xFF735C00), tertiaryContainer = Color(0xFFFFE17A), onTertiaryContainer = Color(0xFF231B00),
-    background = Color(0xFFFCF7F3), text = Color(0xFF2B211C),
-    surfaceVariant = Color(0xFFF2E6DF), onSurfaceVariant = Color(0xFF53443C), outline = Color(0xFF85736A),
-    darkPrimary = Color(0xFFFFB38A), darkOnPrimary = Color(0xFF5A1E00), darkPrimaryContainer = Color(0xFF8A2E05),
-    darkSecondary = Color(0xFFDCC7BD), darkTertiary = Color(0xFFF4C542),
-    darkBackground = Color(0xFF1C1410), darkSurface = Color(0xFF2A1F19), darkText = Color(0xFFF2E8E2),
-    darkSurfaceVariant = Color(0xFF3F322B), darkOnSurfaceVariant = Color(0xFFD8C8BF),
+    primary = Color(0xFFC44D42), primaryContainer = Color(0xFFFFDAD3), onPrimaryContainer = Color(0xFF3F0805),
+    secondary = Color(0xFF492B28), secondaryContainer = Color(0xFFF4E1DD),
+    tertiary = Color(0xFF765000), tertiaryContainer = Color(0xFFFFE0A6), onTertiaryContainer = Color(0xFF2A1900),
+    background = Color(0xFFFFF2ED), text = Color(0xFF2B1D1A),
+    surfaceVariant = Color(0xFFF3E3DE), onSurfaceVariant = Color(0xFF59433E), outline = Color(0xFF876F69),
+    darkPrimary = Color(0xFFFF9B80), darkOnPrimary = Color(0xFF421006), darkPrimaryContainer = Color(0xFF873A2F),
+    darkSecondary = Color(0xFFFFC1B0), darkTertiary = Color(0xFFFFCF78),
+    darkBackground = Color(0xFF241512), darkSurface = Color(0xFF35221D), darkText = Color(0xFFFFF0EB),
+    darkSurfaceVariant = Color(0xFF4A302A), darkOnSurfaceVariant = Color(0xFFE8C9C0),
 )
 
 private val Berry = Palette(
-    primary = Color(0xFFA8265B), primaryContainer = Color(0xFFFFD9E3), onPrimaryContainer = Color(0xFF3E001B),
-    secondary = Color(0xFF2B1C24), secondaryContainer = Color(0xFFF1DEE6),
-    tertiary = Color(0xFF5F42B0), tertiaryContainer = Color(0xFFE8DDFF), onTertiaryContainer = Color(0xFF1D0060),
-    background = Color(0xFFFCF5F8), text = Color(0xFF2B1D24),
-    surfaceVariant = Color(0xFFF2E3EA), onSurfaceVariant = Color(0xFF524349), outline = Color(0xFF84737A),
-    darkPrimary = Color(0xFFFFADCB), darkOnPrimary = Color(0xFF5E0B2D), darkPrimaryContainer = Color(0xFF861A47),
-    darkSecondary = Color(0xFFDDC2CD), darkTertiary = Color(0xFFCDBDFF),
-    darkBackground = Color(0xFF1C1117), darkSurface = Color(0xFF2B1C24), darkText = Color(0xFFF2E4EA),
-    darkSurfaceVariant = Color(0xFF41303A), darkOnSurfaceVariant = Color(0xFFD9C3CC),
+    primary = Color(0xFF1F5B4C), primaryContainer = Color(0xFFD0E9DF), onPrimaryContainer = Color(0xFF062E24),
+    secondary = Color(0xFF1C4037), secondaryContainer = Color(0xFFDCEAE4),
+    tertiary = Color(0xFF765A2D), tertiaryContainer = Color(0xFFF2E2C3), onTertiaryContainer = Color(0xFF2B1E0A),
+    background = Color(0xFFF4F1E8), text = Color(0xFF1A2A25),
+    surfaceVariant = Color(0xFFE3E7DE), onSurfaceVariant = Color(0xFF45564E), outline = Color(0xFF718177),
+    darkPrimary = Color(0xFFC6A86B), darkOnPrimary = Color(0xFF2B210E), darkPrimaryContainer = Color(0xFF70572C),
+    darkSecondary = Color(0xFFD8C28F), darkTertiary = Color(0xFF9ED0B7),
+    darkBackground = Color(0xFF0D2924), darkSurface = Color(0xFF183B34), darkText = Color(0xFFEAF3EF),
+    darkSurfaceVariant = Color(0xFF285148), darkOnSurfaceVariant = Color(0xFFC4DDD3),
 )
 
 private val OceanLight = Ocean.light(); private val OceanDark = Ocean.dark()
@@ -254,9 +254,11 @@ fun editorialTypography(family: FontFamily, relaxed: Boolean): Typography {
         letterSpacing = if (relaxed) 0.sp else spacing.sp,
     )
     return Typography(
-        displaySmall = style(32, FontWeight.SemiBold, 38, 48, -0.25),
-        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.2),
-        headlineMedium = style(24, FontWeight.SemiBold, 30, 38, -0.15),
+        displayLarge = style(36, FontWeight.SemiBold, 42, 48, -0.5).copy(fontFamily = FontFamily.Serif),
+        displayMedium = style(32, FontWeight.SemiBold, 38, 44, -0.25).copy(fontFamily = FontFamily.Serif),
+        displaySmall = style(28, FontWeight.SemiBold, 34, 42, -0.25).copy(fontFamily = FontFamily.Serif),
+        headlineLarge = style(24, FontWeight.SemiBold, 30, 38, -0.2).copy(fontFamily = FontFamily.Serif),
+        headlineMedium = style(22, FontWeight.SemiBold, 28, 36, -0.15).copy(fontFamily = FontFamily.Serif),
         headlineSmall = style(20, FontWeight.SemiBold, 26, 30),
         titleLarge = style(18, FontWeight.SemiBold, 24, 30),
         titleMedium = style(16, FontWeight.SemiBold, 22, 26),
