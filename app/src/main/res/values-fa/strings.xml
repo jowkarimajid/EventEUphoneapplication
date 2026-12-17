@@ -281,4 +281,8 @@
     <string name="filter_scope">محدوده جست‌وجو</string>
     <string name="filter_clear">پاک کردن همه</string>
     <string name="filter_apply">نمایش نتایج</string>
+
+    <string name="account_settings_supporting">نمایه، حریم خصوصی و تنظیمات برنامه در یک مکان.</string>
+    <string name="field_phone_e164_hint">کد کشور را پیش از شماره وارد کنید؛ برای نمونه ‎+357 99123456.</string>
+    <string name="delete_account_acknowledge">می‌دانم این اقدام دائمی است و امکان بازگردانی ندارد.</string>
 </resources>
