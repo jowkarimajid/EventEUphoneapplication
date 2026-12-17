@@ -53,7 +53,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -205,10 +204,10 @@ fun OnboardingLanguageScreen(onContinue: () -> Unit) {
                                 try {
                                     // AppCompat persists the per-app locale; DataStore remains the
                                     // source of truth for EventEU's other preferences.
+                                    app.container.settings.setOnboardingComplete()
                                     AppCompatDelegate.setApplicationLocales(
                                         LocaleListCompat.forLanguageTags(selectedLanguage.localeTag),
                                     )
-                                    app.container.settings.setOnboardingComplete()
                                     onContinue()
                                 } finally {
                                     saving = false
