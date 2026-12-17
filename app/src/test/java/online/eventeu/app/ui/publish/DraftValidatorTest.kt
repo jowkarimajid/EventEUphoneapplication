@@ -109,6 +109,12 @@ class DraftValidatorTest {
     }
 
     @Test
+    fun `event details payload is explicitly marked complete and format errors return to type step`() {
+        assertTrue(valid.toInput().eventDetailsPresent)
+        assertEquals(Step.TYPE, DraftValidator.stepOf("event_format"))
+    }
+
+    @Test
     fun `tags are normalised and limited to ten`() {
         val d = valid.copy(tags = "Jazz, #live , jazz, a,b,c,d,e,f,g,h,i")
         val tags = d.tagList()
