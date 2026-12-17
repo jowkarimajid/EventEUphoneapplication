@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -38,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -54,7 +51,6 @@ import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
-import online.eventeu.app.i18n.ALL_LANGUAGE_OPTIONS
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialSectionHeader
@@ -129,7 +125,8 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
 fun AccountScreen(
     onOpenGeographicScope: () -> Unit = {},
     onOpenAppearance: () -> Unit = {},
-) {
+    onOpenLanguage: () -> Unit = {},
+)
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val c = (ctx.applicationContext as EventEuApp).container
@@ -140,7 +137,6 @@ fun AccountScreen(
     val adsAllowed = rememberAdsAllowed()
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var languagePickerOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var previewProfile by remember { mutableStateOf(false) }
     var offlineGalleryOpen by remember { mutableStateOf(false) }
@@ -203,7 +199,7 @@ fun AccountScreen(
             appearanceExpanded = false,
             appearanceContent = {},
             onOpenAppearance = onOpenAppearance,
-            onOpenLanguage = { languagePickerOpen = true },
+            onOpenLanguage = onOpenLanguage,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
             signInBusy = signInBusy,
             signInError = signInError,
@@ -277,7 +273,7 @@ fun AccountScreen(
             onSignOut = { scope.launch { c.auth.signOut(ctx) } },
             onOpenGeographicScope = onOpenGeographicScope,
             onSyncOfflineData = { SyncWorker.syncNow(ctx) },
-            onOpenLanguage = { languagePickerOpen = true },
+            onOpenLanguage = onOpenLanguage,
             onAutoTranslateChange = { value -> scope.launch { c.settings.setAutoTranslate(value) } },
             onOpenAppearance = onOpenAppearance,
             onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
@@ -333,16 +329,6 @@ fun AccountScreen(
         OfflineErrorStatesDialog(onDismiss = { offlineGalleryOpen = false })
     }
 
-    if (languagePickerOpen) {
-        LanguagePickerDialog(
-            selected = currentLanguage,
-            onDismiss = { languagePickerOpen = false },
-            onSelect = { tag ->
-                languagePickerOpen = false
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-            },
-        )
-    }
     if (confirmDelete) {
         var typed by remember { mutableStateOf("") }
         val word = stringResource(R.string.delete_confirm_word)
@@ -381,81 +367,3 @@ private fun AdFreeSection(adFreeUntil: Long, watching: Boolean, onWatch: () -> U
 }
 
 
-@Composable
-private fun LanguagePickerDialog(
-    selected: String,
-    onDismiss: () -> Unit,
-    onSelect: (String) -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    val entries = remember(query) {
-        val q = query.trim()
-        ALL_LANGUAGE_OPTIONS.filter { option ->
-            q.isBlank() ||
-                option.name.contains(q, ignoreCase = true) ||
-                option.native.contains(q, ignoreCase = true) ||
-                option.localeTag.contains(q, ignoreCase = true)
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            EditorialPageHeader(
-                title = stringResource(R.string.language),
-                eyebrow = stringResource(R.string.language_picker_eyebrow),
-                subtitle = stringResource(R.string.language_picker_subtitle),
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.filter_list)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    items(entries, key = { it.localeTag.ifBlank { "system-default" } }) { option ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
-                                onClick = { onSelect(option.localeTag) },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Column(Modifier.fillMaxWidth()) {
-                                    Text(
-                                        if (option.localeTag.isBlank()) stringResource(R.string.language_system)
-                                        else option.name,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                    if (option.localeTag.isNotBlank()) {
-                                        Text(
-                                            "${option.native} · ${option.dir.name}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                            if (option.localeTag.equals(selected, ignoreCase = true)) {
-                                Icon(
-                                    Icons.Outlined.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
-}
