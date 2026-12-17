@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -68,6 +69,7 @@ import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
 import online.eventeu.app.ui.publisher.PublisherScreen
+import online.eventeu.app.ui.scope.GeographicScopeScreen
 
 /** The five primary destinations (spec §21.4). */
 enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
@@ -179,7 +181,31 @@ fun EventEuNavHost(
                     },
                 )
             }
-            composable(Tab.DISCOVER.route) { DiscoverScreen(onOpen = { nav.navigate("detail/$it") }) }
+            composable(Tab.DISCOVER.route) {
+                val customCity by nav.currentBackStackEntry!!.savedStateHandle
+                    .getStateFlow<String?>("discover_custom_city", null)
+                    .collectAsStateWithLifecycle()
+                DiscoverScreen(
+                    onOpen = { nav.navigate("detail/$it") },
+                    onOpenScope = { nav.navigate("geographic-scope") },
+                    initialCustomCityQuery = customCity,
+                )
+            }
+            composable("geographic-scope") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                val scope = rememberCoroutineScope()
+                GeographicScopeScreen(
+                    onBack = { nav.popBackStack() },
+                    onApply = { country, city, customCity ->
+                        nav.previousBackStackEntry?.savedStateHandle?.set("discover_custom_city", customCity)
+                        scope.launch {
+                            container.changeScope(country, city)
+                            nav.popBackStack()
+                        }
+                    },
+                )
+            }
             composable(
                 "map?lat={lat}&lng={lng}",
                 arguments = listOf(
