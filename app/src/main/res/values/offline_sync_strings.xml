@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="allow_metered_offline_downloads">Download city events using mobile data</string>
+    <string name="allow_metered_offline_downloads_hint">The first download may be large. Off by default; updates after the first download can use mobile data.</string>
+</resources>

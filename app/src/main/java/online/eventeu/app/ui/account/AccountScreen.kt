@@ -218,6 +218,25 @@ fun AccountScreen() {
             TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
         }
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.allow_metered_offline_downloads))
+                Text(
+                    stringResource(R.string.allow_metered_offline_downloads_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = settings?.allowMeteredDownloads ?: false,
+                onCheckedChange = { enabled ->
+                    scope.launch {
+                        c.settings.setAllowMeteredDownloads(enabled)
+                        if (enabled) SyncWorker.syncNow(ctx)
+                    }
+                },
+            )
+        }
 
         HorizontalDivider()
         val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())

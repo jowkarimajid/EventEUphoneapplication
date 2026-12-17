@@ -25,7 +25,9 @@ import online.eventeu.app.data.db.DateWindow
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.SortOrder
+import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.resultOf
+import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.ui.onlineFlow
 import java.time.ZoneId
 
@@ -73,6 +75,11 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { (country, _) -> if (country != null) refresh() }
         }
         viewModelScope.launch {
+            online.distinctUntilChanged().collect { connected ->
+                if (connected) refresh()
+            }
+        }
+        viewModelScope.launch {
             combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> ui.text.trim() to on }
                 .collect { (text, on) -> searchRemote(text, on) }
         }
@@ -106,12 +113,22 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val s = settings.value
+        val country = s?.country
+        if (country != null) {
+            val key = SyncStateEntity.key(country, s.cityId)
+            val state = c.db.syncState().get(key)
+            val hasLocalScope = c.db.listingSyncScopes().idsForScope(key).isNotEmpty()
+            if (state?.bootstrapComplete == true || hasLocalScope) {
+                _remote.value = null
+                return
+            }
+        }
         val ui = _ui.value
         _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
                     q = text,
-                    country = s?.country,
+                    country = country,
                     city = s?.cityId,
                     category = ui.categoryId,
                     type = ui.toFilter(s).listingType,
@@ -121,7 +138,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     limit = 50,
                 ),
             )
-        }.getOrNull() // offline or failing search falls back to local results
+        }.getOrNull() // use the server only before any local scope snapshot exists
     }
 
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
@@ -132,12 +149,23 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private var syncJob: kotlinx.coroutines.Job? = null
 
     fun refresh() {
-        syncJob?.cancel() // a scope change supersedes a running sync; applied batches stay consistent
+        syncJob?.cancel() // a scope change supersedes a running sync; committed batches stay consistent
         syncJob = viewModelScope.launch {
-            val country = settings.value?.country ?: c.settings.settings.first().country ?: return@launch
+            val current = settings.value ?: c.settings.settings.first()
+            val country = current.country ?: return@launch
+            val cityId = current.cityId
             _sync.update { it.copy(running = true, failed = false) }
+
+            val state = c.db.syncState().get(SyncStateEntity.key(country, cityId))
+            val needsBootstrap = state?.bootstrapComplete != true || state.cursor == null
+            if (needsBootstrap && !current.allowMeteredDownloads && !SyncWorker.isUnmetered(getApplication())) {
+                // Leave the existing offline data untouched; the scheduled worker will bootstrap on Wi-Fi.
+                _sync.update { it.copy(running = false, failed = false) }
+                return@launch
+            }
+
             val ok = try {
-                c.syncEngine.sync(country)
+                c.syncEngine.sync(country, cityId)
                 true
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
