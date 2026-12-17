@@ -302,4 +302,8 @@
     <string name="language_count">%1$d زبان</string>
     <string name="language_follows_device">از زبان دستگاه اندروید پیروی می‌کند.</string>
     <string name="onboarding_continue">ادامه</string>
+
+    <string name="update_report_received_body">مدیران هر اصلاح پیشنهادی را بررسی می‌کنند. ارسال گزارش به‌طور خودکار رویداد منتشرشده را تغییر نمی‌دهد.</string>
+    <string name="report_thank_you_body">از کمک شما برای دقیق، قابل‌اعتماد و خوشایند ماندن EventEU سپاسگزاریم.</string>
+    <string name="reporter_contact_private">اطلاعات تماس گزارش‌دهنده (خصوصی)</string>
 </resources>
