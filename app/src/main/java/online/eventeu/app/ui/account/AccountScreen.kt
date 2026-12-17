@@ -271,15 +271,16 @@ fun AccountScreen() {
             }
         }
         AccountSection {
-            OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
-        }
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
-        if (session != null) {
-            OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
-            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
-        }
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (privacyRequired && activity != null) {
+                OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
+            }
+            TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
+            TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
+            if (session != null) {
+                OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
+                TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
+            }
+            Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 
