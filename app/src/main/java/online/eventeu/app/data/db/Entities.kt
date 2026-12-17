@@ -2,12 +2,13 @@ package online.eventeu.app.data.db
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Local copy of a public listing. Rows with [synced] = true belong to the offline scope
- * (bootstrap + incremental sync); other rows are a short-lived cache of listings opened online.
+ * Local copy of a public listing. Rows with [synced] = true belong to at least one offline
+ * scope (bootstrap + incremental sync); other rows are a short-lived cache of listings opened online.
  */
 @Entity(
     tableName = "listings",
@@ -84,14 +85,41 @@ data class ListingEntity(
     val isAdminPublished get() = creatorType == "admin"
 }
 
-/** Offline scope and cursor per country (spec §18). The cursor advances only after a fully applied batch. */
-@Entity(tableName = "sync_state")
+/** Independent cursor for every downloaded country/city scope. */
+@Entity(
+    tableName = "sync_state",
+    indices = [Index("countryCode")],
+)
 data class SyncStateEntity(
-    @PrimaryKey val countryCode: String,
+    @PrimaryKey val scopeKey: String,
+    val countryCode: String,
     val cityId: String?,
     val cursor: Long?,
     val bootstrapComplete: Boolean,
     val lastSyncedAt: Long,
+) {
+    companion object {
+        fun key(country: String, cityId: String?): String = "$country:${cityId ?: "*"}"
+    }
+}
+
+/** A listing may belong to more than one retained offline scope. */
+@Entity(
+    tableName = "listing_sync_scopes",
+    primaryKeys = ["listingId", "scopeKey"],
+    indices = [Index("scopeKey"), Index("listingId")],
+    foreignKeys = [
+        ForeignKey(
+            entity = ListingEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["listingId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class ListingSyncScopeEntity(
+    val listingId: String,
+    val scopeKey: String,
 )
 
 /** On-device translations, keyed by the listing's last update so edits invalidate them. */
