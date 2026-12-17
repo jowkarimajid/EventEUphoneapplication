@@ -1,20 +1,34 @@
 package online.eventeu.app.ui.mylistings
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -26,73 +40,126 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.toEntity
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.account.SignInPrompt
-import online.eventeu.app.ui.components.EditorialPageHeader
-import online.eventeu.app.ui.components.ListingCard
+import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.listingMetaLine
+import online.eventeu.app.ui.components.listingTypeLabel
 
-/** The publisher's own listings: open, edit, delete (spec §21.4, My Listings). */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The publisher's own listings. All content and actions are backed by the authenticated Go API. */
 @Composable
-fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPublish: () -> Unit) {
-    val c = (LocalContext.current.applicationContext as EventEuApp).container
+fun MyListingsScreen(
+    onOpen: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    onPublish: () -> Unit,
+) {
+    val context = LocalContext.current
+    val c = (context.applicationContext as EventEuApp).container
     val session by c.auth.session.collectAsStateWithLifecycle()
-    var items by remember { mutableStateOf<List<ListingDto>?>(null) }
+    val adsAllowed = rememberAdsAllowed()
+    var listings by remember { mutableStateOf<List<ListingDto>?>(null) }
     var error by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    var toDelete by remember { mutableStateOf<ListingDto?>(null) }
+    var pendingDelete by remember { mutableStateOf<ListingDto?>(null) }
+    var deletingId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     if (session == null) {
         SignInPrompt(stringResource(R.string.sign_in_my_listings))
         return
     }
+
     LaunchedEffect(session?.userId, reload) {
         loading = true
         error = false
-        resultOf { c.listings.myListings() }.onSuccess { items = it }.onFailure { error = true }
+        resultOf { c.listings.myListings() }
+            .onSuccess { listings = it }
+            .onFailure { error = true }
         loading = false
     }
 
     Column(Modifier.fillMaxSize()) {
-        EditorialPageHeader(
-            title = stringResource(R.string.nav_my_listings),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.nav_my_listings),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            IconButton(onClick = { reload++ }, enabled = !loading) {
+                Icon(
+                    imageVector = Icons.Outlined.Refresh,
+                    contentDescription = stringResource(R.string.retry),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+
         PullToRefreshBox(
-            isRefreshing = false,
+            isRefreshing = loading && listings != null,
             onRefresh = { reload++ },
             modifier = Modifier.weight(1f),
         ) {
-            val list = items
             when {
-                error && list == null -> MessageState(stringResource(R.string.error_network), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
-                list != null && list.isEmpty() -> MessageState(
-                    stringResource(R.string.my_listings_empty), stringResource(R.string.my_listings_empty_hint), Icons.Outlined.EditNote,
-                    actionLabel = stringResource(R.string.nav_publish), onAction = onPublish,
+                error && listings == null -> MessageState(
+                    title = stringResource(R.string.error_network),
+                    actionLabel = stringResource(R.string.retry),
+                    onAction = { reload++ },
                 )
-                list != null -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(list, key = { it.id }) { l ->
-                        Column {
-                            val now = System.currentTimeMillis()
-                            ListingCard(l.toEntity(false, now, c.listings::absoluteUrl), onClick = { onOpen(l.id) })
-                            Row {
-                                if (l.status != "active") Text(l.status, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { onEdit(l.id) }) { Text(stringResource(R.string.edit)) }
-                                TextButton(onClick = { toDelete = l }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                listings != null && listings!!.isEmpty() -> MessageState(
+                    title = stringResource(R.string.my_listings_empty),
+                    body = stringResource(R.string.my_listings_empty_hint),
+                    actionLabel = stringResource(R.string.nav_publish),
+                    onAction = onPublish,
+                )
+                listings != null -> {
+                    val current = listings.orEmpty()
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                    ) {
+                        items(current, key = { it.id }) { listing ->
+                            MyListingPost(
+                                listing = listing,
+                                resolveImage = c.listings::absoluteUrl,
+                                onOpen = { onOpen(listing.id) },
+                                onEdit = { onEdit(listing.id) },
+                                onDelete = { pendingDelete = listing },
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                        if (adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()) {
+                            item(key = "my-listings-banner-ad") {
+                                BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp))
                             }
                         }
                     }
@@ -101,18 +168,240 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
         }
     }
 
-    toDelete?.let { l ->
+    pendingDelete?.let { listing ->
         AlertDialog(
-            onDismissRequest = { toDelete = null },
-            title = { Text(stringResource(R.string.delete_confirm_title)) },
-            text = { Text(stringResource(R.string.delete_confirm_text, l.title)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    toDelete = null
-                    scope.launch { resultOf { c.listings.delete(l.id) }.onSuccess { reload++ }.onFailure { error = true } }
-                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            onDismissRequest = { if (deletingId == null) pendingDelete = null },
+            title = {
+                Text(
+                    text = stringResource(R.string.delete_confirm_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
             },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) } },
+            text = {
+                Text(
+                    text = stringResource(R.string.delete_confirm_text, listing.title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = deletingId == null,
+                    onClick = {
+                        deletingId = listing.id
+                        scope.launch {
+                            resultOf { c.listings.delete(listing.id) }
+                                .onSuccess {
+                                    listings = listings.orEmpty().filterNot { it.id == listing.id }
+                                    error = false
+                                }
+                                .onFailure { error = true }
+                            deletingId = null
+                            pendingDelete = null
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = deletingId == null,
+                    onClick = { pendingDelete = null },
+                ) { Text(stringResource(R.string.cancel)) }
+            },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
         )
+    }
+}
+
+@Composable
+private fun MyListingPost(
+    listing: ListingDto,
+    resolveImage: (String?) -> String?,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val entity = remember(listing) {
+        listing.toEntity(synced = false, now = System.currentTimeMillis(), resolveUrl = resolveImage)
+    }
+    val hasImage = entity.imageUrl != null
+    val publisher = listing.organizerName?.takeIf { it.isNotBlank() }
+        ?: listing.publisherName.takeIf { it.isNotBlank() }
+        ?: listing.countryName
+    val initial = publisher.firstOrNull()?.uppercaseChar()?.toString() ?: "E"
+    val category = buildString {
+        append(stringResource(listingTypeLabel(listing.listingType)))
+        append(" · ")
+        append(listing.categoryName)
+        (listing.subcategoryName ?: listing.customSubcategoryName)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { append(" · "); append(it) }
+    }
+    val cityStatus = listOfNotNull(
+        listing.cityName?.takeIf { it.isNotBlank() },
+        listing.status.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() },
+    ).joinToString(" · ")
+    val admission = when (listing.admissionType.lowercase()) {
+        "free" -> stringResource(R.string.admission_free)
+        "paid" -> stringResource(R.string.admission_paid)
+        else -> listing.admissionType.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(bottom = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = CircleShape,
+                color = if (listing.admissionType == "paid") MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = initial,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = publisher,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = category,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = cityStatus,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (admission.isNotBlank()) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (listing.admissionType == "free") MaterialTheme.colorScheme.tertiaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Text(
+                        text = admission,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+
+        if (hasImage) {
+            ListingImage(
+                url = entity.imageUrl,
+                listingType = listing.listingType,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(4f / 3f)
+                    .clickable(onClick = onOpen),
+            )
+        } else {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onOpen),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                tonalElevation = 1.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = listing.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = listingMetaLine(entity),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onOpen, modifier = Modifier.padding(horizontal = 2.dp)) {
+                Text(stringResource(R.string.open), color = MaterialTheme.colorScheme.primary)
+            }
+            TextButton(onClick = onEdit, modifier = Modifier.padding(horizontal = 2.dp)) {
+                Text(stringResource(R.string.edit), color = MaterialTheme.colorScheme.onSurface)
+            }
+            Box(Modifier.weight(1f))
+            TextButton(onClick = onDelete, modifier = Modifier.padding(horizontal = 2.dp)) {
+                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+            }
+        }
+
+        if (hasImage) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = listing.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = listingMetaLine(entity),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
