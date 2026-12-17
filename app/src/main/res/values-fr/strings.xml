@@ -208,11 +208,11 @@
     <string name="ad_unavailable">Aucune vidéo disponible pour le moment. Réessayez plus tard.</string>
     <string name="appearance">Apparence</string>
     <string name="color_theme">Thème de couleur</string>
-    <string name="theme_teal">Bleu canard EventEU</string>
-    <string name="theme_ocean">Bleu océan</string>
-    <string name="theme_violet">Violet nuit</string>
-    <string name="theme_sunset">Orange coucher de soleil</string>
-    <string name="theme_berry">Rose baie</string>
+    <string name="theme_teal">Or obsidienne</string>
+    <string name="theme_ocean">Bleu nuit électrique</string>
+    <string name="theme_violet">Ivoire &amp; forêt</string>
+    <string name="theme_sunset">Coucher de soleil</string>
+    <string name="theme_berry">Prestige émeraude</string>
     <string name="mode">Mode</string>
     <string name="mode_light">Clair</string>
     <string name="mode_dark">Sombre</string>
