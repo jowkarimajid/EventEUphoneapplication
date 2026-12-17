@@ -48,6 +48,9 @@ fun PublishLocationStep(
     var cityQuery by remember { mutableStateOf("") }
     var newCityName by remember { mutableStateOf("") }
     var showAddCity by remember { mutableStateOf(false) }
+    var showDetailedAddress by remember(draft.editingId) {
+        mutableStateOf(listOf(draft.regionName, draft.districtName, draft.neighborhood, draft.streetName, draft.streetType, draft.streetNumber, draft.buildingName, draft.blockName, draft.entrance, draft.floorNumber, draft.unitNumber, draft.postalCode, draft.poBox, draft.landmark, draft.landmarkDetails, draft.directions, draft.accessInstructions, draft.addressNotes, draft.formattedAddress, draft.addressLanguage, draft.plusCode, draft.what3wordsAddress).any { it.isNotBlank() })
+    }
 
     LaunchedEffect(ui.cityAddSuccess) {
         if (ui.cityAddSuccess) {
@@ -267,7 +270,14 @@ fun PublishLocationStep(
                 optional = true,
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextButton(
+                onClick = { showDetailedAddress = !showDetailedAddress },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (showDetailedAddress) "Hide detailed venue address" else "Add detailed venue address (optional)")
+            }
+            AnimatedVisibility(visible = showDetailedAddress) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Detailed venue address", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("Optional details help visitors find the venue even when GPS is unavailable.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PublishLocationField(
@@ -446,6 +456,7 @@ fun PublishLocationStep(
                 optional = true,
                 singleLine = true,
             )
+                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
