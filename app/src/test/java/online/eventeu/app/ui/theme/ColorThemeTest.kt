@@ -38,11 +38,36 @@ class ColorThemeTest {
     }
 
     @Test
+    fun legacyStoredIdsRemainBackwardCompatible() {
+        assertEquals(ColorTheme.TEAL, ColorTheme.fromId("teal"))
+        assertEquals(ColorTheme.OCEAN, ColorTheme.fromId("ocean"))
+        assertEquals(ColorTheme.VIOLET, ColorTheme.fromId("violet"))
+        assertEquals(ColorTheme.SUNSET, ColorTheme.fromId("sunset"))
+        assertEquals(ColorTheme.BERRY, ColorTheme.fromId("berry"))
+    }
+
+    @Test
+    fun newDesignNamesResolveToTheSamePersistedThemeIds() {
+        assertEquals(ColorTheme.TEAL, ColorTheme.fromId("obsidian_gold"))
+        assertEquals(ColorTheme.OCEAN, ColorTheme.fromId("midnight_electric"))
+        assertEquals(ColorTheme.VIOLET, ColorTheme.fromId("ivory_forest"))
+        assertEquals(ColorTheme.SUNSET, ColorTheme.fromId("sunset_pop"))
+        assertEquals(ColorTheme.BERRY, ColorTheme.fromId("emerald_prestige"))
+    }
+
+    @Test
     fun unknownIdsFallBackToDefaults() {
         assertEquals(ColorTheme.TEAL, ColorTheme.fromId(null))
         assertEquals(ColorTheme.TEAL, ColorTheme.fromId("neon"))
-        assertEquals(ColorTheme.OCEAN, ColorTheme.fromId("ocean"))
         assertEquals(DarkMode.SYSTEM, DarkMode.fromId(null))
         assertEquals(DarkMode.DARK, DarkMode.fromId("dark"))
+    }
+
+    @Test
+    fun allFivePalettesHaveTheApprovedNames() {
+        assertEquals(
+            listOf("Obsidian Gold", "Midnight Electric", "Ivory & Forest", "Sunset Pop", "Emerald Prestige"),
+            ColorTheme.entries.map { it.displayName },
+        )
     }
 }
