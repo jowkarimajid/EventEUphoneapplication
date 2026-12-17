@@ -1,3 +1,9 @@
+    <string name="brand_tagline">Avrupa genelindeki etkinlikleri keşfedin</string>
+    <string name="theme_teal_desc">Zarif, sıcak ve güven veren</string>
+    <string name="theme_ocean_desc">Modern, teknolojik ve enerjik</string>
+    <string name="theme_violet_desc">Sakin, doğal ve editoryal</string>
+    <string name="theme_sunset_desc">Dışavurumcu, sıcak ve genç</string>
+    <string name="theme_berry_desc">Klasik, seçkin ve prestijli</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">Keşfet</string>
