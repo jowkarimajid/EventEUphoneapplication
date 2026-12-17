@@ -17,6 +17,9 @@ data class DiscoverFilter(
     val cityId: String? = null,
     val categoryId: String? = null,
     val listingType: String? = null,
+    val admissionType: String? = null,
+    val attendanceType: String? = null,
+    val languageCode: String? = null,
     val freeOnly: Boolean = false,
     val window: DateWindow? = null,
     val text: String? = null,
@@ -55,6 +58,9 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery {
     cityId?.let { where += "cityId = ?"; args += it }
     categoryId?.let { where += "categoryId = ?"; args += it }
     listingType?.let { where += "listingType = ?"; args += it }
+    admissionType?.let { where += "admissionType = ?"; args += it }
+    attendanceType?.let { where += "attendanceType = ?"; args += it }
+    languageCode?.let { where += "languageCode = ?"; args += it }
     if (freeOnly) where += "admissionType = 'free'"
     window?.let {
         val (from, to) = it.range(now, zone)
