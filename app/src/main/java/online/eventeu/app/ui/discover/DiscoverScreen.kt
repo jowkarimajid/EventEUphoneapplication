@@ -205,7 +205,7 @@ fun DiscoverScreen(
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
-                                    onClick = { pickScope = true },
+                                    onClick = onOpenScope,
                                     label = { Text(currentSettings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1) },
                                 )
                                 AssistChip(
@@ -330,7 +330,7 @@ fun DiscoverScreen(
                             body = stringResource(R.string.no_scope_hint),
                             icon = Icons.Outlined.TravelExplore,
                             actionLabel = stringResource(R.string.choose_location),
-                            onAction = { pickScope = true },
+                            onAction = onOpenScope,
                             modifier = Modifier.padding(top = 20.dp),
                         )
                     }
