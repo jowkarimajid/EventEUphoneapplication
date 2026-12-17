@@ -338,4 +338,10 @@
     <string name="update_report_received_body">Administrators review every proposed correction. Submitting a report does not automatically change the published event.</string>
     <string name="report_thank_you_body">Thank you for helping keep EventEU accurate, trustworthy and welcoming for everyone.</string>
     <string name="reporter_contact_private">Reporter contact (private)</string>
+
+    <string name="report_listing_title">Report Listing</string>
+    <string name="report_intro">Help our moderation team understand what is wrong with this public listing.</string>
+    <string name="report_moderation_notice">Reports are reviewed by EventEU moderators. Submitting a report does not automatically remove or change a listing.</string>
+    <string name="report_reason_heading">Select a reason</string>
+    <string name="report_received_body">Thank you. Our moderation team will review this listing.</string>
 </resources>
