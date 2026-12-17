@@ -84,6 +84,48 @@ class DraftValidatorTest {
     }
 
     @Test
+    // Verifies the API contract used by both create and edit requests.
+    fun `event details and remote poster are sent to the API`() {
+        val d = valid.copy(
+            eventFormat = "festival",
+            minimumAge = 18,
+            ageRestrictionNote = "ID required",
+            indoorOutdoor = "outdoor",
+            parkingAvailable = false,
+            wheelchairAccessible = true,
+            publicTransportInfo = "Bus stop nearby",
+            venueFacilities = "Food, Toilets",
+            doorTime = LocalTime.of(18, 30),
+            salesStatus = "on_sale",
+            refundPolicy = "No refunds",
+            contactEmail = "events@example.com",
+            contactPhone = "+357 12345678",
+            contactWhatsapp = "+357 12345678",
+            remoteImageUrl = "https://cdn.example.com/poster.webp",
+            imageAltText = "Festival poster",
+            imageCaption = "Summer festival",
+        )
+        val input = d.toInput()
+        assertEquals("festival", input.eventFormat)
+        assertEquals(18, input.minimumAge)
+        assertEquals(false, input.parkingAvailable)
+        assertEquals(true, input.wheelchairAccessible)
+        assertEquals("2027-01-10T16:30:00Z", input.doorTime)
+        assertEquals("on_sale", input.salesStatus)
+        assertEquals("https://cdn.example.com/poster.webp", input.remoteImageUrl)
+        assertEquals("Festival poster", input.remoteImageAltText)
+        assertEquals("Summer festival", input.remoteImageCaption)
+        assertTrue(input.eventDetailsPresent)
+    }
+
+    @Test
+    fun `new fields map to their publishing steps`() {
+        assertEquals(Step.TYPE, DraftValidator.stepOf("event_format"))
+        assertEquals(Step.EVENT_DETAILS, DraftValidator.stepOf("minimum_age"))
+        assertEquals(Step.IMAGE, DraftValidator.stepOf("remote_image_url"))
+    }
+
+    @Test
     fun `summer time is handled`() {
         val d = valid.copy(startDate = LocalDate.of(2027, 7, 1), endDate = LocalDate.of(2027, 7, 1))
         assertEquals("2027-07-01T16:00:00Z", d.toInput().startAt) // UTC+3 in summer

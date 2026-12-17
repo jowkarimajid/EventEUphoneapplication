@@ -49,17 +49,21 @@ import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
 import online.eventeu.app.ui.components.localName
 import online.eventeu.app.ui.map.LocationPickerDialog
 import org.maplibre.android.geometry.LatLng
-import java.time.ZoneId
 
 private val TYPES = listOf("event", "announcement", "gathering", "call_for_participation")
 private val ATTENDANCE = listOf("in_person", "online", "hybrid", "not_applicable")
 private val ADMISSION = listOf("free", "paid", "donation", "invitation_only", "not_applicable")
+private val EVENT_FORMATS = listOf("", "concert", "festival", "workshop", "conference", "exhibition", "theatre", "sports", "party", "market", "screening", "other")
+private val INDOOR_OUTDOOR = listOf("unknown", "indoor", "outdoor", "both")
+private val SALES_STATUSES = listOf("unknown", "not_on_sale", "on_sale", "sold_out", "sales_ended", "cancelled")
 
 /** Progressive publishing flow (spec §21.7). Publishing is free and unlimited. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -118,6 +122,7 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
+                    Dropdown("Event format", EVENT_FORMATS, d.eventFormat, { it.ifBlank { "Not specified" } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
@@ -141,6 +146,7 @@ fun PublishScreen(
                         TimeField(stringResource(R.string.field_start_time), d.startTime, null) { v -> vm.edit { it.copy(startTime = v) } }
                         DateField(stringResource(R.string.field_end_date), d.endDate, null) { v -> vm.edit { it.copy(endDate = v) } }
                         TimeField(stringResource(R.string.field_end_time), d.endTime, err["end_at"]) { v -> vm.edit { it.copy(endTime = v) } }
+                        TimeField("Doors open (optional)", d.doorTime, err["door_time"]) { v -> vm.edit { it.copy(doorTime = v) } }
                         Text(stringResource(R.string.max_future_days, ui.meta?.maxFutureDays ?: 365), style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(stringResource(R.string.field_expiry), style = MaterialTheme.typography.titleSmall)
@@ -164,6 +170,20 @@ fun PublishScreen(
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
+                Step.EVENT_DETAILS -> {
+                    Field(d.minimumAge?.toString().orEmpty(), { v -> vm.edit { it.copy(minimumAge = v.toIntOrNull()) } }, "Minimum age", err["minimum_age"], 3, keyboard = KeyboardType.Number)
+                    Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, "Age restriction details", err["age_restriction_note"], 1000)
+                    Dropdown("Indoor / outdoor", INDOOR_OUTDOOR, d.indoorOutdoor, { it.replace('_', ' ') }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
+                    val yesNo = listOf("not specified", "yes", "no")
+                    Dropdown("Parking available", yesNo, when (d.parkingAvailable) { true -> "yes"; false -> "no"; null -> "not specified" }, { it.replaceFirstChar { ch -> ch.uppercase() } }) { v ->
+                        vm.edit { it.copy(parkingAvailable = when (v) { "yes" -> true; "no" -> false; else -> null }) }
+                    }
+                    Dropdown("Wheelchair accessible", yesNo, when (d.wheelchairAccessible) { true -> "yes"; false -> "no"; null -> "not specified" }, { it.replaceFirstChar { ch -> ch.uppercase() } }) { v ->
+                        vm.edit { it.copy(wheelchairAccessible = when (v) { "yes" -> true; "no" -> false; else -> null }) }
+                    }
+                    Field(d.publicTransportInfo, { v -> vm.edit { it.copy(publicTransportInfo = v) } }, "Public transport information", err["public_transport_info"], 2000, minLines = 2)
+                    Field(d.venueFacilities, { v -> vm.edit { it.copy(venueFacilities = v) } }, "Venue facilities (comma separated)", err["venue_facilities"], 1000, hint = "Cloakroom, food, toilets, quiet room")
+                }
                 Step.MAP -> MapStep(ui, vm)
                 Step.LINKS -> {
                     Field(d.organizerName, { v -> vm.edit { it.copy(organizerName = v) } }, stringResource(R.string.field_organizer), err["organizer_name"], 200)
@@ -171,6 +191,11 @@ fun PublishScreen(
                     Field(d.registrationUrl, { v -> vm.edit { it.copy(registrationUrl = v) } }, stringResource(R.string.field_registration), err["registration_url"], 500, keyboard = KeyboardType.Uri)
                     Field(d.ticketUrl, { v -> vm.edit { it.copy(ticketUrl = v) } }, stringResource(R.string.field_tickets), err["ticket_url"], 500, keyboard = KeyboardType.Uri,
                         hint = stringResource(R.string.field_tickets_hint))
+                    Dropdown("Ticket sales status", SALES_STATUSES, d.salesStatus, { it.replace('_', ' ') }) { v -> vm.edit { it.copy(salesStatus = v) } }
+                    Field(d.refundPolicy, { v -> vm.edit { it.copy(refundPolicy = v) } }, "Refund policy", err["refund_policy"], 4000, minLines = 3)
+                    Field(d.contactEmail, { v -> vm.edit { it.copy(contactEmail = v) } }, "Contact email", err["contact_email"], 254, keyboard = KeyboardType.Email)
+                    Field(d.contactPhone, { v -> vm.edit { it.copy(contactPhone = v) } }, "Contact phone", err["contact_phone"], 40, keyboard = KeyboardType.Phone)
+                    Field(d.contactWhatsapp, { v -> vm.edit { it.copy(contactWhatsapp = v) } }, "WhatsApp contact", err["contact_whatsapp"], 40, keyboard = KeyboardType.Phone)
                 }
                 Step.IMAGE -> ImageStep(ui, vm)
                 Step.PREVIEW -> {
@@ -230,9 +255,11 @@ private fun MapStep(ui: PublishUi, vm: PublishViewModel) {
 @Composable
 private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     val d = ui.draft
+    val err = errorTexts(ui)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::attachImage) }
     Text(stringResource(R.string.image_hint), style = MaterialTheme.typography.bodyMedium)
-    ListingImage(d.imageUrl, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
+    val shownImage = d.remoteImageUrl.ifBlank { d.imageUrl.orEmpty() }.ifBlank { null }
+    ListingImage(shownImage, d.listingType, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium))
     if (ui.uploading) LinearProgressIndicator(Modifier.fillMaxWidth())
     ui.imageError?.let {
         Text(
@@ -246,10 +273,13 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(enabled = !ui.uploading, onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-            Text(stringResource(if (d.imageUrl == null) R.string.add_image else R.string.change_image))
+            Text(stringResource(if (shownImage == null) R.string.add_image else R.string.change_image))
         }
-        if (d.imageUrl != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
+        if (shownImage != null) OutlinedButton(onClick = vm::removeImage) { Text(stringResource(R.string.remove_image)) }
     }
+    Field(d.remoteImageUrl, { v -> vm.edit { it.copy(remoteImageUrl = v, imageUrl = v.takeIf { it.isNotBlank() }, imageId = null) } }, "Or use an image URL", err["remote_image_url"], 2048, keyboard = KeyboardType.Uri)
+    Field(d.imageAltText, { v -> vm.edit { it.copy(imageAltText = v) } }, "Image alt text", err["image_alt_text"], 500)
+    Field(d.imageCaption, { v -> vm.edit { it.copy(imageCaption = v) } }, "Image caption", err["image_caption"], 1000)
 }
 
 @Composable
@@ -277,6 +307,7 @@ private fun Step.title() = when (this) {
     Step.TEXT -> R.string.step_text
     Step.DATE -> R.string.step_date
     Step.PLACE -> R.string.step_location
+    Step.EVENT_DETAILS -> R.string.step_event_details
     Step.MAP -> R.string.step_map
     Step.LINKS -> R.string.step_links
     Step.IMAGE -> R.string.step_image
@@ -293,9 +324,26 @@ private fun Draft.toPreview(ui: PublishUi): ListingEntity {
         cityName = cityName.ifBlank { null }, locationName = locationName, address = address, latitude = latitude, longitude = longitude,
         startAt = if (hasDates) startInstant()?.toEpochMilli() else null, endAt = if (hasDates) endInstant()?.toEpochMilli() else null,
         timezone = timezone, attendanceType = attendanceType, admissionType = admissionType, websiteUrl = null, registrationUrl = null,
-        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = imageUrl, imageWidth = 0,
+        ticketUrl = null, organizerName = organizerName.ifBlank { null }, publisherName = "", imageUrl = remoteImageUrl.ifBlank { imageUrl.orEmpty() }.takeIf { it.isNotBlank() }, imageWidth = 0,
         imageHeight = 0, tags = tagList().joinToString(","), expiresAt = null, createdAt = now, updatedAt = now, occurrenceId = null,
         synced = false, cachedAt = now,
+        eventFormat = eventFormat,
+        minimumAge = minimumAge,
+        ageRestrictionNote = ageRestrictionNote,
+        indoorOutdoor = indoorOutdoor,
+        parkingAvailable = parkingAvailable,
+        wheelchairAccessible = wheelchairAccessible,
+        publicTransportInfo = publicTransportInfo,
+        venueFacilities = venueFacilities,
+        doorTime = if (hasDates && startDate != null && doorTime != null) ZonedDateTime.of(startDate, doorTime, ZoneId.of(timezone)).toInstant().toEpochMilli() else null,
+        salesStatus = salesStatus,
+        refundPolicy = refundPolicy,
+        contactEmail = contactEmail,
+        contactPhone = contactPhone,
+        contactWhatsapp = contactWhatsapp,
+        remoteImageUrl = remoteImageUrl.takeIf { it.isNotBlank() },
+        imageAltText = if (remoteImageUrl.isNotBlank()) remoteImageAltText else imageAltText,
+        imageCaption = if (remoteImageUrl.isNotBlank()) remoteImageCaption else imageCaption,
     )
 }
 

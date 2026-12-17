@@ -2,6 +2,7 @@ package online.eventeu.app.ui.publish
 
 import android.app.Application
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -152,11 +153,16 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(uploading = true, imageError = null) }
         viewModelScope.launch {
             try {
-                val bytes = ImagePreparer.prepare(getApplication<Application>().contentResolver, uri)
-                val img = c.listings.uploadImage(bytes)
+                val resolver = getApplication<Application>().contentResolver
+                val originalFilename = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+                }.orEmpty().ifBlank { "upload.jpg" }
+                val originalMimeType = resolver.getType(uri).orEmpty()
+                val bytes = ImagePreparer.prepare(resolver, uri)
+                val img = c.listings.uploadImage(bytes, originalFilename, originalMimeType)
                 pendingUploads += img.id
                 _ui.value.draft.imageId?.let { old -> discard(old) }
-                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), removeImage = false) }
+                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), remoteImageUrl = "", removeImage = false) }
                 _ui.update { it.copy(uploading = false) }
             } catch (e: ImageTooSmallException) {
                 _ui.update { it.copy(uploading = false, imageError = "too_small") }
@@ -172,7 +178,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
 
     fun removeImage() {
         _ui.value.draft.imageId?.let(::discard)
-        edit { it.copy(imageId = null, imageUrl = null, removeImage = it.editingId != null) }
+        edit { it.copy(imageId = null, imageUrl = null, remoteImageUrl = "", remoteImageAltText = "", remoteImageCaption = "", removeImage = it.editingId != null) }
     }
 
     private fun discard(id: String) {
