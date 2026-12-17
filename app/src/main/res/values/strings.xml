@@ -344,4 +344,14 @@
     <string name="report_moderation_notice">Reports are reviewed by EventEU moderators. Submitting a report does not automatically remove or change a listing.</string>
     <string name="report_reason_heading">Select a reason</string>
     <string name="report_received_body">Thank you. Our moderation team will review this listing.</string>
+
+    <string name="scope_picker_hint">Choose the area used for discovery and offline downloads. Event venue addresses are entered separately.</string>
+    <string name="scope_current">CURRENT DISCOVERY AREA</string>
+    <string name="scope_current_hint">Changing this area refreshes the local event cache.</string>
+    <string name="scope_not_selected">No discovery area selected yet</string>
+    <string name="scope_select_country">Choose a country</string>
+    <string name="scope_select_city">Choose a city or all cities</string>
+    <string name="scope_country_count">%1$d available</string>
+    <string name="scope_all_cities_hint">Use the whole country for discovery and offline sync.</string>
+    <string name="scope_apply">Apply area</string>
 </resources>
