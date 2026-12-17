@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">EventEU</string>
+    <string name="brand_tagline">Discover events across Europe</string>
     <string name="nav_discover">Discover</string>
     <string name="nav_map">Map</string>
     <string name="nav_publish">Publish</string>
