@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
@@ -92,16 +93,16 @@ fun CompleteAddressScreen(
     var phone by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
+        val savedSettings = container.settings.settings.first()
         val result = resultOf { container.reference.countries() }
         countries = result.getOrDefault(emptyList())
         loadError = result.exceptionOrNull()?.message
-        val savedCountry = settings?.country
-        selectedCountry = countries.firstOrNull { it.code.equals(savedCountry, true) }
+        selectedCountry = countries.firstOrNull { it.code.equals(savedSettings.country, true) }
             ?: countries.firstOrNull()
         loadingCountries = false
     }
 
-    LaunchedEffect(selectedCountry?.code) {
+    LaunchedEffect(selectedCountry?.code, settings?.cityId, settings?.cityName) {
         val country = selectedCountry ?: return@LaunchedEffect
         loadingCities = true
         cityMessage = null
@@ -294,7 +295,7 @@ fun CompleteAddressScreen(
                         Box {
                             OutlinedTextField(
                                 streetType, {}, readOnly = true, singleLine = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(streetExpanded) },
+                                trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = "Choose street type") },
                                 shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().clickable { streetExpanded = true },
                             )
                             DropdownMenu(expanded = streetExpanded, onDismissRequest = { streetExpanded = false }) {
