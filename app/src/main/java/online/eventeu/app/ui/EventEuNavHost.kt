@@ -238,7 +238,7 @@ fun EventEuNavHost(
                     onPublish = { nav.switchTab(Tab.PUBLISH.route) },
                 )
             }
-            composable(Tab.ACCOUNT.route) { AccountScreen() }
+            composable(Tab.ACCOUNT.route) { AccountScreen(onOpenGeographicScope = { nav.navigate("geographic-scope") }) }
             composable(
                 "detail/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
