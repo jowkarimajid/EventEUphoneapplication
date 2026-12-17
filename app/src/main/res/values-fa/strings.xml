@@ -285,4 +285,8 @@
     <string name="account_settings_supporting">نمایه، حریم خصوصی و تنظیمات برنامه در یک مکان.</string>
     <string name="field_phone_e164_hint">کد کشور را پیش از شماره وارد کنید؛ برای نمونه ‎+357 99123456.</string>
     <string name="delete_account_acknowledge">می‌دانم این اقدام دائمی است و امکان بازگردانی ندارد.</string>
+
+    <string name="theme_preview_supporting">پالت رنگ و روشنایی را انتخاب کنید. پیش‌نمایش با تم فعال برنامه به‌روز می‌شود.</string>
+    <string name="theme_preview_body">سطوح تحریریه‌ای گرم، اطلاعات خوانا و رنگ تأکیدی برای اقدام‌های مهم.</string>
+    <string name="theme_preview_action">کشف رویدادها</string>
 </resources>
