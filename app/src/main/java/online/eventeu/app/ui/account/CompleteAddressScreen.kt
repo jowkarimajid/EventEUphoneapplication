@@ -97,11 +97,35 @@ fun CompleteAddressScreen(
     var savedAddressCityId by remember { mutableStateOf("") }
 
     LaunchedEffect(session?.userId) {
+        // Clear previous account data before loading another session (or after sign-out).
+        firstName = ""
+        lastName = ""
+        phone = ""
+        phoneVerified = false
+        savedAddressCountryCode = ""
+        savedAddressCityId = ""
+        region = ""
+        district = ""
+        wellKnownPlace = ""
+        streetType = "Street"
+        streetName = ""
+        streetNumber = ""
+        buildingName = ""
+        blockTower = ""
+        entranceGate = ""
+        floor = ""
+        unitSuite = ""
+        postalCode = ""
+        poBox = ""
+        nearbyLandmark = ""
+        landmarkDetails = ""
+        writtenDirections = ""
+        accessInstructions = ""
+        addressNotes = ""
+        plusCode = ""
+        what3words = ""
         if (session == null) {
-            firstName = ""
-            lastName = ""
-            phone = ""
-            phoneVerified = false
+            loadingContact = false
             return@LaunchedEffect
         }
         loadingContact = true
