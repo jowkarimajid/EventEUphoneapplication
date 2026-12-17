@@ -72,7 +72,7 @@ fun PublishContentStep(
     val draft = ui.draft
     val adsAllowed = rememberAdsAllowed()
     var tagInput by remember { mutableStateOf("") }
-    val tags = draft.tagList()
+    val tags = draft.displayTags()
     val languageOptions = remember(draft.languageCode) {
         (designedContentLanguages + draft.languageCode.takeIf { it !in designedContentLanguages }.orEmpty())
             .filter { it.isNotBlank() }
@@ -83,7 +83,7 @@ fun PublishContentStep(
     fun addTag() {
         val value = tagInput.trim().removePrefix("#").take(40)
         if (value.isNotBlank() && tags.size < 10 && tags.none { it.equals(value, ignoreCase = true) }) {
-            vm.edit { it.copy(tags = (it.tagList() + value).joinToString(", ")) }
+            vm.edit { it.copy(tags = (it.displayTags() + value).joinToString(", ")) }
         }
         tagInput = ""
     }
@@ -272,7 +272,7 @@ fun PublishContentStep(
                                 Text(tag, style = MaterialTheme.typography.labelMedium)
                                 IconButton(
                                     onClick = {
-                                        vm.edit { it.copy(tags = it.tagList().filterNot { existing -> existing == tag }.joinToString(", ")) }
+                                        vm.edit { it.copy(tags = it.displayTags().filterNot { existing -> existing.equals(tag, ignoreCase = true) }.joinToString(", ")) }
                                     },
                                     modifier = Modifier.size(28.dp),
                                 ) {
@@ -318,3 +318,7 @@ fun PublishContentStep(
         }
     }
 }
+
+private fun Draft.displayTags(): List<String> =
+    tags.split(",").map { it.trim().removePrefix("#").trim() }
+        .filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.take(10)
