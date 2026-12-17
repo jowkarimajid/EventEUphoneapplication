@@ -47,6 +47,8 @@ import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
 import online.eventeu.app.ui.publish.DraftValidator
@@ -160,14 +162,17 @@ fun AccountScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        EditorialPageHeader(title = stringResource(R.string.nav_account))
         val s = session
         if (s == null) {
             SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
         } else {
             Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            EditorialSectionHeader(
+                title = stringResource(R.string.public_profile),
+                subtitle = stringResource(R.string.public_profile_hint),
+            )
             if (profileLoading) {
                 Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
             }
@@ -212,7 +217,7 @@ fun AccountScreen() {
         }
 
         HorizontalDivider()
-        Text(stringResource(R.string.offline_area), style = MaterialTheme.typography.titleMedium)
+        EditorialSectionHeader(title = stringResource(R.string.offline_area))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" }, Modifier.weight(1f))
             TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
@@ -233,6 +238,7 @@ fun AccountScreen() {
         }
 
         HorizontalDivider()
+        EditorialSectionHeader(title = stringResource(R.string.appearance))
         AppearanceSection(
             colorTheme = ColorTheme.fromId(settings?.colorTheme),
             darkMode = DarkMode.fromId(settings?.darkMode),
