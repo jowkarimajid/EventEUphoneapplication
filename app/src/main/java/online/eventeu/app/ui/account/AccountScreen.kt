@@ -61,7 +61,6 @@ import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.publish.DraftValidator
 import online.eventeu.app.ui.theme.ColorTheme
-import online.eventeu.app.ui.theme.DarkMode
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -127,7 +126,10 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
 
 
 @Composable
-fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
+fun AccountScreen(
+    onOpenGeographicScope: () -> Unit = {},
+    onOpenAppearance: () -> Unit = {},
+) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val c = (ctx.applicationContext as EventEuApp).container
@@ -150,7 +152,6 @@ fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
     var profileLoadError by remember { mutableStateOf<String?>(null) }
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var appearanceExpanded by remember { mutableStateOf(false) }
     var signInBusy by remember { mutableStateOf(false) }
     var signInError by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
@@ -197,16 +198,9 @@ fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
 
     if (session == null) {
         AccountSignedOutScreen(
-            appearanceExpanded = appearanceExpanded,
-            appearanceContent = {
-                AppearanceSection(
-                    colorTheme = ColorTheme.fromId(settings?.colorTheme),
-                    darkMode = DarkMode.fromId(settings?.darkMode),
-                    onColorTheme = { theme -> scope.launch { c.settings.setColorTheme(theme.id) } },
-                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) } },
-                )
-            },
-            onOpenAppearance = { appearanceExpanded = !appearanceExpanded },
+            appearanceExpanded = false,
+            appearanceContent = {},
+            onOpenAppearance = onOpenAppearance,
             onOpenLanguage = { languagePickerOpen = true },
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
             signInBusy = signInBusy,
@@ -251,15 +245,8 @@ fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
             savingProfile = savingProfile,
             message = message,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
-            appearanceExpanded = appearanceExpanded,
-            appearanceContent = {
-                AppearanceSection(
-                    colorTheme = ColorTheme.fromId(settings?.colorTheme),
-                    darkMode = DarkMode.fromId(settings?.darkMode),
-                    onColorTheme = { theme -> scope.launch { c.settings.setColorTheme(theme.id) } },
-                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) } },
-                )
-            },
+            appearanceExpanded = false,
+            appearanceContent = {},
             onDisplayNameChange = { displayName = it.take(80) },
             onBioChange = { bio = it.take(1000) },
             onWebsiteChange = { websiteUrl = it.take(500) },
@@ -290,7 +277,7 @@ fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
             onSyncOfflineData = { SyncWorker.syncNow(ctx) },
             onOpenLanguage = { languagePickerOpen = true },
             onAutoTranslateChange = { value -> scope.launch { c.settings.setAutoTranslate(value) } },
-            onOpenAppearance = { appearanceExpanded = !appearanceExpanded },
+            onOpenAppearance = onOpenAppearance,
             onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
             onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
             onOpenFutureAddress = { openUrl(ctx, "https://github.com/jowkarimajid/EventEUbackend/pull/20") },
