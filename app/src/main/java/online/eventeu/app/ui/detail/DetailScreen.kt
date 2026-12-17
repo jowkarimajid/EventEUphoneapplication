@@ -102,6 +102,7 @@ fun DetailScreen(
     onUpdateReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit = {},
+    onReportListing: (String) -> Unit = {},
     vm: DetailViewModel = viewModel(),
 ) {
     val listing by vm.listing.collectAsStateWithLifecycle()
@@ -132,7 +133,7 @@ fun DetailScreen(
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
-            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
+            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, onReportListing, Modifier.padding(padding))
         }
     }
 }
@@ -145,6 +146,7 @@ private fun DetailBody(
     onUpdateReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit,
+    onReportListing: (String) -> Unit,
     modifier: Modifier,
 ) {
     val ctx = LocalContext.current
@@ -152,12 +154,8 @@ private fun DetailBody(
     val translation by vm.translation.collectAsStateWithLifecycle()
     val showOriginal by vm.showOriginal.collectAsStateWithLifecycle()
     val session by vm.signedIn.collectAsStateWithLifecycle()
-    var reportOpen by remember { mutableStateOf(false) }
     var translationReportOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val thanks = stringResource(R.string.report_thanks)
-    val duplicate = stringResource(R.string.report_duplicate)
-    val genericError = stringResource(R.string.error_generic)
 
     val shown = translation as? TranslationUi.Shown
     val title = if (shown != null && !showOriginal) shown.title else l.title
@@ -403,7 +401,7 @@ private fun DetailBody(
 
         if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        TextButton(onClick = { reportOpen = true }, Modifier.fillMaxWidth()) {
+        TextButton(onClick = { onReportListing(l.id) }, Modifier.fillMaxWidth()) {
             Icon(Icons.Outlined.Flag, null, tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.action_report), color = MaterialTheme.colorScheme.error)
@@ -411,22 +409,6 @@ private fun DetailBody(
         Spacer(Modifier.height(20.dp))
     }
 
-    if (reportOpen) {
-        ReportDialog(onDismiss = { reportOpen = false }) { reason, text ->
-            reportOpen = false
-            scope.launch {
-                val r = vm.report(reason, text)
-                val e = r.exceptionOrNull() as? ApiException
-                snackbar.showSnackbar(
-                    when {
-                        r.isSuccess -> thanks
-                        e?.status == 409 -> duplicate
-                        else -> genericError
-                    },
-                )
-            }
-        }
-    }
     if (translationReportOpen) {
         TranslationReportDialog(onDismiss = { translationReportOpen = false }) { note ->
             translationReportOpen = false
@@ -485,44 +467,6 @@ private fun LinkButton(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Text(label); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
     }
-}
-
-@Composable
-private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Unit) {
-    var reason by remember { mutableStateOf<String?>(null) }
-    var text by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { EditorialPageHeader(title = stringResource(R.string.report_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                EditorialPanel {
-                    Column(Modifier.padding(horizontal = 12.dp)) {
-                        REPORT_REASONS.forEach { r ->
-                            Row(
-                                Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = reason == r, onClick = null)
-                                Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
-                            }
-                            if (r != REPORT_REASONS.last()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        }
-                    }
-                }
-                OutlinedTextField(
-                    text, { text = it.take(2000) },
-                    label = { Text(stringResource(R.string.report_explanation)) },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = reason != null, onClick = { onSubmit(reason!!, text) }) { Text(stringResource(R.string.report_submit)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable
