@@ -328,7 +328,7 @@ object DraftValidator {
         "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities", "contact_email", "contact_phone", "contact_whatsapp" -> Step.DETAILS
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
-        "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
+        "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type", "region_name", "district_name", "neighborhood", "street_name", "street_type", "street_number", "building_name", "block_name", "entrance", "floor_number", "unit_number", "postal_code", "po_box", "landmark", "landmark_details", "directions", "access_instructions", "address_notes", "formatted_address", "address_language", "plus_code", "what3words_address" -> Step.PLACE
         "latitude", "longitude" -> Step.MAP
         "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy" -> Step.LINKS
         "image_id", "remote_image_url" -> Step.IMAGE
