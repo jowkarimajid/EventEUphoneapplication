@@ -334,4 +334,8 @@
     <string name="language_count">%1$d languages</string>
     <string name="language_follows_device">Follows your Android device language.</string>
     <string name="onboarding_continue">Continue</string>
+
+    <string name="update_report_received_body">Administrators review every proposed correction. Submitting a report does not automatically change the published event.</string>
+    <string name="report_thank_you_body">Thank you for helping keep EventEU accurate, trustworthy and welcoming for everyone.</string>
+    <string name="reporter_contact_private">Reporter contact (private)</string>
 </resources>
