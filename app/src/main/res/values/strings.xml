@@ -29,6 +29,16 @@
     <string name="filter_any">Any</string>
     <string name="apply">Apply</string>
     <string name="clear">Clear filters</string>
+    <string name="scope_header_eyebrow">DISCOVERY · REGION</string>
+    <string name="scope_description">Choose where listings are discovered. This does not change an event's venue address.</string>
+    <string name="scope_current_title">Current discovery scope</string>
+    <string name="scope_not_selected">Not selected</string>
+    <string name="scope_country_step">1. Country</string>
+    <string name="scope_city_step">2. City</string>
+    <string name="language_picker_eyebrow">PREFERENCES</string>
+    <string name="language_picker_subtitle">Choose the language used throughout EventEU.</string>
+    <string name="onboarding_eyebrow">EUROPE · CULTURE · COMMUNITY</string>
+    <string name="publish_step_progress">Step %1$d of %2$d</string>
     <string name="no_scope_title">Where are you exploring?</string>
     <string name="no_scope_hint">Pick a country and, if you like, a city. Its events are saved on your phone so you can browse them offline.</string>
     <string name="offline_banner">You are offline. Showing saved listings.</string>
