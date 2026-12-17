@@ -315,10 +315,9 @@ fun AccountScreen() {
         val word = stringResource(R.string.delete_confirm_word)
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_account)) },
+            title = { EditorialPageHeader(title = stringResource(R.string.delete_account), subtitle = stringResource(R.string.delete_account_text)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.delete_account_text))
                     OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
                 }
             },
@@ -369,8 +368,8 @@ private fun LanguagePickerDialog(
         title = {
             EditorialPageHeader(
                 title = stringResource(R.string.language),
-                eyebrow = "PREFERENCES",
-                subtitle = "Choose the language used throughout EventEU.",
+                eyebrow = stringResource(R.string.language_picker_eyebrow),
+                subtitle = stringResource(R.string.language_picker_subtitle),
             )
         },
         text = {
