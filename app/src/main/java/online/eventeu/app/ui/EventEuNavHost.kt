@@ -71,9 +71,9 @@ import online.eventeu.app.ui.publisher.PublisherScreen
 
 /** The five primary destinations (spec §21.4). */
 enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
-    DISCOVER("discover", R.string.nav_discover, Icons.Outlined.Explore),
+    PUBLISH("publish", R.string.nav_share_events, Icons.Outlined.AddCircleOutline),
     MAP("map", R.string.nav_map, Icons.Outlined.Map),
-    PUBLISH("publish", R.string.nav_publish, Icons.Outlined.AddCircleOutline),
+    DISCOVER("discover", R.string.nav_discover, Icons.Outlined.Explore),
     MINE("mine", R.string.nav_my_listings, Icons.AutoMirrored.Outlined.ListAlt),
     ACCOUNT("account", R.string.nav_account, Icons.Outlined.AccountCircle),
 }
@@ -92,18 +92,7 @@ fun EventEuNavHost(
     Scaffold(
         topBar = {
             when (tab) {
-                null, Tab.MAP -> Unit
-                // The Discover content owns its location-first header; avoid duplicating it here.
-                Tab.DISCOVER -> TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                )
+                null, Tab.MAP, Tab.DISCOVER -> Unit
                 else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
             }
         },
