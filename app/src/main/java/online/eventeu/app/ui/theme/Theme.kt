@@ -234,11 +234,14 @@ fun editorialTypography(family: FontFamily, relaxed: Boolean): Typography {
         lineHeight = lh(line, arabicLine),
         letterSpacing = if (relaxed) 0.sp else spacing.sp,
     )
+    // Editorial serif headlines for Latin scripts; keep Vazirmatn for RTL scripts
+    // because platform serif fonts vary and can render Arabic/Persian inconsistently.
+    val displayFamily = if (relaxed) family else FontFamily.Serif
     return Typography(
-        displaySmall = style(32, FontWeight.SemiBold, 38, 48, -0.25),
-        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.2),
-        headlineMedium = style(24, FontWeight.SemiBold, 30, 38, -0.15),
-        headlineSmall = style(20, FontWeight.SemiBold, 26, 30),
+        displaySmall = style(32, FontWeight.SemiBold, 38, 48, -0.25).copy(fontFamily = displayFamily),
+        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.2).copy(fontFamily = displayFamily),
+        headlineMedium = style(24, FontWeight.SemiBold, 30, 38, -0.15).copy(fontFamily = displayFamily),
+        headlineSmall = style(20, FontWeight.SemiBold, 26, 30).copy(fontFamily = displayFamily),
         titleLarge = style(18, FontWeight.SemiBold, 24, 30),
         titleMedium = style(16, FontWeight.SemiBold, 22, 26),
         titleSmall = style(14, FontWeight.SemiBold, 20, 24, 0.1),
