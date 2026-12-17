@@ -161,6 +161,15 @@ fun PublishScreen(
         return
     }
 
+    if (ui.step == Step.DETAILS) {
+        PublishAdditionalInfoStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+
     Column(Modifier.fillMaxSize()) {
         EditorialStepProgress(
             step = ui.step.ordinal + 1,
@@ -239,22 +248,7 @@ fun PublishScreen(
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
-                Step.DETAILS -> {
-                    Dropdown(
-                        stringResource(R.string.field_event_format),
-                        listOf("", "concert", "festival", "conference", "workshop", "exhibition", "sports", "theatre", "market", "screening", "other"),
-                        d.eventFormat,
-                        { if (it.isBlank()) "—" else it.replaceFirstChar { ch -> ch.uppercase() } },
-                        err["event_format"],
-                    ) { value -> vm.edit { it.copy(eventFormat = value) } }
-                    Field(d.minimumAge, { v -> vm.edit { it.copy(minimumAge = v) } }, stringResource(R.string.field_minimum_age), err["minimum_age"], 3, keyboard = KeyboardType.Number)
-                    Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, stringResource(R.string.field_age_note), maxLength = 1000)
-                    Dropdown(stringResource(R.string.field_indoor_outdoor), listOf("unknown", "indoor", "outdoor", "both"), d.indoorOutdoor, { it }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
-                    Dropdown(stringResource(R.string.field_parking), listOf("unknown", "true", "false"), d.parkingAvailable.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(parkingAvailable = if (v == "unknown") "" else v) } }
-                    Dropdown(stringResource(R.string.field_wheelchair), listOf("unknown", "true", "false"), d.wheelchairAccessible.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(wheelchairAccessible = if (v == "unknown") "" else v) } }
-                    Field(d.publicTransportInfo, { v -> vm.edit { it.copy(publicTransportInfo = v) } }, stringResource(R.string.field_public_transport), maxLength = 2000, minLines = 2)
-                    Field(d.venueFacilities, { v -> vm.edit { it.copy(venueFacilities = v) } }, stringResource(R.string.field_venue_facilities), maxLength = 1500)
-                }
+                Step.DETAILS -> Unit
                 Step.MAP -> MapStep(ui, vm)
                 Step.LINKS -> {
                     Field(d.organizerName, { v -> vm.edit { it.copy(organizerName = v) } }, stringResource(R.string.field_organizer), err["organizer_name"], 200)
