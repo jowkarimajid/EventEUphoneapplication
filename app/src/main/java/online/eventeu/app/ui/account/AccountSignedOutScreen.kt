@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import androidx.compose.ui.res.stringResource
 
