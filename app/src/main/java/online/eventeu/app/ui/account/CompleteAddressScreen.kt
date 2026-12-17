@@ -34,6 +34,7 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.api.PrivateContactInputDto
 import online.eventeu.app.data.resultOf
 
 /**
@@ -51,6 +52,7 @@ fun CompleteAddressScreen(
     val context = LocalContext.current
     val container = (context.applicationContext as EventEuApp).container
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+    val session by container.auth.session.collectAsStateWithLifecycle()
     val adsAllowed = rememberAdsAllowed() && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()
     val scope = rememberCoroutineScope()
 
@@ -91,6 +93,33 @@ fun CompleteAddressScreen(
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+    var phoneVerified by remember { mutableStateOf(false) }
+    var loadingContact by remember { mutableStateOf(false) }
+    var savingContact by remember { mutableStateOf(false) }
+    var contactError by remember { mutableStateOf<String?>(null) }
+    var contactMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(session?.userId) {
+        if (session == null) {
+            firstName = ""
+            lastName = ""
+            phone = ""
+            phoneVerified = false
+            return@LaunchedEffect
+        }
+        loadingContact = true
+        contactError = null
+        resultOf { container.auth.privateContact() }.fold(
+            onSuccess = { contact ->
+                firstName = contact.firstName
+                lastName = contact.lastName
+                phone = contact.phoneE164
+                phoneVerified = contact.phoneVerified
+            },
+            onFailure = { contactError = it.message ?: "Could not load private contact details." },
+        )
+        loadingContact = false
+    }
 
     LaunchedEffect(Unit) {
         val savedSettings = container.settings.settings.first()
@@ -174,9 +203,9 @@ fun CompleteAddressScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Proposal — not saved yet", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text("Venue address is a draft", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     Text(
-                        "The address and private contact API is still being developed. Values entered here stay on this screen and are not uploaded or saved to your account.",
+                        "Structured venue-address fields are not saved yet. Your personal contact details below are loaded from and saved privately to your account.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
@@ -348,15 +377,70 @@ fun CompleteAddressScreen(
 
             AddressSection("6. Personal Account Contact (Private)") {
                 Text(
-                    "Private account information only. It will not be shown on public publisher profiles. Phone verification is not available yet.",
+                    "Private account information only. It is never shown on public publisher profiles. Phone ownership verification is not available yet.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (loadingContact) LinearProgressIndicator(Modifier.fillMaxWidth())
+                contactError?.let { error ->
+                    Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = {
+                        scope.launch {
+                            loadingContact = true
+                            contactError = null
+                            resultOf { container.auth.privateContact() }.fold(
+                                onSuccess = { contact ->
+                                    firstName = contact.firstName
+                                    lastName = contact.lastName
+                                    phone = contact.phoneE164
+                                    phoneVerified = contact.phoneVerified
+                                },
+                                onFailure = { contactError = it.message ?: "Could not load private contact details." },
+                            )
+                            loadingContact = false
+                        }
+                    }, enabled = !loadingContact) { Text("Retry loading contact") }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AddressField("First name", firstName, { firstName = it }, Modifier.weight(1f))
                     AddressField("Last name", lastName, { lastName = it }, Modifier.weight(1f))
                 }
-                AddressField("Phone (E.164 international)", phone, { phone = it }, keyboardType = KeyboardType.Phone, placeholder = "+43 1 555 0192")
+                AddressField("Phone (E.164 international)", phone, { phone = it }, keyboardType = KeyboardType.Phone, placeholder = "+35799123456")
+                Text(
+                    if (phoneVerified) "Phone number verified" else "Phone number not verified",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (phoneVerified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                contactMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            savingContact = true
+                            contactMessage = null
+                            contactError = null
+                            resultOf {
+                                container.auth.updatePrivateContact(
+                                    PrivateContactInputDto(firstName.trim(), lastName.trim(), phone.trim()),
+                                )
+                            }.fold(
+                                onSuccess = { saved ->
+                                    firstName = saved.firstName
+                                    lastName = saved.lastName
+                                    phone = saved.phoneE164
+                                    phoneVerified = saved.phoneVerified
+                                    contactMessage = "Private contact details saved."
+                                },
+                                onFailure = { contactError = it.message ?: "Could not save private contact details." },
+                            )
+                            savingContact = false
+                        }
+                    },
+                    enabled = session != null && !loadingContact && !savingContact && contactError == null,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (savingContact) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text("Save private contact details")
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
