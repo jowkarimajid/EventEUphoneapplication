@@ -1,11 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <string name="brand_tagline">Descubre eventos en toda Europa</string>
     <string name="theme_teal_desc">Elegante, cálido y distinguido</string>
     <string name="theme_ocean_desc">Moderno, tecnológico y enérgico</string>
     <string name="theme_violet_desc">Sereno, natural y editorial</string>
     <string name="theme_sunset_desc">Expresivo, cálido y juvenil</string>
     <string name="theme_berry_desc">Clásico, distinguido y prestigioso</string>
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
     <string name="nav_discover">Descubrir</string>
     <string name="nav_map">Mapa</string>
     <string name="nav_publish">Publicar</string>
