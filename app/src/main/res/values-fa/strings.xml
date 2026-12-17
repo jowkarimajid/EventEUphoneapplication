@@ -234,4 +234,23 @@
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>
     </plurals>
+    <string name="onboarding_welcome">به EventEU خوش آمدید</string>
+    <string name="onboarding_subtitle">رویدادهای فرهنگی، گردهمایی‌های اجتماعی و فرصت‌های عمومی را در سراسر اروپا کشف کنید.</string>
+    <string name="onboarding_continue">ادامه</string>
+    <string name="search_filters_title">جست‌وجو و فیلترها</string>
+    <string name="search_filters_hint">نتایج را بر اساس نوع آگهی، هزینهٔ ورود، شیوهٔ حضور و زبان محدود کنید.</string>
+    <string name="field_listing_type">نوع آگهی</string>
+    <string name="filter_any">همه</string>
+    <string name="apply">اعمال</string>
+    <string name="clear">پاک کردن فیلترها</string>
+    <string name="scope_header_eyebrow">محدودهٔ کشف رویداد</string>
+    <string name="scope_description">محدوده‌ای را برای نمایش آگهی‌ها انتخاب کنید. این انتخاب نشانی محل برگزاری رویداد را تغییر نمی‌دهد.</string>
+    <string name="scope_current_title">محدودهٔ فعلی</string>
+    <string name="scope_not_selected">انتخاب نشده</string>
+    <string name="scope_country_step">۱. کشور</string>
+    <string name="scope_city_step">۲. شهر</string>
+    <string name="language_picker_eyebrow">تنظیمات</string>
+    <string name="language_picker_subtitle">زبان مورد استفاده در EventEU را انتخاب کنید.</string>
+    <string name="onboarding_eyebrow">اروپا · فرهنگ · جامعه</string>
+    <string name="publish_step_progress">مرحلهٔ %1$d از %2$d</string>
 </resources>
