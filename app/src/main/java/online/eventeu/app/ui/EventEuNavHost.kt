@@ -97,12 +97,12 @@ fun EventEuNavHost(
     Scaffold(
         topBar = {
             when (tab) {
-                null, Tab.MAP, Tab.DISCOVER -> Unit
+                null, Tab.MAP, Tab.DISCOVER, Tab.PUBLISH -> Unit
                 else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
             }
         },
         bottomBar = {
-            if (tab != null) {
+            if (tab != null && tab != Tab.PUBLISH) {
                 // Floating five-destination dock from the Luxury Universal handoff.
                 Surface(
                     modifier = Modifier
