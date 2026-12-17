@@ -6,6 +6,7 @@ import online.eventeu.app.data.api.ChangesDto
 import online.eventeu.app.data.api.EventEuApi
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.db.ListingSyncScopeEntity
 import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.db.toEntity
 
@@ -25,13 +26,17 @@ class ApiSyncRemote(private val api: EventEuApi) : SyncRemote {
 data class SyncResult(val bootstrapped: Boolean, val upserts: Int, val deletions: Int, val expiredRemoved: Int)
 
 /**
- * Offline synchronisation (spec §18):
- *  - bootstrap is paginated and scoped to a country (optionally one city);
- *  - incremental sync downloads only changes after the stored cursor;
- *  - each batch is applied in one transaction together with its cursor, so the cursor never
- *    advances past changes that were not stored;
- *  - resync_required triggers a fresh bootstrap;
- *  - expired listings are removed locally even without network.
+ * Offline-first synchronization:
+ *  - each country/city has an independent cursor and retained local cache;
+ *  - the first bootstrap downloads every active, non-expired listing in that scope, page by page;
+ *  - later runs download only country change-feed entries and apply the selected-city filter locally;
+ *  - a listing can belong to multiple retained scopes without one scope deleting another's cache;
+ *  - each change batch and its cursor are committed atomically;
+ *  - resync_required triggers a fresh bootstrap without clearing the visible cache up front;
+ *  - expiry cleanup works offline.
+ *
+ * The backend cursor is per-country. Each city keeps its own cursor into that same ordered feed,
+ * so switching cities never skips changes needed by a previously cached city.
  */
 class SyncEngine(
     private val db: AppDatabase,
@@ -40,44 +45,38 @@ class SyncEngine(
 ) {
     private val listings = db.listings()
     private val states = db.syncState()
+    private val scopeLinks = db.listingSyncScopes()
 
-    /** Sets the offline scope. Changing it discards the previous scope's synced data. */
+    /** Register a scope without discarding any previously downloaded city. */
     suspend fun setScope(country: String, cityId: String?) {
-        val current = states.all()
-        db.withTransaction {
-            for (s in current) {
-                if (s.countryCode != country || s.cityId != cityId) {
-                    listings.deleteSyncedCountry(s.countryCode)
-                    states.delete(s.countryCode)
-                }
-            }
-            if (states.get(country) == null) {
-                states.put(SyncStateEntity(country, cityId, cursor = null, bootstrapComplete = false, lastSyncedAt = 0))
-            }
+        val key = SyncStateEntity.key(country, cityId)
+        if (states.get(key) == null) {
+            states.put(SyncStateEntity(key, country, cityId, cursor = null, bootstrapComplete = false, lastSyncedAt = 0))
         }
     }
 
-    suspend fun sync(country: String, maxBatches: Int = 50): SyncResult {
-        // Expired rows are removed before (so they disappear even if the network fails) and after.
+    suspend fun sync(country: String, cityId: String? = null, maxBatches: Int = 50): SyncResult {
+        setScope(country, cityId)
         val expiredBefore = cleanupExpired()
-        val result = syncOnce(country, maxBatches)
+        val result = syncOnce(country, cityId, maxBatches)
         return result.copy(expiredRemoved = expiredBefore + cleanupExpired())
     }
 
-    private suspend fun syncOnce(country: String, maxBatches: Int): SyncResult {
-        val state = states.get(country) ?: SyncStateEntity(country, null, null, false, 0).also { states.put(it) }
+    private suspend fun syncOnce(country: String, cityId: String?, maxBatches: Int): SyncResult {
+        val key = SyncStateEntity.key(country, cityId)
+        val state = states.get(key) ?: return SyncResult(false, 0, 0, 0)
         if (!state.bootstrapComplete || state.cursor == null) {
             val n = bootstrap(state)
-            val inc = incremental(country, maxBatches)
+            val inc = incremental(state, maxBatches)
             return SyncResult(true, n + inc.first, inc.second, 0)
         }
-        val inc = incremental(country, maxBatches)
+        val inc = incremental(state, maxBatches)
         return if (inc.third) {
-            // Change history no longer covers our cursor: start over.
+            // Keep the previous local cache visible until the replacement snapshot is complete.
             val reset = state.copy(cursor = null, bootstrapComplete = false)
             states.put(reset)
             val n = bootstrap(reset)
-            val again = incremental(country, maxBatches)
+            val again = incremental(reset, maxBatches)
             SyncResult(true, n + again.first, again.second, 0)
         } else {
             SyncResult(false, inc.first, inc.second, 0)
@@ -85,47 +84,54 @@ class SyncEngine(
     }
 
     private suspend fun bootstrap(state: SyncStateEntity): Int {
-        val country = state.countryCode
         val received = HashSet<String>()
         var token: String? = null
         var snapshot: Long? = null
         do {
-            val page = remote.bootstrap(country, state.cityId, token)
+            val page = remote.bootstrap(state.countryCode, state.cityId, token)
             if (snapshot == null) snapshot = page.snapshotCursor
             val now = clock()
-            listings.upsert(page.items.map { it.toEntity(synced = true, now = now, resolveUrl = remote::absoluteUrl) })
+            db.withTransaction {
+                listings.upsert(page.items.map { it.toEntity(synced = true, now = now, resolveUrl = remote::absoluteUrl) })
+                scopeLinks.addAll(page.items.map { ListingSyncScopeEntity(it.id, state.scopeKey) })
+            }
             page.items.mapTo(received) { it.id }
             token = page.nextPageToken
         } while (page.hasMore && !token.isNullOrBlank())
 
-        // Complete: drop local synced rows that are not in the snapshot and store the cursor atomically.
+        // Remove only this scope's stale associations. Rows shared with another downloaded scope survive.
         db.withTransaction {
-            val stale = listings.syncedIds(country).filterNot { it in received }
-            stale.chunked(500).forEach { listings.deleteIds(it) }
+            val stale = scopeLinks.idsForScope(state.scopeKey).filterNot { it in received }
+            stale.chunked(500).forEach { scopeLinks.remove(state.scopeKey, it) }
+            listings.deleteOrphanedSynced()
             states.put(state.copy(cursor = snapshot ?: 0, bootstrapComplete = true, lastSyncedAt = clock()))
         }
         return received.size
     }
 
     /** Returns (upserts, deletions, resyncRequired). */
-    private suspend fun incremental(country: String, maxBatches: Int): Triple<Int, Int, Boolean> {
+    private suspend fun incremental(initialState: SyncStateEntity, maxBatches: Int): Triple<Int, Int, Boolean> {
         var ups = 0
         var dels = 0
+        val key = initialState.scopeKey
         repeat(maxBatches) {
-            val state = states.get(country) ?: return Triple(ups, dels, false)
+            val state = states.get(key) ?: return Triple(ups, dels, false)
             val cursor = state.cursor ?: return Triple(ups, dels, true)
-            val ch = remote.changes(country, cursor)
+            val ch = remote.changes(state.countryCode, cursor)
             if (ch.resyncRequired) return Triple(ups, dels, true)
+
             val now = clock()
             val (inScope, outOfScope) = ch.upserts.partition { it.inScope(state) }
+            val toUnlink = (ch.deletedIds + outOfScope.map { it.id }).distinct()
             db.withTransaction {
-                val toDelete = ch.deletedIds + outOfScope.map { it.id }
-                toDelete.chunked(500).forEach { listings.deleteIds(it) }
+                toUnlink.chunked(500).forEach { scopeLinks.remove(key, it) }
                 listings.upsert(inScope.map { it.toEntity(synced = true, now = now, resolveUrl = remote::absoluteUrl) })
+                scopeLinks.addAll(inScope.map { ListingSyncScopeEntity(it.id, key) })
+                listings.deleteOrphanedSynced()
                 states.put(state.copy(cursor = ch.nextCursor, lastSyncedAt = now))
             }
             ups += inScope.size
-            dels += ch.deletedIds.size + outOfScope.size
+            dels += toUnlink.size
             if (!ch.hasMore || ch.nextCursor == cursor) return Triple(ups, dels, false)
         }
         return Triple(ups, dels, false)
