@@ -72,7 +72,7 @@ fun OnboardingLanguageScreen(onContinue: () -> Unit) {
             )
             EditorialPageHeader(
                 title = stringResource(R.string.onboarding_welcome),
-                eyebrow = "EUROPE · CULTURE · COMMUNITY",
+                eyebrow = stringResource(R.string.onboarding_eyebrow),
                 subtitle = stringResource(R.string.onboarding_subtitle),
             )
             Text(
