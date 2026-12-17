@@ -259,12 +259,12 @@ object DraftValidator {
     /** Which step shows a field, for jumping back to server-side validation errors. */
     fun stepOf(field: String): Step = when (field) {
         "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE
-        "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities" -> Step.DETAILS
+        "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities", "contact_email", "contact_phone", "contact_whatsapp" -> Step.DETAILS
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
         "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
         "latitude", "longitude" -> Step.MAP
-        "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy", "contact_email", "contact_phone", "contact_whatsapp" -> Step.LINKS
+        "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy" -> Step.LINKS
         "image_id", "remote_image_url" -> Step.IMAGE
         else -> Step.PREVIEW
     }
