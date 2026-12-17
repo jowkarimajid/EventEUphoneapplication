@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,7 +83,7 @@ fun PublishMapLocationStep(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = vm::back, modifier = Modifier.height(40.dp)) {
+                        IconButton(onClick = vm::back, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back to Step 4",
@@ -94,7 +95,7 @@ fun PublishMapLocationStep(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(40.dp))
+                        Spacer(Modifier.size(40.dp))
                     }
                     LinearProgressIndicator(
                         progress = { 0.55f },
