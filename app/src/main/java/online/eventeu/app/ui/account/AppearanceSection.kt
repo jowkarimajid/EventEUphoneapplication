@@ -24,19 +24,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import online.eventeu.app.R
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
 import online.eventeu.app.ui.theme.swatch
 
 @Composable
-private fun DarkMode.label(): String = when (this) {
-    DarkMode.SYSTEM -> "System"
-    DarkMode.LIGHT -> "Light"
-    DarkMode.DARK -> "Dark"
-}
+private fun DarkMode.label(): String = stringResource(
+    when (this) {
+        DarkMode.SYSTEM -> R.string.mode_system
+        DarkMode.LIGHT -> R.string.mode_light
+        DarkMode.DARK -> R.string.mode_dark
+    },
+)
 
 /** Five named EventEU palettes plus Light / Dark / System. Persisted IDs remain backward compatible. */
 @Composable
@@ -47,8 +51,8 @@ fun AppearanceSection(
     onDarkMode: (DarkMode) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Appearance", style = MaterialTheme.typography.titleMedium)
-        Text("Colour palette", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.color_theme))
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -72,7 +76,7 @@ fun AppearanceSection(
                             .background(theme.swatch(), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.White)
+                        if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White)
                     }
                     Text(
                         theme.displayName,
@@ -84,7 +88,7 @@ fun AppearanceSection(
                 }
             }
         }
-        Text("Appearance mode", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.mode))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             val modes = listOf(DarkMode.LIGHT, DarkMode.DARK, DarkMode.SYSTEM)
             modes.forEachIndexed { i, mode ->
