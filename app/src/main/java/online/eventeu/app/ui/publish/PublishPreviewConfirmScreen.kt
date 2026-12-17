@@ -34,9 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.isSystemInDarkTheme
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ui.components.ListingImage
@@ -78,7 +80,7 @@ fun PublishPreviewConfirmScreen(
         androidx.compose.ui.res.stringResource(attendanceLabel(draft.attendanceType)),
         draft.organizerName.takeIf { it.isNotBlank() }?.let { "Published by $it" },
     ).filterNotNull().joinToString(" · ")
-    val successColor = MaterialTheme.colorScheme.tertiary
+    val successColor = if (isSystemInDarkTheme()) Color(0xFF55967A) else Color(0xFF2E7D5B)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -224,7 +226,7 @@ fun PublishPreviewConfirmScreen(
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(ui.submitError ?: "The listing could not be published. Please try again.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                             ui.serverErrors.forEach { (field, message) ->
-                                TextButton(onClick = { vm.goTo(DraftValidator.stepOf(field)) }) { Text("$" + field + ": " + message) }
+                                TextButton(onClick = { vm.goTo(DraftValidator.stepOf(field)) }) { Text(field + ": " + message) }
                             }
                         }
                     }
