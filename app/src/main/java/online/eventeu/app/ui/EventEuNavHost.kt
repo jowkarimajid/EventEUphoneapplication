@@ -217,6 +217,8 @@ fun EventEuNavHost(
             ) { e ->
                 MapScreen(
                     onOpen = { nav.navigate("detail/$it") },
+                    onOpenScope = { nav.navigate("geographic-scope") },
+                    onOpenFilters = { nav.switchTab(Tab.DISCOVER.route) },
                     focusLat = e.arguments?.getString("lat")?.toDoubleOrNull(),
                     focusLng = e.arguments?.getString("lng")?.toDoubleOrNull(),
                 )
