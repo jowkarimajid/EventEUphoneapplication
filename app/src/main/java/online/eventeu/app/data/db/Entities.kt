@@ -1,5 +1,6 @@
 package online.eventeu.app.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -60,6 +61,25 @@ data class ListingEntity(
     val cachedAt: Long,
     /** Public profile ID of an ordinary publisher (null for EventEU listings and old cache rows). */
     val publisherId: String? = null,
+    @ColumnInfo(defaultValue = "''") val eventFormat: String = "",
+    val minimumAge: Int? = null,
+    @ColumnInfo(defaultValue = "''") val ageRestrictionNote: String = "",
+    @ColumnInfo(defaultValue = "'unknown'") val indoorOutdoor: String = "unknown",
+    val parkingAvailable: Boolean? = null,
+    val wheelchairAccessible: Boolean? = null,
+    @ColumnInfo(defaultValue = "''") val publicTransportInfo: String = "",
+    @ColumnInfo(defaultValue = "''") val venueFacilities: String = "",
+    val doorTime: Long? = null,
+    @ColumnInfo(defaultValue = "'unknown'") val salesStatus: String = "unknown",
+    @ColumnInfo(defaultValue = "''") val refundPolicy: String = "",
+    val contactEmail: String? = null,
+    val contactPhone: String? = null,
+    val contactWhatsApp: String? = null,
+    @ColumnInfo(defaultValue = "''") val remoteImageUrl: String = "",
+    @ColumnInfo(defaultValue = "''") val remoteImageAltText: String = "",
+    @ColumnInfo(defaultValue = "''") val remoteImageCaption: String = "",
+    @ColumnInfo(defaultValue = "''") val imageAltText: String = "",
+    @ColumnInfo(defaultValue = "''") val imageCaption: String = "",
 ) {
     val isAdminPublished get() = creatorType == "admin"
 }

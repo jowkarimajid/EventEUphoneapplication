@@ -68,6 +68,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -164,7 +166,9 @@ private fun DetailBody(
     ) {
         // Final design: a listing without an image shows no placeholder box at all.
         if (l.imageUrl != null) {
-            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large))
+            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
+            val imageCaption = l.imageCaption.ifBlank { l.remoteImageCaption }
+            if (imageCaption.isNotBlank()) Text(imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -236,6 +240,23 @@ private fun DetailBody(
             }
         }
 
+        if (l.eventFormat.isNotBlank() || l.minimumAge != null || l.ageRestrictionNote.isNotBlank() ||
+            l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
+            l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.event_details), style = MaterialTheme.typography.titleMedium)
+                if (l.eventFormat.isNotBlank()) Text(stringResource(R.string.field_event_format) + ": " + l.eventFormat)
+                if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
+                if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
+                if (l.doorTime != null) Text(stringResource(R.string.field_door_time) + ": " + runCatching { java.time.Instant.ofEpochMilli(l.doorTime).atZone(java.time.ZoneId.of(l.timezone)).toLocalTime().toString() }.getOrDefault(""))
+                if (l.indoorOutdoor != "unknown") Text(stringResource(R.string.field_indoor_outdoor) + ": " + l.indoorOutdoor)
+                l.parkingAvailable?.let { Text(stringResource(R.string.field_parking) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
+                l.wheelchairAccessible?.let { Text(stringResource(R.string.field_wheelchair) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
+                if (l.publicTransportInfo.isNotBlank()) Text(l.publicTransportInfo)
+                if (l.venueFacilities.isNotBlank()) Text(stringResource(R.string.field_venue_facilities) + ": " + l.venueFacilities)
+            }
+        }
+
         TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,6 +267,17 @@ private fun DetailBody(
         if (l.tags.isNotBlank()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 l.tags.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { StatusBadge("#$it", BadgeTone.NEUTRAL) }
+            }
+        }
+
+        if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.event_contact_and_tickets), style = MaterialTheme.typography.titleMedium)
+                if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
+                if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
+                l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
+                l.contactPhone?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
+                l.contactWhatsApp?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
             }
         }
 

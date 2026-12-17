@@ -43,6 +43,25 @@ data class Draft(
     val websiteUrl: String = "",
     val registrationUrl: String = "",
     val ticketUrl: String = "",
+    val eventFormat: String = "",
+    val minimumAge: String = "",
+    val ageRestrictionNote: String = "",
+    val indoorOutdoor: String = "unknown",
+    val parkingAvailable: String = "",
+    val wheelchairAccessible: String = "",
+    val publicTransportInfo: String = "",
+    val venueFacilities: String = "",
+    val doorTime: LocalTime? = null,
+    val salesStatus: String = "unknown",
+    val refundPolicy: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = "",
+    val contactWhatsApp: String = "",
+    val remoteImageUrl: String = "",
+    val remoteImageAltText: String = "",
+    val remoteImageCaption: String = "",
+    val imageAltText: String = "",
+    val imageCaption: String = "",
     val tags: String = "",
     val imageId: String? = null,
     val imageUrl: String? = null,
@@ -83,6 +102,28 @@ data class Draft(
         registrationUrl = registrationUrl.trim().ifBlank { null },
         ticketUrl = ticketUrl.trim().ifBlank { null },
         organizerName = organizerName.trim().ifBlank { null },
+        eventFormat = eventFormat.trim(),
+        minimumAge = minimumAge.trim().toIntOrNull(),
+        ageRestrictionNote = ageRestrictionNote.trim(),
+        indoorOutdoor = indoorOutdoor,
+        parkingAvailable = when (parkingAvailable) { "true" -> true; "false" -> false; else -> null },
+        wheelchairAccessible = when (wheelchairAccessible) { "true" -> true; "false" -> false; else -> null },
+        publicTransportInfo = publicTransportInfo.trim(),
+        venueFacilities = venueFacilities.split(",").map { it.trim() }.filter { it.isNotBlank() },
+        doorTime = if (hasDates && startDate != null && doorTime != null) {
+            startDate.atTime(doorTime).atZone(ZoneId.of(timezone)).toInstant().toString()
+        } else null,
+        salesStatus = salesStatus,
+        refundPolicy = refundPolicy.trim(),
+        contactEmail = contactEmail.trim().ifBlank { null },
+        contactPhone = contactPhone.trim().ifBlank { null },
+        contactWhatsApp = contactWhatsApp.trim().ifBlank { null },
+        remoteImageUrl = remoteImageUrl.trim().ifBlank { null },
+        remoteImageAltText = remoteImageAltText.trim().ifBlank { null },
+        remoteImageCaption = remoteImageCaption.trim().ifBlank { null },
+        imageAltText = imageAltText.trim().ifBlank { null },
+        imageCaption = imageCaption.trim().ifBlank { null },
+        eventDetailsPresent = true,
         languageCode = languageCode,
         imageId = imageId,
         removeImage = if (removeImage) true else null,
@@ -122,6 +163,25 @@ data class Draft(
                 attendanceType = l.attendanceType,
                 admissionType = l.admissionType,
                 organizerName = l.organizerName.orEmpty(),
+                eventFormat = l.eventFormat,
+                minimumAge = l.minimumAge?.toString().orEmpty(),
+                ageRestrictionNote = l.ageRestrictionNote,
+                indoorOutdoor = l.indoorOutdoor,
+                parkingAvailable = l.parkingAvailable?.toString().orEmpty(),
+                wheelchairAccessible = l.wheelchairAccessible?.toString().orEmpty(),
+                publicTransportInfo = l.publicTransportInfo,
+                venueFacilities = l.venueFacilities.joinToString(", "),
+                doorTime = parseTime(l.doorTime)?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() },
+                salesStatus = l.salesStatus,
+                refundPolicy = l.refundPolicy,
+                contactEmail = l.contactEmail.orEmpty(),
+                contactPhone = l.contactPhone.orEmpty(),
+                contactWhatsApp = l.contactWhatsApp.orEmpty(),
+                remoteImageUrl = l.remoteImageUrl,
+                remoteImageAltText = l.remoteImageAltText,
+                remoteImageCaption = l.remoteImageCaption,
+                imageAltText = l.image?.altText.orEmpty(),
+                imageCaption = l.image?.caption.orEmpty(),
                 websiteUrl = l.websiteUrl.orEmpty(),
                 registrationUrl = l.registrationUrl.orEmpty(),
                 ticketUrl = l.ticketUrl.orEmpty(),
@@ -136,10 +196,10 @@ data class Draft(
 /** Client-side validation errors. The backend validates everything again (spec §5.2). */
 enum class DraftError {
     REQUIRED, TITLE_LENGTH, DESCRIPTION_LENGTH, END_BEFORE_START, START_IN_PAST, TOO_FAR_AHEAD,
-    INVALID_URL, INVALID_TIMEZONE, EXPIRY_REQUIRED,
+    INVALID_URL, INVALID_TIMEZONE, EXPIRY_REQUIRED, INVALID_AGE,
 }
 
-enum class Step { TYPE, TEXT, DATE, PLACE, MAP, LINKS, IMAGE, PREVIEW }
+enum class Step { TYPE, TEXT, DATE, PLACE, DETAILS, MAP, LINKS, IMAGE, PREVIEW }
 
 object DraftValidator {
     fun validate(d: Draft, step: Step?, now: Instant, maxFutureDays: Int, expiryChoices: List<Int>): Map<String, DraftError> {
@@ -173,6 +233,11 @@ object DraftValidator {
             if (d.countryCode.isBlank()) e["country_code"] = DraftError.REQUIRED
             if (d.attendanceType != "online" && d.cityId.isBlank()) e["city_id"] = DraftError.REQUIRED
         }
+        if (on(Step.DETAILS)) {
+            val age = d.minimumAge.toIntOrNull()
+            if (d.minimumAge.isNotBlank() && (age == null || age !in 0..120)) e["minimum_age"] = DraftError.INVALID_AGE
+        }
+        if (on(Step.IMAGE) && d.remoteImageUrl.isNotBlank() && !isWebUrl(d.remoteImageUrl.trim())) e["remote_image_url"] = DraftError.INVALID_URL
         if (on(Step.LINKS)) {
             listOf("website_url" to d.websiteUrl, "registration_url" to d.registrationUrl, "ticket_url" to d.ticketUrl)
                 .forEach { (k, v) -> if (v.isNotBlank() && !isWebUrl(v.trim())) e[k] = DraftError.INVALID_URL }
@@ -191,13 +256,14 @@ object DraftValidator {
 
     /** Which step shows a field, for jumping back to server-side validation errors. */
     fun stepOf(field: String): Step = when (field) {
-        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE
+        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name", "event_format" -> Step.TYPE
         "title", "description", "language_code", "tags" -> Step.TEXT
-        "start_at", "end_at", "timezone", "expiry_days" -> Step.DATE
+        "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
         "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
+        "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities" -> Step.DETAILS
         "latitude", "longitude" -> Step.MAP
-        "website_url", "registration_url", "ticket_url", "organizer_name" -> Step.LINKS
-        "image_id" -> Step.IMAGE
+        "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy", "contact_email", "contact_phone", "contact_whatsapp" -> Step.LINKS
+        "image_id", "remote_image_url" -> Step.IMAGE
         else -> Step.PREVIEW
     }
 }

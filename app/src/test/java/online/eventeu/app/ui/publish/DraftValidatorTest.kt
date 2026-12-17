@@ -90,6 +90,31 @@ class DraftValidatorTest {
     }
 
     @Test
+    fun `door time is converted using the event timezone`() {
+        val d = valid.copy(doorTime = LocalTime.of(18, 30))
+        assertEquals("2027-01-10T16:30:00Z", d.toInput().doorTime)
+    }
+
+    @Test
+    fun `minimum age is limited to zero through 120`() {
+        assertTrue(errors(valid.copy(minimumAge = "18")).isEmpty())
+        assertEquals(DraftError.INVALID_AGE, errors(valid.copy(minimumAge = "121"))["minimum_age"])
+        assertEquals(DraftError.INVALID_AGE, errors(valid.copy(minimumAge = "adult"))["minimum_age"])
+    }
+
+    @Test
+    fun `remote poster URL must use HTTP or HTTPS`() {
+        assertEquals(DraftError.INVALID_URL, errors(valid.copy(remoteImageUrl = "javascript:alert(1)"))["remote_image_url"])
+        assertTrue(errors(valid.copy(remoteImageUrl = "https://images.example.com/poster.jpg")).isEmpty())
+    }
+
+    @Test
+    fun `event details payload is explicitly marked complete and format errors return to type step`() {
+        assertTrue(valid.toInput().eventDetailsPresent)
+        assertEquals(Step.TYPE, DraftValidator.stepOf("event_format"))
+    }
+
+    @Test
     fun `tags are normalised and limited to ten`() {
         val d = valid.copy(tags = "Jazz, #live , jazz, a,b,c,d,e,f,g,h,i")
         val tags = d.tagList()
