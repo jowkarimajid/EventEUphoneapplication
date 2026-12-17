@@ -140,6 +140,8 @@ fun AccountScreen() {
     var pickScope by remember { mutableStateOf(false) }
     var languagePickerOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var previewProfile by remember { mutableStateOf(false) }
+    var offlineGalleryOpen by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
     var websiteUrl by remember { mutableStateOf("") }
@@ -233,136 +235,112 @@ fun AccountScreen() {
             },
         )
     } else {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            EditorialPageHeader(title = stringResource(R.string.nav_account))
-            val s = session!!
-            EditorialPanel {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    EditorialSectionHeader(
-                        title = stringResource(R.string.public_profile),
-                        subtitle = stringResource(R.string.public_profile_hint),
-                    )
-                    if (profileLoading) {
-                        Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
-                    }
-                    profileLoadError?.let {
-                        Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(enabled = !profileLoading, onClick = {
-                            scope.launch { loadProfile(s.displayName) }
-                        }) { Text(stringResource(R.string.profile_retry)) }
-                    }
-                    val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
-                    if (profileNeedsCompletion) {
-                        Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                    val nameInvalid = displayName.trim().length !in 2..80
-                    OutlinedTextField(
-                        displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
-                        isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
-                        singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                    val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
-                    OutlinedTextField(
-                        websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
-                        isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
-                        singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    )
-                    Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
-                        scope.launch {
-                            savingProfile = true
-                            try {
-                                message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
-                                    .fold(
-                                        { profileExists = true; saved },
-                                        { it.message ?: generic },
-                                    )
-                            } finally {
-                                savingProfile = false
-                            }
-                        }
-                    }) { Text(stringResource(R.string.save)) }
-                    message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                }
-            }
-
-        HorizontalDivider()
-        EditorialSectionHeader(title = stringResource(R.string.offline_area))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" }, Modifier.weight(1f))
-            TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
-        }
-        OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
-
-        HorizontalDivider()
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (currentLanguage.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(currentLanguage),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val signedIn = session!!
+        AccountSignedInScreen(
+            email = signedIn.email,
+            displayName = displayName,
+            bio = bio,
+            websiteUrl = websiteUrl,
+            geographicScopeLabel = listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" },
+            languageLabel = if (currentLanguage.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(currentLanguage),
+            themeLabel = ColorTheme.fromId(settings?.colorTheme).displayName,
+            autoTranslate = settings?.autoTranslate ?: true,
+            profileLoading = profileLoading,
+            profileLoadError = profileLoadError,
+            savingProfile = savingProfile,
+            message = message,
+            adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
+            appearanceExpanded = appearanceExpanded,
+            appearanceContent = {
+                AppearanceSection(
+                    colorTheme = ColorTheme.fromId(settings?.colorTheme),
+                    darkMode = DarkMode.fromId(settings?.darkMode),
+                    onColorTheme = { theme -> scope.launch { c.settings.setColorTheme(theme.id) } },
+                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) },
                 )
-            }
-            OutlinedButton(onClick = { languagePickerOpen = true }) { Text(stringResource(R.string.change)) }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.auto_translate))
-                Text(stringResource(R.string.auto_translate_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Switch(checked = settings?.autoTranslate ?: true, onCheckedChange = { v -> scope.launch { c.settings.setAutoTranslate(v) } })
-        }
-
-        HorizontalDivider()
-        EditorialSectionHeader(title = stringResource(R.string.appearance))
-        AppearanceSection(
-            colorTheme = ColorTheme.fromId(settings?.colorTheme),
-            darkMode = DarkMode.fromId(settings?.darkMode),
-            onColorTheme = { t -> scope.launch { c.settings.setColorTheme(t.id) } },
-            onDarkMode = { m -> scope.launch { c.settings.setDarkMode(m.id) } },
-        )
-        HorizontalDivider()
-        if (canRequestAds && activity != null) {
-            AdFreeSection(
-                adFreeUntil = settings?.adFreeUntil ?: 0L,
-                watching = watching,
-                onWatch = {
-                    watching = true
-                    c.rewardedAds.loadAndShow(
-                        activity,
-                        onReward = {
-                            scope.launch {
-                                val now = System.currentTimeMillis()
-                                c.settings.setAdFreeUntil(AdPolicy.extendAdFree(settings?.adFreeUntil ?: 0L, now))
-                            }
+            },
+            onDisplayNameChange = { displayName = it.take(80) },
+            onBioChange = { bio = it.take(1000) },
+            onWebsiteChange = { websiteUrl = it.take(500) },
+            onSaveProfile = {
+                val nameValid = displayName.trim().length in 2..80
+                val websiteValid = websiteUrl.isBlank() || DraftValidator.isWebUrl(websiteUrl.trim())
+                if (nameValid && websiteValid && !savingProfile && !profileLoading && profileLoadError == null) {
+                    scope.launch {
+                        savingProfile = true
+                        try {
+                            message = resultOf {
+                                c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim()))
+                            }.fold(
+                                { profileExists = true; saved },
+                                { it.message ?: generic },
+                            )
+                        } finally {
+                            savingProfile = false
+                        }
+                    }
+                } else {
+                    message = if (!nameValid) stringResource(R.string.error_display_name) else stringResource(R.string.error_url)
+                }
+            },
+            onPreviewProfile = { previewProfile = true },
+            onSignOut = { scope.launch { c.auth.signOut(ctx) } },
+            onOpenGeographicScope = { pickScope = true },
+            onSyncOfflineData = { SyncWorker.syncNow(ctx) },
+            onOpenLanguage = { languagePickerOpen = true },
+            onAutoTranslateChange = { value -> scope.launch { c.settings.setAutoTranslate(value) } },
+            onOpenAppearance = { appearanceExpanded = !appearanceExpanded },
+            onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
+            onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
+            onOpenFutureAddress = { openUrl(ctx, "https://github.com/jowkarimajid/EventEUbackend/pull/20") },
+            onOpenOfflineErrors = { offlineGalleryOpen = true },
+            onDeleteAccount = { confirmDelete = true },
+            extraAccountContent = {
+                if (canRequestAds && activity != null) {
+                    AdFreeSection(
+                        adFreeUntil = settings?.adFreeUntil ?: 0L,
+                        watching = watching,
+                        onWatch = {
+                            watching = true
+                            c.rewardedAds.loadAndShow(
+                                activity,
+                                onReward = {
+                                    scope.launch {
+                                        val now = System.currentTimeMillis()
+                                        c.settings.setAdFreeUntil(AdPolicy.extendAdFree(settings?.adFreeUntil ?: 0L, now))
+                                    }
+                                },
+                                onUnavailable = { message = unavailable },
+                                onFinished = { watching = false },
+                            )
                         },
-                        onUnavailable = { message = unavailable },
-                        onFinished = { watching = false },
                     )
-                },
-            )
-        }
-        if (privacyRequired && activity != null) {
-            OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
-        }
+                }
+                if (privacyRequired && activity != null) {
+                    OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) {
+                        Text(stringResource(R.string.privacy_settings))
+                    }
+                }
+            },
+        )
+    }
 
-        HorizontalDivider()
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
-        if (session != null) {
-            OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
-            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
-        }
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    if (previewProfile) {
+        AlertDialog(
+            onDismissRequest = { previewProfile = false },
+            title = { Text(displayName.ifBlank { stringResource(R.string.public_profile) }) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (bio.isNotBlank()) Text(bio)
+                    if (websiteUrl.isNotBlank()) Text(websiteUrl, color = MaterialTheme.colorScheme.primary)
+                    if (bio.isBlank() && websiteUrl.isBlank()) Text(stringResource(R.string.public_profile_hint))
+                }
+            },
+            confirmButton = { TextButton(onClick = { previewProfile = false }) { Text(stringResource(R.string.close)) } },
+        )
+    }
+    if (offlineGalleryOpen) {
+        OfflineErrorStatesDialog(onDismiss = { offlineGalleryOpen = false })
     }
 
     if (pickScope) {
