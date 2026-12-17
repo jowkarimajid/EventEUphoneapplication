@@ -31,6 +31,7 @@ import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.localName
+import kotlinx.coroutines.flow.first
 
 /**
  * Full-screen scope editor backed by the existing reference API and Room cache.
@@ -60,13 +61,16 @@ fun GeographicScopeScreen(
     var loadingCountries by remember { mutableStateOf(true) }
     var loadingCities by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var savedCityId by remember { mutableStateOf(initialCityId) }
 
     LaunchedEffect(Unit) {
+        val savedSettings = container.settings.settings.first()
+        savedCityId = initialCityId ?: savedSettings.cityId
         val result = resultOf { container.reference.countries() }
         countries = result.getOrDefault(emptyList())
         error = result.isFailure
         loadingCountries = false
-        val savedCode = initialCountryCode ?: settings?.country
+        val savedCode = initialCountryCode ?: savedSettings.country
         selectedCountry = countries.firstOrNull { it.code == savedCode }
             ?: countries.firstOrNull { it.code.equals("AT", true) }
             ?: countries.firstOrNull()
@@ -78,7 +82,6 @@ fun GeographicScopeScreen(
         val result = resultOf { container.reference.cities(country.code) }
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) error = true
-        val savedCityId = initialCityId ?: settings?.cityId
         selectedCity = cities.firstOrNull { it.id == savedCityId }
             ?: if (savedCityId == null) cities.firstOrNull { it.name.equals("Vienna", true) } ?: cities.firstOrNull() else null
         loadingCities = false
