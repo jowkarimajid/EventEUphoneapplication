@@ -35,6 +35,10 @@ enum class QuickFilter { ALL, TODAY, WEEKEND, FREE, GATHERINGS, ANNOUNCEMENTS }
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
     val categoryId: String? = null,
+    val listingType: String? = null,
+    val admissionType: String? = null,
+    val attendanceType: String? = null,
+    val languageCode: String? = null,
     val sort: SortOrder = SortOrder.UPCOMING,
     val text: String = "",
 )
@@ -85,11 +89,14 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         country = s?.country,
         cityId = s?.cityId,
         categoryId = categoryId,
-        listingType = when (quick) {
+        listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
             QuickFilter.ANNOUNCEMENTS -> "announcement"
             else -> null
         },
+        admissionType = admissionType,
+        attendanceType = attendanceType,
+        languageCode = languageCode,
         freeOnly = quick == QuickFilter.FREE,
         window = when (quick) {
             QuickFilter.TODAY -> DateWindow.TODAY
@@ -101,33 +108,62 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
-        if (text.length < 2 || !isOnline) {
+        val ui = _ui.value
+        val hasFilters = ui.quick != QuickFilter.ALL || ui.categoryId != null ||
+            ui.listingType != null || ui.admissionType != null ||
+            ui.attendanceType != null || ui.languageCode != null
+        if (!isOnline || (text.length < 2 && !hasFilters)) {
             _remote.value = null
             return
         }
         val s = settings.value
-        val ui = _ui.value
+        val filter = ui.toFilter(s)
         _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
-                    q = text,
+                    q = text.takeIf { it.length >= 2 },
                     country = s?.country,
                     city = s?.cityId,
                     category = ui.categoryId,
-                    type = ui.toFilter(s).listingType,
-                    free = ui.quick == QuickFilter.FREE,
-                    `when` = when (ui.quick) { QuickFilter.TODAY -> "today"; QuickFilter.WEEKEND -> "weekend"; else -> null },
+                    type = filter.listingType,
+                    admission = ui.admissionType,
+                    attendance = ui.attendanceType,
+                    language = ui.languageCode,
+                    free = ui.quick == QuickFilter.FREE || ui.admissionType == "free",
+                    `when` = when (ui.quick) {
+                        QuickFilter.TODAY -> "today"
+                        QuickFilter.WEEKEND -> "weekend"
+                        else -> null
+                    },
+                    sort = if (ui.sort == SortOrder.NEWEST) "newest" else "upcoming",
                     timezone = ZoneId.systemDefault().id,
                     limit = 50,
                 ),
             )
-        }.getOrNull() // offline or failing search falls back to local results
+        }.getOrNull() // offline or failed requests fall back to the local SQL filter
     }
 
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
+
+    fun applyAdvancedFilters(
+        listingType: String?,
+        admissionType: String?,
+        attendanceType: String?,
+        languageCode: String?,
+    ) = _ui.update {
+        it.copy(
+            listingType = listingType,
+            admissionType = admissionType,
+            attendanceType = attendanceType,
+            languageCode = languageCode,
+            quick = if (admissionType == "free" && it.quick == QuickFilter.ALL) QuickFilter.ALL else it.quick,
+        )
+    }
+
+    fun clearAdvancedFilters() = applyAdvancedFilters(null, null, null, null)
 
     private var syncJob: kotlinx.coroutines.Job? = null
 
