@@ -70,17 +70,17 @@ fun ScopePickerDialog(
         title = {
             EditorialPageHeader(
                 title = stringResource(if (country == null) R.string.choose_country else R.string.choose_city),
-                eyebrow = "DISCOVER · REGION",
-                subtitle = "Choose where listings are discovered. This does not change an event's venue address.",
+                eyebrow = stringResource(R.string.scope_header_eyebrow),
+                subtitle = stringResource(R.string.scope_description),
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 EditorialPanel {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("CURRENT DISCOVERY SCOPE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.scope_current_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text(
-                            listOfNotNull(currentScope?.cityName, currentScope?.countryName).joinToString(", ").ifBlank { "Not selected" },
+                            listOfNotNull(currentScope?.cityName, currentScope?.countryName).joinToString(", ").ifBlank { stringResource(R.string.scope_not_selected) },
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -97,7 +97,7 @@ fun ScopePickerDialog(
                     error -> Text(stringResource(R.string.error_network), Modifier.padding(top = 12.dp))
                     country == null && countries == null -> CircularProgressIndicator(Modifier.padding(16.dp))
                     country == null -> {
-                        EditorialSectionHeader(title = "1. Country")
+                        EditorialSectionHeader(title = stringResource(R.string.scope_country_step))
                         LazyColumn(Modifier.heightIn(max = 400.dp)) {
                         items(countries!!.filter { q.isEmpty() || it.localName().lowercase().contains(q) || it.name.lowercase().contains(q) }, key = { it.code }) { c ->
                             Row(c.localName()) { country = c }
@@ -106,7 +106,7 @@ fun ScopePickerDialog(
                     }
                     cities == null -> CircularProgressIndicator(Modifier.padding(16.dp))
                     else -> {
-                        EditorialSectionHeader(title = "2. City")
+                        EditorialSectionHeader(title = stringResource(R.string.scope_city_step))
                         LazyColumn(Modifier.heightIn(max = 400.dp)) {
                             item { Row(stringResource(R.string.all_cities)) { onPicked(country!!, null) } }
                             items(cities!!.filter { q.isEmpty() || it.name.lowercase().contains(q) }, key = { it.id }) { city ->
