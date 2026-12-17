@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">اكتشف الفعاليات في أنحاء أوروبا</string>
+    <string name="theme_teal_desc">أنيق ودافئ وموثوق</string>
+    <string name="theme_ocean_desc">عصري وتقني وحيوي</string>
+    <string name="theme_violet_desc">هادئ وطبيعي وتحريري</string>
+    <string name="theme_sunset_desc">معبر ودافئ وشبابي</string>
+    <string name="theme_berry_desc">كلاسيكي ومتميز وراقٍ</string>
     <string name="nav_discover">استكشاف</string>
     <string name="nav_map">الخريطة</string>
     <string name="nav_publish">نشر</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">لا يتوفر فيديو الآن. حاول لاحقًا.</string>
     <string name="appearance">المظهر</string>
     <string name="color_theme">سمة الألوان</string>
-    <string name="theme_teal">EventEU أزرق مخضر</string>
-    <string name="theme_ocean">أزرق المحيط</string>
-    <string name="theme_violet">بنفسجي الليل</string>
-    <string name="theme_sunset">برتقالي الغروب</string>
-    <string name="theme_berry">وردي التوت</string>
+    <string name="theme_teal">ذهبي السبج</string>
+    <string name="theme_ocean">أزرق منتصف الليل</string>
+    <string name="theme_violet">العاج والغابة</string>
+    <string name="theme_sunset">ألوان الغروب</string>
+    <string name="theme_berry">هيبة الزمرد</string>
     <string name="mode">الوضع</string>
     <string name="mode_light">فاتح</string>
     <string name="mode_dark">داكن</string>

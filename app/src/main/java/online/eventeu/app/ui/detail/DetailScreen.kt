@@ -107,12 +107,17 @@ fun DetailScreen(
     val snackbar = remember { SnackbarHostState() }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.detail_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
                 },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                ),
                 actions = {
                     val l = listing
                     if (l != null) {
@@ -186,7 +191,7 @@ private fun DetailBody(
                 if (l.isAdminPublished) StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
                 StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
             }
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Text(title, style = MaterialTheme.typography.headlineLarge)
         }
 
         // Key facts card: when, where, who.

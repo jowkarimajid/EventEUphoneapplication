@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">Descubra eventos por toda a Europa</string>
+    <string name="theme_teal_desc">Elegante, acolhedor e marcante</string>
+    <string name="theme_ocean_desc">Moderno, tecnológico e energético</string>
+    <string name="theme_violet_desc">Calmo, natural e editorial</string>
+    <string name="theme_sunset_desc">Expressivo, acolhedor e jovem</string>
+    <string name="theme_berry_desc">Clássico, distinto e prestigioso</string>
     <string name="nav_discover">Descobrir</string>
     <string name="nav_map">Mapa</string>
     <string name="nav_publish">Publicar</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">Nenhum vídeo disponível agora. Tente mais tarde.</string>
     <string name="appearance">Aparência</string>
     <string name="color_theme">Tema de cores</string>
-    <string name="theme_teal">Azul-petróleo EventEU</string>
-    <string name="theme_ocean">Azul oceano</string>
-    <string name="theme_violet">Violeta noite</string>
-    <string name="theme_sunset">Laranja pôr do sol</string>
-    <string name="theme_berry">Rosa frutas vermelhas</string>
+    <string name="theme_teal">Ouro obsidiana</string>
+    <string name="theme_ocean">Azul meia-noite elétrico</string>
+    <string name="theme_violet">Marfim e floresta</string>
+    <string name="theme_sunset">Pôr do sol vibrante</string>
+    <string name="theme_berry">Prestígio esmeralda</string>
     <string name="mode">Modo</string>
     <string name="mode_light">Claro</string>
     <string name="mode_dark">Escuro</string>

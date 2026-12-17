@@ -1,7 +1,7 @@
 package online.eventeu.app.ui.account
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,13 +9,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -25,12 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import online.eventeu.app.R
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
+import online.eventeu.app.ui.theme.colorSchemeFor
 import online.eventeu.app.ui.theme.swatch
 
 @Composable
@@ -45,6 +47,17 @@ fun ColorTheme.label(): String = stringResource(
 )
 
 @Composable
+private fun ColorTheme.description(): String = stringResource(
+    when (this) {
+        ColorTheme.TEAL -> R.string.theme_teal_desc
+        ColorTheme.OCEAN -> R.string.theme_ocean_desc
+        ColorTheme.VIOLET -> R.string.theme_violet_desc
+        ColorTheme.SUNSET -> R.string.theme_sunset_desc
+        ColorTheme.BERRY -> R.string.theme_berry_desc
+    },
+)
+
+@Composable
 private fun DarkMode.label(): String = stringResource(
     when (this) {
         DarkMode.SYSTEM -> R.string.mode_system
@@ -53,7 +66,7 @@ private fun DarkMode.label(): String = stringResource(
     },
 )
 
-/** Color theme swatches plus light / dark / system mode. Only colors change, never content. */
+/** Five Luxury Universal palettes. Existing preference IDs remain unchanged for upgrade safety. */
 @Composable
 fun AppearanceSection(
     colorTheme: ColorTheme,
@@ -62,44 +75,63 @@ fun AppearanceSection(
     onDarkMode: (DarkMode) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.color_theme))
-        Row(
-            Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.color_theme),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ColorTheme.entries.forEach { theme ->
                 val selected = theme == colorTheme
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onColorTheme(theme) })
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                Card(
+                    onClick = { onColorTheme(theme) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    border = BorderStroke(
+                        if (selected) 2.dp else 1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+                        else MaterialTheme.colorScheme.surface,
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .then(
-                                if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape).padding(4.dp)
-                                else Modifier,
-                            )
-                            .background(theme.swatch(), CircleShape),
-                        contentAlignment = Alignment.Center,
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White)
+                        Box(
+                            Modifier.size(42.dp).background(theme.swatch(), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(theme.label(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                theme.description(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Box(Modifier.size(12.dp).background(colorSchemeFor(theme, false).background, CircleShape))
+                            Box(Modifier.size(12.dp).background(colorSchemeFor(theme, false).primary, CircleShape))
+                            Box(Modifier.size(12.dp).background(colorSchemeFor(theme, true).background, CircleShape))
+                        }
+                        RadioButton(selected = selected, onClick = { onColorTheme(theme) })
                     }
-                    Text(
-                        theme.label(),
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
                 }
             }
         }
-        Text(stringResource(R.string.mode))
+
+        Text(stringResource(R.string.mode), style = MaterialTheme.typography.titleMedium)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             val modes = listOf(DarkMode.LIGHT, DarkMode.DARK, DarkMode.SYSTEM)
             modes.forEachIndexed { i, mode ->

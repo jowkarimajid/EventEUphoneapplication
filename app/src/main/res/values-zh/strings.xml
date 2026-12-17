@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">探索欧洲各地活动</string>
+    <string name="theme_teal_desc">优雅、温暖且值得信赖</string>
+    <string name="theme_ocean_desc">现代、科技感且充满活力</string>
+    <string name="theme_violet_desc">宁静、自然且富有编辑感</string>
+    <string name="theme_sunset_desc">鲜明、温暖且年轻</string>
+    <string name="theme_berry_desc">经典、卓越且尊贵</string>
     <string name="nav_discover">发现</string>
     <string name="nav_map">地图</string>
     <string name="nav_publish">发布</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">目前没有可用的视频，请稍后再试。</string>
     <string name="appearance">外观</string>
     <string name="color_theme">颜色主题</string>
-    <string name="theme_teal">EventEU 青绿</string>
-    <string name="theme_ocean">海洋蓝</string>
-    <string name="theme_violet">夜幕紫</string>
-    <string name="theme_sunset">日落橙</string>
-    <string name="theme_berry">莓果粉</string>
+    <string name="theme_teal">黑曜金</string>
+    <string name="theme_ocean">午夜电光</string>
+    <string name="theme_violet">象牙与森林</string>
+    <string name="theme_sunset">落日缤纷</string>
+    <string name="theme_berry">翡翠典雅</string>
     <string name="mode">模式</string>
     <string name="mode_light">浅色</string>
     <string name="mode_dark">深色</string>

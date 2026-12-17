@@ -4,6 +4,7 @@ import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -165,6 +168,7 @@ fun AccountScreen() {
         if (s == null) {
             SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
         } else {
+            AccountSection {
             Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -209,17 +213,19 @@ fun AccountScreen() {
                 }
             }) { Text(stringResource(R.string.save)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
 
-        HorizontalDivider()
+        AccountSection {
         Text(stringResource(R.string.offline_area), style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" }, Modifier.weight(1f))
             TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
         }
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
+        }
 
-        HorizontalDivider()
+        AccountSection {
         val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
         Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
             if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
@@ -231,16 +237,19 @@ fun AccountScreen() {
             }
             Switch(checked = settings?.autoTranslate ?: true, onCheckedChange = { v -> scope.launch { c.settings.setAutoTranslate(v) } })
         }
+        }
 
-        HorizontalDivider()
+        AccountSection {
         AppearanceSection(
             colorTheme = ColorTheme.fromId(settings?.colorTheme),
             darkMode = DarkMode.fromId(settings?.darkMode),
             onColorTheme = { t -> scope.launch { c.settings.setColorTheme(t.id) } },
             onDarkMode = { m -> scope.launch { c.settings.setDarkMode(m.id) } },
         )
-        HorizontalDivider()
+        }
+
         if (canRequestAds && activity != null) {
+            AccountSection {
             AdFreeSection(
                 adFreeUntil = settings?.adFreeUntil ?: 0L,
                 watching = watching,
@@ -259,19 +268,20 @@ fun AccountScreen() {
                     )
                 },
             )
+            }
         }
-        if (privacyRequired && activity != null) {
-            OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
+        AccountSection {
+            if (privacyRequired && activity != null) {
+                OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
+            }
+            TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
+            TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
+            if (session != null) {
+                OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
+                TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
+            }
+            Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-
-        HorizontalDivider()
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
-        TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
-        if (session != null) {
-            OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
-            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
-        }
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     if (pickScope) {
@@ -299,6 +309,24 @@ fun AccountScreen() {
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+
+@Composable
+private fun AccountSection(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
         )
     }
 }

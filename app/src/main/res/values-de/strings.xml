@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">Veranstaltungen in ganz Europa entdecken</string>
+    <string name="theme_teal_desc">Elegant, warm und souverän</string>
+    <string name="theme_ocean_desc">Modern, technisch und energiegeladen</string>
+    <string name="theme_violet_desc">Ruhig, natürlich und redaktionell</string>
+    <string name="theme_sunset_desc">Ausdrucksstark, warm und jugendlich</string>
+    <string name="theme_berry_desc">Klassisch, distinguiert und exklusiv</string>
     <string name="nav_discover">Entdecken</string>
     <string name="nav_map">Karte</string>
     <string name="nav_publish">Veröffentlichen</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">Gerade ist kein Video verfügbar. Bitte versuche es später erneut.</string>
     <string name="appearance">Darstellung</string>
     <string name="color_theme">Farbschema</string>
-    <string name="theme_teal">EventEU Petrol</string>
-    <string name="theme_ocean">Ozeanblau</string>
-    <string name="theme_violet">Nachtviolett</string>
-    <string name="theme_sunset">Sonnenuntergangsorange</string>
-    <string name="theme_berry">Beerenrosa</string>
+    <string name="theme_teal">Obsidiangold</string>
+    <string name="theme_ocean">Mitternachtselektrisch</string>
+    <string name="theme_violet">Elfenbein &amp; Wald</string>
+    <string name="theme_sunset">Sonnenuntergang</string>
+    <string name="theme_berry">Smaragdprestige</string>
     <string name="mode">Modus</string>
     <string name="mode_light">Hell</string>
     <string name="mode_dark">Dunkel</string>

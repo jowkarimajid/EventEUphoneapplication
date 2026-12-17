@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">पूरे यूरोप के कार्यक्रम खोजें</string>
+    <string name="theme_teal_desc">सुरुचिपूर्ण, गर्मजोशी भरा और भरोसेमंद</string>
+    <string name="theme_ocean_desc">आधुनिक, तकनीकी और ऊर्जावान</string>
+    <string name="theme_violet_desc">शांत, प्राकृतिक और संपादकीय</string>
+    <string name="theme_sunset_desc">अभिव्यंजक, गर्मजोशी भरा और युवा</string>
+    <string name="theme_berry_desc">क्लासिक, विशिष्ट और प्रतिष्ठित</string>
     <string name="nav_discover">खोजें</string>
     <string name="nav_map">मानचित्र</string>
     <string name="nav_publish">प्रकाशित करें</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="appearance">रूप</string>
     <string name="color_theme">रंग थीम</string>
-    <string name="theme_teal">EventEU टील</string>
-    <string name="theme_ocean">समुद्री नीला</string>
-    <string name="theme_violet">रात्रि बैंगनी</string>
-    <string name="theme_sunset">सूर्यास्त नारंगी</string>
-    <string name="theme_berry">बेरी गुलाबी</string>
+    <string name="theme_teal">ऑब्सिडियन गोल्ड</string>
+    <string name="theme_ocean">मिडनाइट इलेक्ट्रिक</string>
+    <string name="theme_violet">आइवरी और फ़ॉरेस्ट</string>
+    <string name="theme_sunset">सनसेट पॉप</string>
+    <string name="theme_berry">एमराल्ड प्रेस्टीज</string>
     <string name="mode">मोड</string>
     <string name="mode_light">हल्का</string>
     <string name="mode_dark">गहरा</string>

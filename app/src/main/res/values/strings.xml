@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">EventEU</string>
+    <string name="brand_tagline">Discover events across Europe</string>
+    <string name="step_count">Step %1$d of %2$d</string>
     <string name="nav_discover">Discover</string>
     <string name="nav_map">Map</string>
     <string name="nav_publish">Publish</string>
@@ -240,11 +242,16 @@
     <string name="ad_unavailable">No video is available right now. Please try again later.</string>
     <string name="appearance">Appearance</string>
     <string name="color_theme">Color theme</string>
-    <string name="theme_teal">EventEU Teal</string>
-    <string name="theme_ocean">Ocean Blue</string>
-    <string name="theme_violet">Night Violet</string>
-    <string name="theme_sunset">Sunset Orange</string>
-    <string name="theme_berry">Berry Pink</string>
+    <string name="theme_teal">Obsidian Gold</string>
+    <string name="theme_ocean">Midnight Electric</string>
+    <string name="theme_violet">Ivory &amp; Forest</string>
+    <string name="theme_sunset">Sunset Pop</string>
+    <string name="theme_berry">Emerald Prestige</string>
+    <string name="theme_teal_desc">Elegant, warm and authoritative</string>
+    <string name="theme_ocean_desc">Modern, technical and energetic</string>
+    <string name="theme_violet_desc">Calm, natural and editorial</string>
+    <string name="theme_sunset_desc">Expressive, warm and youthful</string>
+    <string name="theme_berry_desc">Classical, distinguished and prestigious</string>
     <string name="mode">Mode</string>
     <string name="mode_light">Light</string>
     <string name="mode_dark">Dark</string>

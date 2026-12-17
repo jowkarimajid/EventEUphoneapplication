@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_tagline">Avrupa genelindeki etkinlikleri keşfedin</string>
+    <string name="theme_teal_desc">Zarif, sıcak ve güven veren</string>
+    <string name="theme_ocean_desc">Modern, teknolojik ve enerjik</string>
+    <string name="theme_violet_desc">Sakin, doğal ve editoryal</string>
+    <string name="theme_sunset_desc">Dışavurumcu, sıcak ve genç</string>
+    <string name="theme_berry_desc">Klasik, seçkin ve prestijli</string>
     <string name="nav_discover">Keşfet</string>
     <string name="nav_map">Harita</string>
     <string name="nav_publish">Yayınla</string>
@@ -208,11 +214,11 @@
     <string name="ad_unavailable">Şu anda video yok. Lütfen daha sonra tekrar deneyin.</string>
     <string name="appearance">Görünüm</string>
     <string name="color_theme">Renk teması</string>
-    <string name="theme_teal">EventEU Camgöbeği</string>
-    <string name="theme_ocean">Okyanus Mavisi</string>
-    <string name="theme_violet">Gece Moru</string>
-    <string name="theme_sunset">Gün Batımı Turuncusu</string>
-    <string name="theme_berry">Böğürtlen Pembesi</string>
+    <string name="theme_teal">Obsidyen Altın</string>
+    <string name="theme_ocean">Gece Yarısı Elektrik</string>
+    <string name="theme_violet">Fildişi ve Orman</string>
+    <string name="theme_sunset">Gün Batımı</string>
+    <string name="theme_berry">Zümrüt Prestiji</string>
     <string name="mode">Mod</string>
     <string name="mode_light">Açık</string>
     <string name="mode_dark">Koyu</string>
