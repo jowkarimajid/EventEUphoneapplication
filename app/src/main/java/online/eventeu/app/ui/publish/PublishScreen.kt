@@ -121,6 +121,14 @@ fun PublishScreen(
         )
         return
     }
+    if (ui.step == Step.DATE) {
+        PublishScheduleStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         EditorialStepProgress(
