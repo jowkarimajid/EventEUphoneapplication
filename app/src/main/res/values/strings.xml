@@ -265,7 +265,7 @@
     <string name="preview_hint">This is how your listing will look in lists.</string>
     <string name="error_required">Required</string>
     <string name="error_title_length">Use 3 to 160 characters</string>
-    <string name="error_description_length">Use at least 10 characters</string>
+    <string name="error_description_length">Use 10 to 10,000 characters</string>
     <string name="error_end_before_start">The end must be after the start</string>
     <string name="error_start_in_past">The event is already over</string>
     <string name="error_url">Enter a full link starting with https://</string>
