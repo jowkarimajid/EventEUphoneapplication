@@ -190,11 +190,20 @@ fun MyListingsScreen(
                 )
             },
             text = {
-                Text(
-                    text = stringResource(R.string.delete_confirm_text, listing.title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.delete_confirm_text, listing.title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (deleteFailed) {
+                        Text(
+                            text = stringResource(R.string.error_network),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(
@@ -206,10 +215,10 @@ fun MyListingsScreen(
                                 .onSuccess {
                                     listings = listings.orEmpty().filterNot { it.id == listing.id }
                                     error = false
+                                    pendingDelete = null
                                 }
-                                .onFailure { error = true }
+                                .onFailure { deleteFailed = true }
                             deletingId = null
-                            pendingDelete = null
                         }
                     },
                 ) {
