@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -168,7 +169,7 @@ fun PublishAdditionalInfoStep(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     AdditionalInput(
                         value = d.minimumAge,
-                        onValueChange = { value -> if (value.all(Char::isDigit)) vm.edit { it.copy(minimumAge = value.take(3)) } },
+                        onValueChange = { value -> if (value.all { it.isDigit() }) vm.edit { it.copy(minimumAge = value.take(3)) } },
                         label = "Minimum age",
                         placeholder = "e.g. 16",
                         keyboard = KeyboardType.Number,
@@ -230,7 +231,12 @@ fun PublishAdditionalInfoStep(
                 )
                 AdditionalInput(
                     value = doorTimeText,
-                    onValueChange = { doorTimeText = it; doorTimeError = null },
+                    onValueChange = { value ->
+                        doorTimeText = value
+                        doorTimeError = null
+                        val parsed = if (value.isBlank()) null else runCatching { LocalTime.parse(value.trim()) }.getOrNull()
+                        if (value.isBlank() || parsed != null) vm.edit { it.copy(doorTime = parsed) }
+                    },
                     label = "Doors open (optional, 24-hour time)",
                     placeholder = "18:45",
                     keyboard = KeyboardType.Ascii,
@@ -327,7 +333,7 @@ private fun AdditionalCheckRow(label: String, checked: Boolean, onCheckedChange:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        Checkbox(checked = checked, onCheckedChange = null)
         Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
