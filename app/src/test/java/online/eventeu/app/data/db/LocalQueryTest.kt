@@ -55,9 +55,9 @@ class LocalQueryTest {
     }
 
     @Test
-    fun `month filter matches the backend next calendar month boundary`() {
+    fun `month filter matches the backend one month window`() {
         val (_, to) = DateWindow.MONTH.range(at("2026-12-17T15:00"), zone)
-        assertEquals(ms("2027-01-01T00:00"), to)
+        assertEquals(ms("2027-01-17T00:00"), to)
     }
 
     @Test
