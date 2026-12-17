@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +120,8 @@ fun AccountScreen() {
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
+    var languagePickerOpen by remember { mutableStateOf(false) }
+    var languageSearch by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf(false) }
     var pendingDeleteAcknowledged by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
@@ -340,10 +345,55 @@ fun AccountScreen() {
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
 
         HorizontalDivider()
-        val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
-        Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
-            if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
-        }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        LuxuryPanel {
+            Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
+            val activeLocales = AppCompatDelegate.getApplicationLocales()
+            val activeTag = activeLocales.toLanguageTags().substringBefore('-')
+            val current = Languages.normalize(activeTag)
+            val selectedLanguage = Languages.UI.firstOrNull { it == current } ?: ""
+            OutlinedButton(onClick = { languageSearch = ""; languagePickerOpen = true }) {
+                Text(if (selectedLanguage.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(selectedLanguage))
+            }
+        }
+        if (languagePickerOpen) {
+            val filteredLanguages = Languages.UI.filter { tag ->
+                val label = if (tag.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(tag)
+                languageSearch.isBlank() || label.contains(languageSearch, ignoreCase = true) ||
+                    tag.contains(languageSearch, ignoreCase = true)
+            }
+            AlertDialog(
+                onDismissRequest = { languagePickerOpen = false },
+                title = { Text(stringResource(R.string.language)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            languageSearch,
+                            { languageSearch = it },
+                            label = { Text(stringResource(R.string.language_search)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                            items(filteredLanguages, key = { it.ifBlank { "system" } }) { tag ->
+                                TextButton(
+                                    onClick = {
+                                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                        languagePickerOpen = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        if (tag.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(tag),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { languagePickerOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.auto_translate))
