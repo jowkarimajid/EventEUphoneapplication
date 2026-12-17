@@ -10,7 +10,6 @@ import online.eventeu.app.data.db.ListingSyncScopeEntity
 import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.db.toEntity
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /** The part of the API the sync engine needs (lets tests supply a fake server). */
 interface SyncRemote {
@@ -58,13 +57,17 @@ class SyncEngine(
         }
     }
 
-    suspend fun sync(country: String, cityId: String? = null, maxBatches: Int = 50): SyncResult =
-        syncMutex.withLock {
+    suspend fun sync(country: String, cityId: String? = null, maxBatches: Int = 50): SyncResult {
+        syncMutex.lock()
+        try {
             setScope(country, cityId)
             val expiredBefore = cleanupExpired()
             val result = syncOnce(country, cityId, maxBatches)
-            result.copy(expiredRemoved = expiredBefore + cleanupExpired())
+            return result.copy(expiredRemoved = expiredBefore + cleanupExpired())
+        } finally {
+            syncMutex.unlock()
         }
+    }
 
     private suspend fun syncOnce(country: String, cityId: String?, maxBatches: Int): SyncResult {
         val key = SyncStateEntity.key(country, cityId)
