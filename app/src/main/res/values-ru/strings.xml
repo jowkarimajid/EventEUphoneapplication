@@ -1,11 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <string name="brand_tagline">Открывайте события по всей Европе</string>
     <string name="theme_teal_desc">Элегантный, тёплый и авторитетный</string>
     <string name="theme_ocean_desc">Современный, технологичный и энергичный</string>
     <string name="theme_violet_desc">Спокойный, естественный и редакционный</string>
     <string name="theme_sunset_desc">Выразительный, тёплый и молодёжный</string>
     <string name="theme_berry_desc">Классический, изысканный и престижный</string>
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
     <string name="nav_discover">Обзор</string>
     <string name="nav_map">Карта</string>
     <string name="nav_publish">Опубликовать</string>
