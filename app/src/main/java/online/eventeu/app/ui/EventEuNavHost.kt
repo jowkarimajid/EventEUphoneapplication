@@ -72,6 +72,7 @@ import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
 import online.eventeu.app.ui.publisher.PublisherScreen
 import online.eventeu.app.ui.scope.GeographicScopeScreen
+import online.eventeu.app.ui.report.ReportListingScreen
 
 /** The five primary destinations (spec §21.4). */
 enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
@@ -245,6 +246,7 @@ fun EventEuNavHost(
                     onUpdateReport = { nav.navigate("update-report/$it") },
                     onOpenMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
                     onOpenPublisher = { nav.navigate("publisher/$it") },
+                    onReportListing = { nav.navigate("report/$it") },
                 )
             }
             composable(
@@ -253,6 +255,12 @@ fun EventEuNavHost(
                 deepLinks = listOf(navDeepLink { uriPattern = "$base/publishers/{id}" }),
             ) {
                 PublisherScreen(onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) }, onOpen = { nav.navigate("detail/$it") })
+            }
+            composable(
+                "report/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType }),
+            ) {
+                ReportListingScreen(onClose = { nav.popBackStack() })
             }
             composable("update-report/{id}") { e ->
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
