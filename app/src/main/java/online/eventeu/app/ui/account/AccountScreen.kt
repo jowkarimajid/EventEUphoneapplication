@@ -356,8 +356,9 @@ fun AccountScreen() {
             }
         }
         if (languagePickerOpen) {
+            val systemLanguage = stringResource(R.string.language_system)
             val filteredLanguages = Languages.UI.filter { tag ->
-                val label = if (tag.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(tag)
+                val label = if (tag.isBlank()) systemLanguage else Languages.nativeName(tag)
                 languageSearch.isBlank() || label.contains(languageSearch, ignoreCase = true) ||
                     tag.contains(languageSearch, ignoreCase = true)
             }
