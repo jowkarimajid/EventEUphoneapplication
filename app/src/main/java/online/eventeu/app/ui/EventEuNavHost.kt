@@ -65,6 +65,7 @@ import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
 import online.eventeu.app.ui.mylistings.MyListingsScreen
+import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
 import online.eventeu.app.ui.publisher.PublisherScreen
 
@@ -79,7 +80,10 @@ enum class Tab(val route: String, @param:StringRes val label: Int, val icon: Ima
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
+fun EventEuNavHost(
+    nav: NavHostController = rememberNavController(),
+    startWithLanguagePicker: Boolean = false,
+) {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination
     val tab = Tab.entries.firstOrNull { t -> current?.hierarchy?.any { it.route?.substringBefore('?') == t.route } == true }
@@ -171,7 +175,21 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
         },
     ) { padding ->
         val base = BuildConfig.API_BASE_URL.trimEnd('/')
-        NavHost(nav, startDestination = Tab.DISCOVER.route, modifier = Modifier.padding(padding)) {
+        NavHost(
+            nav,
+            startDestination = if (startWithLanguagePicker) "onboarding-language" else Tab.DISCOVER.route,
+            modifier = Modifier.padding(padding),
+        ) {
+            composable("onboarding-language") {
+                OnboardingLanguageScreen(
+                    onContinue = {
+                        nav.navigate(Tab.DISCOVER.route) {
+                            popUpTo("onboarding-language") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(Tab.DISCOVER.route) { DiscoverScreen(onOpen = { nav.navigate("detail/$it") }) }
             composable(
                 "map?lat={lat}&lng={lng}",
