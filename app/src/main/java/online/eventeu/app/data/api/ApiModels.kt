@@ -361,14 +361,14 @@ data class PrivateContactDto(
     @SerialName("address_floor_number") val addressFloorNumber: String = "",
     @SerialName("address_unit_suite") val addressUnitSuite: String = "",
     @SerialName("address_postal_code") val addressPostalCode: String = "",
-    @SerialName("address_po_box") val addressPoBox: String = "",
+    @SerialName("address_po_box") val addressPOBox: String = "",
     @SerialName("address_nearby_landmark") val addressNearbyLandmark: String = "",
     @SerialName("address_landmark_details") val addressLandmarkDetails: String = "",
     @SerialName("address_written_directions") val addressWrittenDirections: String = "",
     @SerialName("address_access_instructions") val addressAccessInstructions: String = "",
     @SerialName("address_notes") val addressNotes: String = "",
     @SerialName("address_plus_code") val addressPlusCode: String = "",
-    @SerialName("address_what3words") val addressWhat3words: String = "",
+    @SerialName("address_what3words") val addressWhat3Words: String = "",
 )
 
 @Serializable
