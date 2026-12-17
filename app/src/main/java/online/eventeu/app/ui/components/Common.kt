@@ -2,7 +2,7 @@ package online.eventeu.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +57,7 @@ fun StatusBadge(text: String, tone: BadgeTone, modifier: Modifier = Modifier) {
         BadgeTone.OFFICIAL -> cs.onSecondaryContainer
         BadgeTone.NEUTRAL -> cs.onSurfaceVariant
     }
-    Surface(shape = CircleShape, color = bg, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(6.dp), color = bg, modifier = modifier) {
         Text(
             text,
             Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -114,13 +114,13 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = if (featured) MaterialTheme.shapes.large else MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (item.imageUrl == null && item.isAdminPublished) MaterialTheme.colorScheme.surfaceContainerLow
             else MaterialTheme.colorScheme.surface,
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp, pressedElevation = 0.dp, focusedElevation = 0.dp, hoveredElevation = 0.dp),
     ) {
         val url = item.imageUrl
         when {
@@ -133,7 +133,7 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
                 )
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ListingKicker(item)
-                    Text(item.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(item.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     MetaText(listingMetaLine(item))
                     PublishedByLine(item)
                 }
@@ -143,7 +143,7 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
                     model = url,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(96.dp).aspectRatio(1f).clip(MaterialTheme.shapes.small)
+                    modifier = Modifier.width(104.dp).aspectRatio(1f).clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
