@@ -227,20 +227,38 @@ fun MessageState(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.fillMaxSize().padding(32.dp),
+        modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        if (icon != null) Icon(icon, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        if (body != null) {
-            Spacer(Modifier.height(6.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = onAction) { Text(actionLabel) }
+        EditorialPanel {
+            Column(
+                Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (icon != null) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+                Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                if (body != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(body, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (actionLabel != null && onAction != null) {
+                    Spacer(Modifier.height(20.dp))
+                    OutlinedButton(onClick = onAction) { Text(actionLabel) }
+                }
+            }
         }
     }
 }
