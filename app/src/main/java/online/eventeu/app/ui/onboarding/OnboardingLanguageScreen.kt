@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,8 +63,6 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
-import online.eventeu.app.i18n.ALL_LANGUAGE_OPTIONS
-import online.eventeu.app.i18n.LanguageOption
 import online.eventeu.app.i18n.LayoutDir
 import online.eventeu.app.i18n.SUPPORTED_LANGUAGES
 import online.eventeu.app.i18n.SYSTEM_DEFAULT_LANGUAGE
@@ -155,7 +152,7 @@ fun OnboardingLanguageScreen(onContinue: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "${filteredLanguages.size + if (showSystemDefault) 0 else 0} languages",
+                        text = "${filteredLanguages.size} languages",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
