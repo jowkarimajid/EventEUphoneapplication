@@ -94,12 +94,26 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     fun edit(transform: (Draft) -> Draft) = _ui.update { it.copy(draft = transform(it.draft), errors = emptyMap()) }
 
     fun selectCategory(cat: CategoryDto) {
-        edit { it.copy(categoryId = cat.id, categoryIsOther = cat.isOther, subcategoryId = "", subcategoryIsOther = false) }
+        edit {
+            it.copy(
+                categoryId = cat.id,
+                categoryIsOther = cat.isOther,
+                subcategoryId = "",
+                subcategoryIsOther = false,
+                customSubcategory = "",
+            )
+        }
         loadSubcategories(cat.id)
     }
 
     fun selectSubcategory(sub: SubcategoryDto?) =
-        edit { it.copy(subcategoryId = sub?.id.orEmpty(), subcategoryIsOther = sub?.isOther == true) }
+        edit {
+            it.copy(
+                subcategoryId = sub?.id.orEmpty(),
+                subcategoryIsOther = sub?.isOther == true,
+                customSubcategory = if (sub?.isOther == true) it.customSubcategory else "",
+            )
+        }
 
     fun selectCountry(country: CountryDto) {
         edit { it.copy(countryCode = country.code, countryName = country.name, cityId = "", cityName = "") }
@@ -109,6 +123,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     private fun loadSubcategories(categoryId: String) = viewModelScope.launch {
         val subs = resultOf { c.reference.subcategories(categoryId) }.getOrDefault(emptyList())
         _ui.update { u ->
+            if (u.draft.categoryId != categoryId) return@update u
             val sub = subs.firstOrNull { it.id == u.draft.subcategoryId }
             u.copy(subcategories = subs, draft = u.draft.copy(subcategoryIsOther = sub?.isOther == true))
         }
@@ -210,6 +225,12 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(submitting = false, submitFailed = true, serverErrors = emptyMap()) }
             }
         }
+    }
+
+    /** Discards uncommitted uploads and abandons the current publishing draft. */
+    fun abandon() {
+        pendingUploads.toList().forEach(::discard)
+        reset()
     }
 
     /** Starts a new, empty listing after a successful publish. */
