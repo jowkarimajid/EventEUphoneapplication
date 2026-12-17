@@ -4,9 +4,9 @@ This document records the native Android implementation of the supplied Stitch d
 
 ## Source package and implementation approach
 
-The supplied ZIP contains 26 HTML/Tailwind screen prototypes and design/field-mapping documentation. It does not contain the Kotlin/Jetpack Compose source files listed by `kotlin_jetpack_compose_code_all_26_screens.md`. The HTML files are treated as visual references only; the app remains a native Kotlin + Jetpack Compose + Material 3 application.
+The supplied ZIP includes both the Stitch HTML/Tailwind visual references and a separate Kotlin/Jetpack Compose source bundle (`all_kotlin_compose_code_complete_single_file.md`) covering the 26 screen concepts, shared components, theme, navigation, Gradle examples, and manifest. The supplied Kotlin bundle is a standalone prototype, not a drop-in replacement for this repository. It uses a different namespace/application ID (`eu.eventeu`), a reduced dependency set, a separate `MainActivity` with hard-coded theme/first-launch state, static sample event data, placeholder map/ad components, and a five-tab navigation variant with `Share events` rather than the production app's `Publish` destination. Its Gradle files and manifest must not overwrite this app's existing configuration. The bundle is therefore used as a detailed screen/component/visual reference; the production app remains the existing native Kotlin + Jetpack Compose + Material 3 implementation connected to its real Go API, Room cache, authentication, publishing, reports, ads/consent, and sync logic.
 
-Existing API, authentication, Room cache, publishing rules, moderation/reporting, ads/consent, and navigation behavior are preserved. UI work must not introduce new business features or alter server data contracts.
+Existing API, authentication, Room cache, publishing rules, moderation/reporting, ads/consent, and navigation behavior are preserved. UI work must not introduce new business features or alter server data contracts. Prototype-only sample content and placeholder components are never copied into production.
 
 ## Brand direction
 
@@ -63,6 +63,7 @@ Each palette supports Light, Dark, and System mode. Changing the visible name or
 - Rebuild Appearance as five descriptive selectable theme cards with three-way brightness mode.
 - Group Account controls into consistent bordered surfaces.
 - Make MapLibre event marker color follow the selected palette.
+- Use the supplied Compose source bundle to cross-check screen hierarchy, component roles, palette intent, and screen coverage without replacing production infrastructure or binding mock data.
 
 ## Explicitly not changed
 
