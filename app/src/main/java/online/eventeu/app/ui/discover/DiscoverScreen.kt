@@ -271,13 +271,21 @@ private fun QuickFilter.label() = when (this) {
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DiscoverFiltersDialog(
     ui: DiscoverUi,
     onDismiss: () -> Unit,
-    onApply: (listingType: String?, admission: String?, attendance: String?, language: String?) -> Unit,
+    onApply: (date: QuickFilter, listingType: String?, admission: String?, attendance: String?, language: String?) -> Unit,
     onClear: () -> Unit,
 ) {
+    var date by remember(ui.quick) {
+        mutableStateOf(
+            ui.quick.takeIf {
+                it in setOf(QuickFilter.ALL, QuickFilter.TODAY, QuickFilter.TOMORROW, QuickFilter.WEEKEND, QuickFilter.NEXT_7_DAYS, QuickFilter.NEXT_30_DAYS)
+            } ?: QuickFilter.ALL,
+        )
+    }
     var listingType by remember(ui.listingType) { mutableStateOf(ui.listingType.orEmpty()) }
     var admission by remember(ui.admissionType) { mutableStateOf(ui.admissionType.orEmpty()) }
     var attendance by remember(ui.attendanceType) { mutableStateOf(ui.attendanceType.orEmpty()) }
@@ -286,61 +294,105 @@ private fun DiscoverFiltersDialog(
     val admissions = listOf("", "free", "paid", "donation", "invitation_only", "not_applicable")
     val attendances = listOf("", "in_person", "online", "hybrid", "not_applicable")
     val languages = remember { listOf("") + Languages.CONTENT.sortedBy { Languages.nativeName(it) } }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            EditorialPageHeader(
-                title = stringResource(R.string.search_filters_title),
-                subtitle = stringResource(R.string.search_filters_hint),
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Dropdown(
-                    label = stringResource(R.string.field_listing_type),
-                    options = listingTypes,
-                    selected = listingType,
-                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(listingTypeLabel(value)) },
-                ) { listingType = it }
-                Dropdown(
-                    label = stringResource(R.string.field_admission),
-                    options = admissions,
-                    selected = admission,
-                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(admissionLabel(value)) },
-                ) { admission = it }
-                Dropdown(
-                    label = stringResource(R.string.field_attendance),
-                    options = attendances,
-                    selected = attendance,
-                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(attendanceLabel(value)) },
-                ) { attendance = it }
-                Dropdown(
-                    label = stringResource(R.string.field_language),
-                    options = languages,
-                    selected = language,
-                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else Languages.nativeName(value) },
-                ) { language = it }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onApply(
-                    listingType.ifBlank { null },
-                    admission.ifBlank { null },
-                    attendance.ifBlank { null },
-                    language.ifBlank { null },
-                )
-            }) { Text(stringResource(R.string.apply)) }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onClear) { Text(stringResource(R.string.clear)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
-        },
+    val dateOptions = listOf(
+        QuickFilter.ALL,
+        QuickFilter.TODAY,
+        QuickFilter.TOMORROW,
+        QuickFilter.WEEKEND,
+        QuickFilter.NEXT_7_DAYS,
+        QuickFilter.NEXT_30_DAYS,
     )
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            shape = RectangleShape,
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = { Text(stringResource(R.string.search_filters_title)) },
+                        navigationIcon = {
+                            IconButton(onClick = onDismiss) {
+                                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                            }
+                        },
+                    )
+                },
+                bottomBar = {
+                    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextButton(onClick = onClear) { Text(stringResource(R.string.clear)) }
+                            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                            Button(
+                                onClick = {
+                                    onApply(
+                                        date,
+                                        listingType.ifBlank { null },
+                                        admission.ifBlank { null },
+                                        attendance.ifBlank { null },
+                                        language.ifBlank { null },
+                                    )
+                                },
+                            ) { Text(stringResource(R.string.apply)) }
+                        }
+                    }
+                },
+            ) { padding ->
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    EditorialPageHeader(
+                        title = stringResource(R.string.search_filters_title),
+                        subtitle = stringResource(R.string.search_filters_hint),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EditorialSectionHeader(title = stringResource(R.string.filter_date))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(dateOptions) { choice ->
+                                FilterChip(
+                                    selected = date == choice,
+                                    onClick = { date = choice },
+                                    label = { Text(stringResource(choice.label())) },
+                                )
+                            }
+                        }
+                    }
+                    Dropdown(
+                        label = stringResource(R.string.field_listing_type),
+                        options = listingTypes,
+                        selected = listingType,
+                        text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(listingTypeLabel(value)) },
+                    ) { listingType = it }
+                    Dropdown(
+                        label = stringResource(R.string.field_admission),
+                        options = admissions,
+                        selected = admission,
+                        text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(admissionLabel(value)) },
+                    ) { admission = it }
+                    Dropdown(
+                        label = stringResource(R.string.field_attendance),
+                        options = attendances,
+                        selected = attendance,
+                        text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(attendanceLabel(value)) },
+                    ) { attendance = it }
+                    Dropdown(
+                        label = stringResource(R.string.field_language),
+                        options = languages,
+                        selected = language,
+                        text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else Languages.nativeName(value) },
+                    ) { language = it }
+                }
+            }
+        }
+    }
 }
