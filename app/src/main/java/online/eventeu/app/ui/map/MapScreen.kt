@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -62,6 +65,8 @@ private const val LAYER = "eventeu-listings-layer"
 @Composable
 fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Double? = null) {
     val c = (LocalContext.current.applicationContext as EventEuApp).container
+    val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+    val markerColor = MaterialTheme.colorScheme.primary.toArgb()
     var styleUrl by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
@@ -87,7 +92,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
                     PropertyFactory.circleRadius(8f),
-                    PropertyFactory.circleColor(Color.parseColor("#117068")),
+                    PropertyFactory.circleColor(markerColor),
                     PropertyFactory.circleStrokeWidth(2f),
                     PropertyFactory.circleStrokeColor(Color.WHITE),
                 ),
@@ -121,8 +126,29 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
             }
         }
 
+        Surface(
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.nav_map), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                Icon(Icons.Outlined.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+
         if (truncated) {
-            Surface(Modifier.align(Alignment.TopCenter).padding(12.dp), shape = MaterialTheme.shapes.small, tonalElevation = 3.dp) {
+            Surface(Modifier.align(Alignment.TopCenter).padding(top = 84.dp, start = 12.dp, end = 12.dp), shape = MaterialTheme.shapes.small, tonalElevation = 3.dp) {
                 Text(stringResource(R.string.map_truncated), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
             }
         }
