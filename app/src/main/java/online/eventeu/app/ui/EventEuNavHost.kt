@@ -64,6 +64,7 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.account.DeleteAccountScreen
+import online.eventeu.app.ui.account.LanguageSelectionScreen
 import online.eventeu.app.ui.account.OfflineAndErrorStatesScreen
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
@@ -72,7 +73,6 @@ import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
-import online.eventeu.app.ui.language.LanguageSelectionScreen
 import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
