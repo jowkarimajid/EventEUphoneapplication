@@ -54,6 +54,7 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.ui.components.Dates
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.OfflineBanner
@@ -106,13 +107,18 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
             ) {
                 item(key = "header") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(
-                            onClick = { pickScope = true },
-                            label = {
-                                Text(listOfNotNull(s?.cityName, s?.countryName).joinToString(", ").ifEmpty { stringResource(R.string.choose_location) })
-                            },
-                            leadingIcon = { Icon(Icons.Outlined.Place, null) },
-                        )
+                        // The geographic scope is shown as two distinct controls, as in screen 02.
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(
+                                onClick = { pickScope = true },
+                                label = { Text(s?.countryName?.ifBlank { null } ?: stringResource(R.string.choose_country), maxLines = 1) },
+                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
+                            )
+                            AssistChip(
+                                onClick = { pickScope = true },
+                                label = { Text(s?.cityName?.ifBlank { null } ?: stringResource(R.string.choose_city), maxLines = 1) },
+                            )
+                        }
                         OutlinedTextField(
                             value = ui.text,
                             onValueChange = vm::setText,
@@ -174,6 +180,15 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                             actionLabel = stringResource(R.string.retry),
                             onAction = vm::refresh,
                             modifier = Modifier.padding(top = 24.dp),
+                        )
+                    }
+                }
+
+                if (items.isNotEmpty()) {
+                    item(key = "results-heading") {
+                        EditorialSectionHeader(
+                            title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
                         )
                     }
                 }
