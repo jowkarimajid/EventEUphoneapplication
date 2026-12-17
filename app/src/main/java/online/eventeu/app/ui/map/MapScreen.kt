@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -75,6 +77,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
     }
 
     val url = styleUrl
+    val markerColor = MaterialTheme.colorScheme.primary.toArgb()
     if (!loaded) return
     if (url.isNullOrBlank()) {
         MessageState(stringResource(R.string.map_unavailable), stringResource(R.string.map_unavailable_hint), Icons.Outlined.Map)
@@ -87,7 +90,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
                     PropertyFactory.circleRadius(8f),
-                    PropertyFactory.circleColor(Color.parseColor("#117068")),
+                    PropertyFactory.circleColor(markerColor),
                     PropertyFactory.circleStrokeWidth(2f),
                     PropertyFactory.circleStrokeColor(Color.WHITE),
                 ),
@@ -128,7 +131,13 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
         }
 
         selected?.let { m ->
-            Card(onClick = { onOpen(m.id) }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)) {
+            Card(
+                onClick = { onOpen(m.id) },
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(listingTypeLabel(m.listingType)) + " · " + m.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(m.title, style = MaterialTheme.typography.titleMedium)

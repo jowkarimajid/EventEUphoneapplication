@@ -105,14 +105,40 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "header") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(
-                            onClick = { pickScope = true },
-                            label = {
-                                Text(listOfNotNull(s?.cityName, s?.countryName).joinToString(", ").ifEmpty { stringResource(R.string.choose_location) })
-                            },
-                            leadingIcon = { Icon(Icons.Outlined.Place, null) },
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    stringResource(R.string.app_name).uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    stringResource(R.string.nav_discover),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(
+                                onClick = { pickScope = true },
+                                label = {
+                                    Text(s?.countryName ?: stringResource(R.string.choose_location))
+                                },
+                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
+                            )
+                            AssistChip(
+                                onClick = { pickScope = true },
+                                label = {
+                                    Text(s?.cityName ?: stringResource(R.string.choose_location))
+                                },
+                            )
+                        }
                         OutlinedTextField(
                             value = ui.text,
                             onValueChange = vm::setText,

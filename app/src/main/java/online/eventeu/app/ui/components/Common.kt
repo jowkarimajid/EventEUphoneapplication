@@ -114,13 +114,16 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = if (featured) MaterialTheme.shapes.large else MaterialTheme.shapes.medium,
+        shape = if (featured) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (item.imageUrl == null && item.isAdminPublished) MaterialTheme.colorScheme.surfaceContainerLow
             else MaterialTheme.colorScheme.surface,
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (featured) 2.dp else 1.dp,
+            pressedElevation = 0.dp,
+        ),
     ) {
         val url = item.imageUrl
         when {
@@ -143,7 +146,7 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
                     model = url,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(96.dp).aspectRatio(1f).clip(MaterialTheme.shapes.small)
+                    modifier = Modifier.width(104.dp).aspectRatio(1f).clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
