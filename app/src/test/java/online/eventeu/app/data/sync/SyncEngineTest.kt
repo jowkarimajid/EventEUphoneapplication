@@ -131,6 +131,25 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `removing a listing from one scope preserves it when another scope still references it`() = runTest {
+        remote.pages = listOf(BootstrapPageDto("CY", 10, listOf(listing("shared", city = "nicosia"))))
+        engine.sync("CY")
+
+        engine.setScope("CY", "nicosia")
+        remote.pages = listOf(BootstrapPageDto("CY", 20, listOf(listing("shared", city = "nicosia"))))
+        engine.sync("CY", "nicosia")
+
+        remote.changes.addAll(listOf(
+            ChangesDto("CY", 20, 21, upserts = listOf(listing("shared", city = "limassol"))),
+        ))
+        engine.sync("CY", "nicosia")
+
+        assertTrue(ids("CY").contains("shared"))
+        assertTrue(ids("CY", "nicosia").isEmpty())
+        assertEquals("limassol", db.listings().byId("shared")!!.cityId)
+    }
+
+    @Test
     fun `expired listings are removed offline and hidden from queries`() = runTest {
         remote.pages = listOf(
             BootstrapPageDto("CY", 1, listOf(
