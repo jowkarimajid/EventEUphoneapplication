@@ -341,6 +341,21 @@ data class UpdateReportInputDto(
 @Serializable
 data class SubmittedDto(val id: String = "", val status: String = "")
 
+@Serializable
+data class PrivateContactDto(
+    @SerialName("first_name") val firstName: String = "",
+    @SerialName("last_name") val lastName: String = "",
+    @SerialName("phone_e164") val phoneE164: String = "",
+    @SerialName("phone_verified") val phoneVerified: Boolean = false,
+)
+
+@Serializable
+data class PrivateContactInputDto(
+    @SerialName("first_name") val firstName: String,
+    @SerialName("last_name") val lastName: String,
+    @SerialName("phone_e164") val phoneE164: String,
+)
+
 /** PUT /users/me/profile replaces the whole public profile, so every field is required here. */
 @Serializable
 data class ProfileInputDto(
