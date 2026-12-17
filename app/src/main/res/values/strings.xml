@@ -43,6 +43,17 @@
     <string name="language_picker_subtitle">Choose the language used throughout EventEU.</string>
     <string name="onboarding_eyebrow">EUROPE · CULTURE · COMMUNITY</string>
     <string name="publish_step_progress">Step %1$d of %2$d</string>
+    <string name="cancel_publishing">Cancel publishing</string>
+    <string name="publish_type_category_title">Type &amp; Category</string>
+    <string name="publish_what_are_you_publishing">What are you publishing?</string>
+    <string name="publish_type_event_hint">Dated cultural or public activity</string>
+    <string name="publish_type_announcement_hint">Public notice or update</string>
+    <string name="publish_type_gathering_hint">Community meetup</string>
+    <string name="publish_type_call_hint">Open call or volunteers</string>
+    <string name="publish_no_subcategories">No subcategories are available for this category.</string>
+    <string name="publish_custom_subcategory_label">Custom subcategory (max 80 characters)</string>
+    <string name="publish_custom_subcategory_hint">e.g. Early Baroque Harpsichord</string>
+    <string name="publish_next_content">Next: Content</string>
     <string name="no_scope_title">Where are you exploring?</string>
     <string name="no_scope_hint">Pick a country and, if you like, a city. Its events are saved on your phone so you can browse them offline.</string>
     <string name="offline_banner">You are offline. Showing saved listings.</string>
