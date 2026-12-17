@@ -1,3 +1,9 @@
+    <string name="brand_tagline">اكتشف الفعاليات في أنحاء أوروبا</string>
+    <string name="theme_teal_desc">أنيق ودافئ وموثوق</string>
+    <string name="theme_ocean_desc">عصري وتقني وحيوي</string>
+    <string name="theme_violet_desc">هادئ وطبيعي وتحريري</string>
+    <string name="theme_sunset_desc">معبر ودافئ وشبابي</string>
+    <string name="theme_berry_desc">كلاسيكي ومتميز وراقٍ</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">استكشاف</string>
