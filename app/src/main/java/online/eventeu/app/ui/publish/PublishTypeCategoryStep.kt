@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,21 +23,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +62,6 @@ private val publishTypeChoices = listOf(
 )
 
 /** First step of the real nine-step publishing flow; all taxonomy values come from the Go API. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PublishTypeCategoryStep(
     ui: PublishUi,
@@ -208,24 +200,20 @@ fun PublishTypeCategoryStep(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PublishTaxonomyDropdown(
+                Dropdown(
                     label = stringResource(R.string.field_category),
-                    selected = selectedCategory?.localName().orEmpty(),
                     options = ui.categories,
-                    optionLabel = { it.localName() },
+                    selected = selectedCategory,
+                    text = { it.localName() },
                     error = errors["category_id"],
                     onSelect = vm::selectCategory,
                 )
                 if (ui.subcategories.isNotEmpty()) {
-                    PublishTaxonomyDropdown(
+                    Dropdown(
                         label = stringResource(R.string.field_subcategory),
-                        selected = selectedSubcategory?.let {
-                            it.translations[java.util.Locale.getDefault().language] ?: it.name
-                        }.orEmpty(),
                         options = ui.subcategories,
-                        optionLabel = {
-                            it.translations[java.util.Locale.getDefault().language] ?: it.name
-                        },
+                        selected = selectedSubcategory,
+                        text = { it.translations[java.util.Locale.getDefault().language] ?: it.name },
                         error = errors["subcategory_id"],
                         onSelect = vm::selectSubcategory,
                     )
@@ -269,44 +257,3 @@ fun PublishTypeCategoryStep(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun <T> PublishTaxonomyDropdown(
-    label: String,
-    selected: String,
-    options: List<T>,
-    optionLabel: (T) -> String,
-    error: String?,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = it },
-        ) {
-            OutlinedTextField(
-                value = selected,
-                onValueChange = {},
-                readOnly = true,
-                isError = error != null,
-                supportingText = error?.let { { Text(it) } },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(optionLabel(option)) },
-                        onClick = { onSelect(option); expanded = false },
-                    )
-                }
-            }
-        }
-    }
-}
