@@ -1,3 +1,9 @@
+    <string name="brand_tagline">探索欧洲各地活动</string>
+    <string name="theme_teal_desc">优雅、温暖且值得信赖</string>
+    <string name="theme_ocean_desc">现代、科技感且充满活力</string>
+    <string name="theme_violet_desc">宁静、自然且富有编辑感</string>
+    <string name="theme_sunset_desc">鲜明、温暖且年轻</string>
+    <string name="theme_berry_desc">经典、卓越且尊贵</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">发现</string>
