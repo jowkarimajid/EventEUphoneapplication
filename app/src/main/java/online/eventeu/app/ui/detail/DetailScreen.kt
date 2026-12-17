@@ -50,7 +50,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,10 +66,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -79,7 +76,6 @@ import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
-import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.ListingImage
@@ -89,16 +85,14 @@ import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
-import online.eventeu.app.ui.components.reportReasonLabel
 import java.util.Locale
-
-private val REPORT_REASONS = listOf("fake_scam", "spam", "inappropriate", "illegal", "privacy_violation", "harassment", "misleading_link", "other")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
     onUpdateReport: (String) -> Unit,
+    onReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit = {},
     vm: DetailViewModel = viewModel(),
@@ -131,7 +125,7 @@ fun DetailScreen(
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
-            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
+            else -> DetailBody(l, vm, snackbar, onUpdateReport, onReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
         }
     }
 }
@@ -142,6 +136,7 @@ private fun DetailBody(
     vm: DetailViewModel,
     snackbar: SnackbarHostState,
     onUpdateReport: (String) -> Unit,
+    onReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit,
     modifier: Modifier,
@@ -151,11 +146,9 @@ private fun DetailBody(
     val translation by vm.translation.collectAsStateWithLifecycle()
     val showOriginal by vm.showOriginal.collectAsStateWithLifecycle()
     val session by vm.signedIn.collectAsStateWithLifecycle()
-    var reportOpen by remember { mutableStateOf(false) }
     var translationReportOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val thanks = stringResource(R.string.report_thanks)
-    val duplicate = stringResource(R.string.report_duplicate)
     val genericError = stringResource(R.string.error_generic)
 
     val shown = translation as? TranslationUi.Shown
@@ -360,7 +353,7 @@ private fun DetailBody(
             TextButton(onClick = { share(ctx, l) }) {
                 Icon(Icons.Outlined.Share, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_share))
             }
-            TextButton(onClick = { reportOpen = true }) {
+            TextButton(onClick = { onReport(l.id) }) {
                 Icon(Icons.Outlined.Flag, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_report))
             }
         }
@@ -377,22 +370,6 @@ private fun DetailBody(
         Spacer(Modifier.height(16.dp))
     }
 
-    if (reportOpen) {
-        ReportDialog(onDismiss = { reportOpen = false }) { reason, text ->
-            reportOpen = false
-            scope.launch {
-                val r = vm.report(reason, text)
-                val e = r.exceptionOrNull() as? ApiException
-                snackbar.showSnackbar(
-                    when {
-                        r.isSuccess -> thanks
-                        e?.status == 409 -> duplicate
-                        else -> genericError
-                    },
-                )
-            }
-        }
-    }
     if (translationReportOpen) {
         TranslationReportDialog(onDismiss = { translationReportOpen = false }) { note ->
             translationReportOpen = false
@@ -451,34 +428,6 @@ private fun LinkButton(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Text(label); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
     }
-}
-
-@Composable
-private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Unit) {
-    var reason by remember { mutableStateOf<String?>(null) }
-    var text by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                REPORT_REASONS.forEach { r ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = reason == r, onClick = null)
-                        Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
-                    }
-                }
-                OutlinedTextField(text, { text = it.take(2000) }, label = { Text(stringResource(R.string.report_explanation)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = reason != null, onClick = { onSubmit(reason!!, text) }) { Text(stringResource(R.string.report_submit)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable
