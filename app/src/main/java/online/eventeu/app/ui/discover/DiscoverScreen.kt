@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -307,10 +306,13 @@ private fun DiscoverFiltersDialog(
                     Text(stringResource(R.string.field_category), style = MaterialTheme.typography.titleSmall)
                     Dropdown(
                         stringResource(R.string.field_category),
-                        listOfNotNull(null) + categories.filterNot { it.isOther },
-                        categories.firstOrNull { it.id == category },
-                        { if (it == null) stringResource(R.string.chip_all) else it.localName() },
-                    ) { category = it?.id }
+                        listOf("") + categories.filterNot { it.isOther }.map { it.id },
+                        category.orEmpty(),
+                        { id ->
+                            if (id.isBlank()) stringResource(R.string.chip_all)
+                            else categories.firstOrNull { it.id == id }?.localName().orEmpty()
+                        },
+                    ) { category = it.ifBlank { null } }
                 }
                 LuxuryPanel(padding = 14.dp) {
                     Text(stringResource(R.string.filter_listing_type), style = MaterialTheme.typography.titleSmall)
