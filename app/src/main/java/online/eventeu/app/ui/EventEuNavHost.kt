@@ -63,6 +63,7 @@ import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
+import online.eventeu.app.ui.account.CompleteAddressScreen
 import online.eventeu.app.ui.account.DeleteAccountScreen
 import online.eventeu.app.ui.account.LanguageSelectionScreen
 import online.eventeu.app.ui.account.OfflineAndErrorStatesScreen
@@ -251,6 +252,7 @@ fun EventEuNavHost(
                     onOpenLanguage = { nav.navigate("language-selection") },
                     onOpenDeleteAccount = { nav.navigate("delete-account") },
                     onOpenOfflineErrors = { nav.navigate("offline-error-states") },
+                    onOpenFutureAddress = { nav.navigate("complete-address") },
                 )
             }
             composable("appearance-themes") {
@@ -258,6 +260,9 @@ fun EventEuNavHost(
             }
             composable("language-selection") {
                 LanguageSelectionScreen(onBack = { nav.popBackStack() })
+            }
+            composable("complete-address") {
+                CompleteAddressScreen(onBack = { nav.popBackStack() })
             }
             composable("delete-account") {
                 val context = LocalContext.current
