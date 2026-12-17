@@ -234,4 +234,40 @@
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>
     </plurals>
+
+    <string name="address_details">نشانی دقیق محل برگزاری</string>
+    <string name="address_region">استان / منطقه</string>
+    <string name="address_district">ناحیه / منطقه شهری</string>
+    <string name="address_well_known_place">محدوده یا مکان شناخته‌شده</string>
+    <string name="address_street_type">نوع خیابان</string>
+    <string name="address_street_name">نام خیابان</string>
+    <string name="address_street_number">شماره خیابان</string>
+    <string name="address_building_name">نام ساختمان / محل برگزاری</string>
+    <string name="address_block_tower">بلوک / برج</string>
+    <string name="address_entrance_gate">ورودی / دروازه</string>
+    <string name="address_floor">طبقه</string>
+    <string name="address_unit_suite">واحد / سوئیت</string>
+    <string name="address_postal_code">کد پستی</string>
+    <string name="address_po_box">صندوق پستی</string>
+    <string name="address_nearby_landmark">مکان شاخص نزدیک</string>
+    <string name="address_landmark_details">جزئیات مکان شاخص</string>
+    <string name="address_written_directions">راهنمای نوشتاری مسیر</string>
+    <string name="address_access_instructions">دستورالعمل دسترسی</string>
+    <string name="address_notes">یادداشت‌های نشانی</string>
+    <string name="address_plus_code">کد Plus گوگل</string>
+    <string name="address_what3words">نشانی what3words</string>
+    <string name="account_private_contact">اطلاعات تماس خصوصی</string>
+    <string name="account_private_contact_hint">فقط برای شما قابل مشاهده است و برای مدیریت حساب استفاده می‌شود. این اطلاعات در نمایه عمومی منتشرکننده نمایش داده نمی‌شود.</string>
+    <string name="field_first_name">نام</string>
+    <string name="field_last_name">نام خانوادگی</string>
+    <string name="field_phone_e164">شماره تلفن با کد بین‌المللی</string>
+    <string name="phone_verified">شماره تلفن تأیید شده</string>
+    <string name="phone_not_verified">شماره تلفن تأیید نشده</string>
+    <string name="private_profile_saved">اطلاعات تماس خصوصی ذخیره شد</string>
+    <string name="language_search">جست‌وجوی زبان</string>
+    <string name="account_delete_consequences">با حذف حساب، نمایه عمومی، آگهی‌ها و تصاویر آن‌ها برای همیشه حذف می‌شوند. گزارش‌هایی که قبلاً برای ایمنی یا الزامات قانونی ارسال شده‌اند ممکن است نگهداری شوند.</string>
+    <string name="offline_status">وضعیت اتصال و همگام‌سازی</string>
+    <string name="filter_advanced">همه فیلترها</string>
+    <string name="featured_events">رویدادهای منتخب</string>
+    <string name="latest_events">تازه‌ترین رویدادها</string>
 </resources>
