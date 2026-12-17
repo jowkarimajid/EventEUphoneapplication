@@ -3,18 +3,23 @@ package online.eventeu.app.ui.account
 import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -47,10 +52,12 @@ import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
 import online.eventeu.app.ui.publish.DraftValidator
-import online.eventeu.app.ui.publish.Dropdown
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
 
@@ -65,36 +72,52 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.sign_in_failed)
     Column(
-        modifier.fillMaxSize().padding(32.dp),
+        modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        androidx.compose.material3.Icon(Icons.Outlined.AccountCircle, null, tint = MaterialTheme.colorScheme.primary)
-        Text(reason, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
-        Text(stringResource(R.string.sign_in_privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
-            enabled = !busy && activity != null,
-            modifier = Modifier.padding(top = 16.dp),
-            onClick = {
-                val signInActivity = activity ?: return@Button
-                busy = true
-                error = null
-                scope.launch {
-                    try {
-                        c.auth.signIn(signInActivity).onFailure {
-                            if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
+        EditorialPanel {
+            Column(
+                Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                androidx.compose.material3.Icon(
+                    Icons.Outlined.AccountCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                EditorialPageHeader(
+                    title = reason,
+                    subtitle = stringResource(R.string.sign_in_privacy_note),
+                )
+                Button(
+                    enabled = !busy && activity != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        val signInActivity = activity ?: return@Button
+                        busy = true
+                        error = null
+                        scope.launch {
+                            try {
+                                c.auth.signIn(signInActivity).onFailure {
+                                    if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                error = failed + "\n" + (e.message ?: "")
+                            } finally {
+                                busy = false
+                            }
                         }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        error = failed + "\n" + (e.message ?: "")
-                    } finally {
-                        busy = false
-                    }
+                    },
+                ) { Text(stringResource(R.string.sign_in_with_google)) }
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
                 }
-            },
-        ) { Text(stringResource(R.string.sign_in_with_google)) }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        }
     }
 }
 
@@ -111,6 +134,7 @@ fun AccountScreen() {
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
+    var languagePickerOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
@@ -123,6 +147,7 @@ fun AccountScreen() {
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
+    val currentLanguage = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
 
     suspend fun loadProfile(fallbackDisplayName: String) {
         profileLoading = true
@@ -160,59 +185,69 @@ fun AccountScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        EditorialPageHeader(title = stringResource(R.string.nav_account))
         val s = session
         if (s == null) {
             SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
         } else {
-            Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (profileLoading) {
-                Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
-            }
-            profileLoadError?.let {
-                Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(enabled = !profileLoading, onClick = {
-                    scope.launch { loadProfile(s.displayName) }
-                }) { Text(stringResource(R.string.profile_retry)) }
-            }
-            val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
-            if (profileNeedsCompletion) {
-                Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            }
-            val nameInvalid = displayName.trim().length !in 2..80
-            OutlinedTextField(
-                displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
-                isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
-            OutlinedTextField(
-                websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
-                isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
-                scope.launch {
-                    savingProfile = true
-                    try {
-                        message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
-                            .fold(
-                                { profileExists = true; saved },
-                                { it.message ?: generic },
-                            )
-                    } finally {
-                        savingProfile = false
+            EditorialPanel {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    EditorialSectionHeader(
+                        title = stringResource(R.string.public_profile),
+                        subtitle = stringResource(R.string.public_profile_hint),
+                    )
+                    if (profileLoading) {
+                        Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
                     }
+                    profileLoadError?.let {
+                        Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(enabled = !profileLoading, onClick = {
+                            scope.launch { loadProfile(s.displayName) }
+                        }) { Text(stringResource(R.string.profile_retry)) }
+                    }
+                    val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
+                    if (profileNeedsCompletion) {
+                        Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    val nameInvalid = displayName.trim().length !in 2..80
+                    OutlinedTextField(
+                        displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
+                        isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
+                        singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
+                    OutlinedTextField(
+                        websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
+                        isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
+                        singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
+                        scope.launch {
+                            savingProfile = true
+                            try {
+                                message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
+                                    .fold(
+                                        { profileExists = true; saved },
+                                        { it.message ?: generic },
+                                    )
+                            } finally {
+                                savingProfile = false
+                            }
+                        }
+                    }) { Text(stringResource(R.string.save)) }
+                    message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
-            }) { Text(stringResource(R.string.save)) }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
 
         HorizontalDivider()
-        Text(stringResource(R.string.offline_area), style = MaterialTheme.typography.titleMedium)
+        EditorialSectionHeader(title = stringResource(R.string.offline_area))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" }, Modifier.weight(1f))
             TextButton(onClick = { pickScope = true }) { Text(stringResource(R.string.change)) }
@@ -220,10 +255,17 @@ fun AccountScreen() {
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
 
         HorizontalDivider()
-        val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
-        Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
-            if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
-        }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (currentLanguage.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(currentLanguage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(onClick = { languagePickerOpen = true }) { Text(stringResource(R.string.change)) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.auto_translate))
@@ -233,6 +275,7 @@ fun AccountScreen() {
         }
 
         HorizontalDivider()
+        EditorialSectionHeader(title = stringResource(R.string.appearance))
         AppearanceSection(
             colorTheme = ColorTheme.fromId(settings?.colorTheme),
             darkMode = DarkMode.fromId(settings?.darkMode),
@@ -280,15 +323,24 @@ fun AccountScreen() {
             scope.launch { c.changeScope(country, city) }
         }
     }
+    if (languagePickerOpen) {
+        LanguagePickerDialog(
+            selected = currentLanguage,
+            onDismiss = { languagePickerOpen = false },
+            onSelect = { tag ->
+                languagePickerOpen = false
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            },
+        )
+    }
     if (confirmDelete) {
         var typed by remember { mutableStateOf("") }
         val word = stringResource(R.string.delete_confirm_word)
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_account)) },
+            title = { EditorialPageHeader(title = stringResource(R.string.delete_account), subtitle = stringResource(R.string.delete_account_text)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.delete_account_text))
                     OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
                 }
             },
@@ -316,4 +368,75 @@ private fun AdFreeSection(adFreeUntil: Long, watching: Boolean, onWatch: () -> U
         Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     OutlinedButton(enabled = !watching, onClick = onWatch) { Text(stringResource(R.string.ad_free_button)) }
+}
+
+
+@Composable
+private fun LanguagePickerDialog(
+    selected: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val entries = remember(query) {
+        Languages.UI.filter { code ->
+            query.isBlank() ||
+                (if (code.isBlank()) "system default" else Languages.nativeName(code))
+                    .contains(query.trim(), ignoreCase = true) ||
+                code.contains(query.trim(), ignoreCase = true)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            EditorialPageHeader(
+                title = stringResource(R.string.language),
+                eyebrow = stringResource(R.string.language_picker_eyebrow),
+                subtitle = stringResource(R.string.language_picker_subtitle),
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.filter_list)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(entries, key = { it.ifBlank { "system-default" } }) { code ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = { onSelect(code) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    if (code.isBlank()) stringResource(R.string.language_system)
+                                    else Languages.nativeName(code),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                            if (code == selected) {
+                                Icon(
+                                    Icons.Outlined.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.toEntity
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.account.SignInPrompt
+import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
 
@@ -65,8 +67,16 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
     }
 
     Column(Modifier.fillMaxSize()) {
+        EditorialPageHeader(
+            title = stringResource(R.string.nav_my_listings),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        PullToRefreshBox(isRefreshing = false, onRefresh = { reload++ }) {
+        PullToRefreshBox(
+            isRefreshing = false,
+            onRefresh = { reload++ },
+            modifier = Modifier.weight(1f),
+        ) {
             val list = items
             when {
                 error && list == null -> MessageState(stringResource(R.string.error_network), actionLabel = stringResource(R.string.retry), onAction = { reload++ })

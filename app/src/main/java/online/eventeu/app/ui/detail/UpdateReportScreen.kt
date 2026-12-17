@@ -40,6 +40,8 @@ import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
 import online.eventeu.app.ui.account.SignInPrompt
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.changeTypeLabel
 import online.eventeu.app.ui.publish.Dropdown
@@ -87,7 +89,10 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                 Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.update_report_intro), style = MaterialTheme.typography.bodyMedium)
+                EditorialPageHeader(
+                    title = stringResource(R.string.update_report_title),
+                    subtitle = stringResource(R.string.update_report_intro),
+                )
                 Text(stringResource(R.string.update_report_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Dropdown(stringResource(R.string.update_change_type), CHANGE_TYPES, type, { stringResource(changeTypeLabel(it)) }) { type = it }
                 OutlinedTextField(description, { description = it.take(4000) }, label = { Text(stringResource(R.string.update_description)) },
@@ -95,12 +100,16 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                 OutlinedTextField(proposedDate, { proposedDate = it.take(200) }, label = { Text(stringResource(R.string.proposed_date)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(proposedVenue, { proposedVenue = it.take(200) }, label = { Text(stringResource(R.string.field_location_name)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(proposedAddress, { proposedAddress = it.take(300) }, label = { Text(stringResource(R.string.field_address)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(R.string.field_email)) },
+                EditorialPanel {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(R.string.field_email)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), isError = "email" in errors,
                     supportingText = errors["email"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(phone, { phone = it.take(40) }, label = { Text(stringResource(R.string.field_phone)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), isError = "phone" in errors,
-                    supportingText = errors["phone"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(phone, { phone = it.take(40) }, label = { Text(stringResource(R.string.field_phone)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), isError = "phone" in errors,
+                            supportingText = errors["phone"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    }
+                }
                 failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Button(
                     enabled = !busy,

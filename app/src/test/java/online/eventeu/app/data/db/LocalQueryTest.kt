@@ -37,13 +37,34 @@ class LocalQueryTest {
 
     @Test
     fun `filter builds parameterised SQL and escapes LIKE wildcards`() {
-        val q = DiscoverFilter(country = "CY", freeOnly = true, text = "50%_off").toSql(at("2026-12-16T10:00"), zone)
+        val q = DiscoverFilter(
+            country = "CY",
+            admissionType = "paid",
+            attendanceType = "in_person",
+            languageCode = "de",
+            text = "50%_off",
+        ).toSql(at("2026-12-16T10:00"), zone)
         val sql = q.sql
         assertTrue(sql.contains("countryCode = ?"))
-        assertTrue(sql.contains("admissionType = 'free'"))
+        assertTrue(sql.contains("admissionType = ?"))
+        assertTrue(sql.contains("attendanceType = ?"))
+        assertTrue(sql.contains("languageCode = ?"))
         assertTrue(sql.contains("ESCAPE"))
         assertFalse(sql.contains("50%_off"))
-        assertEquals(2 + 1 + 5, q.argCount) // now x2, country, 5 LIKE args
+        assertEquals(2 + 1 + 3 + 5, q.argCount) // now x2, scope + three filters, 5 LIKE args
+    }
+
+    @Test
+    fun `month filter matches the backend one month window`() {
+        val (_, to) = DateWindow.MONTH.range(at("2026-12-17T15:00"), zone)
+        assertEquals(ms("2027-01-17T00:00"), to)
+    }
+
+    @Test
+    fun `tomorrow filter uses local midnight boundaries`() {
+        val (from, to) = DateWindow.TOMORROW.range(at("2026-12-17T15:00"), zone)
+        assertEquals(ms("2026-12-18T00:00"), from)
+        assertEquals(ms("2026-12-19T00:00"), to)
     }
 
     @Test

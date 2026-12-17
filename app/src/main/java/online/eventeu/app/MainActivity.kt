@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             EventEuTheme(colorTheme = ColorTheme.fromId(saved.colorTheme), darkMode = darkMode) {
-                EventEuNavHost()
+                EventEuNavHost(startWithLanguagePicker = !saved.onboardingComplete)
             }
         }
     }

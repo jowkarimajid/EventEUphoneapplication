@@ -1,6 +1,17 @@
 package online.eventeu.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Add
@@ -28,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -53,6 +65,7 @@ import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
 import online.eventeu.app.ui.mylistings.MyListingsScreen
+import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
 import online.eventeu.app.ui.publisher.PublisherScreen
 
@@ -67,7 +80,10 @@ enum class Tab(val route: String, @param:StringRes val label: Int, val icon: Ima
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
+fun EventEuNavHost(
+    nav: NavHostController = rememberNavController(),
+    startWithLanguagePicker: Boolean = false,
+) {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination
     val tab = Tab.entries.firstOrNull { t -> current?.hierarchy?.any { it.route?.substringBefore('?') == t.route } == true }
@@ -76,8 +92,8 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
     Scaffold(
         topBar = {
             when (tab) {
-                null -> Unit
-                // Final design: the brand name sits at the start of Discover's top bar.
+                null, Tab.MAP -> Unit
+                // The Discover content owns its location-first header; avoid duplicating it here.
                 Tab.DISCOVER -> TopAppBar(
                     title = {
                         Text(
@@ -93,35 +109,87 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
         },
         bottomBar = {
             if (tab != null) {
-                NavigationBar {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t,
-                            onClick = { nav.switchTab(t.route) },
-                            icon = {
-                                if (t == Tab.PUBLISH) {
-                                    // Publish is the emphasised centre action of the bar.
-                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                // Floating five-destination dock from the Luxury Universal handoff.
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .navigationBarsPadding()
+                        .padding(bottom = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    tonalElevation = 2.dp,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Tab.entries.forEach { t ->
+                            val selected = tab == t
+                            Surface(
+                                onClick = { nav.switchTab(t.route) },
+                                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    if (t == Tab.PUBLISH) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(30.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Outlined.Add,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                )
+                                            }
+                                        }
+                                    } else {
                                         Icon(
-                                            Icons.Outlined.Add,
+                                            t.icon,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                } else {
-                                    Icon(t.icon, contentDescription = null)
+                                    Text(
+                                        stringResource(t.label),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
                                 }
-                            },
-                            label = { Text(stringResource(t.label)) },
-                        )
+                            }
+                        }
                     }
                 }
             }
         },
     ) { padding ->
         val base = BuildConfig.API_BASE_URL.trimEnd('/')
-        NavHost(nav, startDestination = Tab.DISCOVER.route, modifier = Modifier.padding(padding)) {
+        NavHost(
+            nav,
+            startDestination = if (startWithLanguagePicker) "onboarding-language" else Tab.DISCOVER.route,
+            modifier = Modifier.padding(padding),
+        ) {
+            composable("onboarding-language") {
+                OnboardingLanguageScreen(
+                    onContinue = {
+                        nav.navigate(Tab.DISCOVER.route) {
+                            popUpTo("onboarding-language") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(Tab.DISCOVER.route) { DiscoverScreen(onOpen = { nav.navigate("detail/$it") }) }
             composable(
                 "map?lat={lat}&lng={lng}",

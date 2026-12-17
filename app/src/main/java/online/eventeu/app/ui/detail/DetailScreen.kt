@@ -82,6 +82,9 @@ import online.eventeu.app.R
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.admissionLabel
@@ -186,7 +189,7 @@ private fun DetailBody(
                 if (l.isAdminPublished) StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
                 StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
             }
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            EditorialPageHeader(title = title)
         }
 
         // Key facts card: when, where, who.
@@ -244,7 +247,7 @@ private fun DetailBody(
             l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
             l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_details), style = MaterialTheme.typography.titleMedium)
+                EditorialSectionHeader(title = stringResource(R.string.event_details))
                 if (l.eventFormat.isNotBlank()) Text(stringResource(R.string.field_event_format) + ": " + l.eventFormat)
                 if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
                 if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
@@ -260,7 +263,7 @@ private fun DetailBody(
         TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.about_listing), style = MaterialTheme.typography.titleMedium)
+            EditorialSectionHeader(title = stringResource(R.string.about_listing))
             Text(description, style = MaterialTheme.typography.bodyLarge)
         }
 
@@ -272,7 +275,7 @@ private fun DetailBody(
 
         if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_contact_and_tickets), style = MaterialTheme.typography.titleMedium)
+                EditorialSectionHeader(title = stringResource(R.string.event_contact_and_tickets))
                 if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
                 if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
                 l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
@@ -420,19 +423,29 @@ private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Un
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_title)) },
+        title = { EditorialPageHeader(title = stringResource(R.string.report_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                REPORT_REASONS.forEach { r ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = reason == r, onClick = null)
-                        Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialPanel {
+                    Column(Modifier.padding(horizontal = 12.dp)) {
+                        REPORT_REASONS.forEach { r ->
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = reason == r, onClick = null)
+                                Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
+                            }
+                            if (r != REPORT_REASONS.last()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
                 }
-                OutlinedTextField(text, { text = it.take(2000) }, label = { Text(stringResource(R.string.report_explanation)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    text, { text = it.take(2000) },
+                    label = { Text(stringResource(R.string.report_explanation)) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = {

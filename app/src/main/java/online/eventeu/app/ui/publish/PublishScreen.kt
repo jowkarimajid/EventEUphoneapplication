@@ -46,6 +46,8 @@ import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.account.SignInPrompt
+import online.eventeu.app.ui.components.EditorialPanel
+import online.eventeu.app.ui.components.EditorialStepProgress
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
@@ -96,12 +98,20 @@ fun PublishScreen(
     val d = ui.draft
 
     Column(Modifier.fillMaxSize()) {
-        LinearProgressIndicator(progress = { (ui.step.ordinal + 1f) / Step.entries.size }, modifier = Modifier.fillMaxWidth())
+        EditorialStepProgress(
+            step = ui.step.ordinal + 1,
+            total = Step.entries.size,
+            title = stringResource(ui.step.title()),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Text(stringResource(ui.step.title()), style = MaterialTheme.typography.titleLarge)
+            EditorialPanel {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
             when (ui.step) {
                 Step.TYPE -> {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -198,6 +208,8 @@ fun PublishScreen(
                             TextButton(onClick = { vm.goTo(DraftValidator.stepOf(k)) }) { Text("$k: $v") }
                         }
                     }
+                }
+            }
                 }
             }
         }
