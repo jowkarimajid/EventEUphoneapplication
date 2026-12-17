@@ -126,6 +126,7 @@ fun AccountScreen(
     onOpenGeographicScope: () -> Unit = {},
     onOpenAppearance: () -> Unit = {},
     onOpenLanguage: () -> Unit = {},
+    onOpenDeleteAccount: () -> Unit = {},
 )
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
@@ -137,7 +138,6 @@ fun AccountScreen(
     val adsAllowed = rememberAdsAllowed()
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var confirmDelete by remember { mutableStateOf(false) }
     var previewProfile by remember { mutableStateOf(false) }
     var offlineGalleryOpen by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
@@ -280,7 +280,7 @@ fun AccountScreen(
             onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
             onOpenFutureAddress = { openUrl(ctx, "https://github.com/jowkarimajid/EventEUbackend/pull/20") },
             onOpenOfflineErrors = { offlineGalleryOpen = true },
-            onDeleteAccount = { confirmDelete = true },
+            onDeleteAccount = onOpenDeleteAccount,
             extraAccountContent = {
                 if (canRequestAds && activity != null) {
                     AdFreeSection(
@@ -329,26 +329,7 @@ fun AccountScreen(
         OfflineErrorStatesDialog(onDismiss = { offlineGalleryOpen = false })
     }
 
-    if (confirmDelete) {
-        var typed by remember { mutableStateOf("") }
-        val word = stringResource(R.string.delete_confirm_word)
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { EditorialPageHeader(title = stringResource(R.string.delete_account), subtitle = stringResource(R.string.delete_account_text)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = typed.trim().equals(word, ignoreCase = true), onClick = {
-                    confirmDelete = false
-                    scope.launch { message = resultOf { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
-                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
+
 }
 
 /** Rewarded video: watching one hides all ads for 24 hours (spec §3.2, ads stay optional). */
