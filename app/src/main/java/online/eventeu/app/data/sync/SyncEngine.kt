@@ -68,6 +68,13 @@ class SyncEngine(
         if (!state.bootstrapComplete || state.cursor == null) {
             val n = bootstrap(state)
             val inc = incremental(state, maxBatches)
+            if (inc.third) {
+                val reset = state.copy(cursor = null, bootstrapComplete = false)
+                states.put(reset)
+                val refreshed = bootstrap(reset)
+                val again = incremental(reset, maxBatches)
+                return SyncResult(true, n + refreshed + again.first, inc.second + again.second, 0)
+            }
             return SyncResult(true, n + inc.first, inc.second, 0)
         }
         val inc = incremental(state, maxBatches)
