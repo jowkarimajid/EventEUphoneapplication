@@ -224,7 +224,12 @@ fun EventEuNavHost(
                     focusLng = e.arguments?.getString("lng")?.toDoubleOrNull(),
                 )
             }
-            composable(Tab.PUBLISH.route) { PublishScreen(onDone = { id -> nav.navigate("detail/$id") }) }
+            composable(Tab.PUBLISH.route) {
+                PublishScreen(
+                    onDone = { id -> nav.navigate("detail/$id") },
+                    onCancel = { nav.switchTab(Tab.DISCOVER.route) },
+                )
+            }
             composable(Tab.MINE.route) {
                 MyListingsScreen(
                     onOpen = { nav.navigate("detail/$it") },
@@ -266,10 +271,14 @@ fun EventEuNavHost(
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
             composable("edit/{id}") { e ->
-                PublishScreen(editId = e.arguments?.getString("id"), onDone = { id ->
-                    nav.popBackStack()
-                    nav.navigate("detail/$id")
-                })
+                PublishScreen(
+                    editId = e.arguments?.getString("id"),
+                    onDone = { id ->
+                        nav.popBackStack()
+                        nav.navigate("detail/$id")
+                    },
+                    onCancel = { nav.popBackStack() },
+                )
             }
         }
     }
