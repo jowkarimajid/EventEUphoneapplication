@@ -145,7 +145,6 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
-                    Dropdown(stringResource(R.string.field_event_format), listOf("", "concert", "festival", "conference", "workshop", "exhibition", "sports", "theatre", "market", "screening", "other"), d.eventFormat, { if (it.isBlank()) "—" else it.replaceFirstChar { ch -> ch.uppercase() } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
@@ -194,6 +193,13 @@ fun PublishScreen(
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
                 Step.DETAILS -> {
+                    Dropdown(
+                        stringResource(R.string.field_event_format),
+                        listOf("", "concert", "festival", "conference", "workshop", "exhibition", "sports", "theatre", "market", "screening", "other"),
+                        d.eventFormat,
+                        { if (it.isBlank()) "—" else it.replaceFirstChar { ch -> ch.uppercase() } },
+                        err["event_format"],
+                    ) { value -> vm.edit { it.copy(eventFormat = value) } }
                     Field(d.minimumAge, { v -> vm.edit { it.copy(minimumAge = v) } }, stringResource(R.string.field_minimum_age), err["minimum_age"], 3, keyboard = KeyboardType.Number)
                     Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, stringResource(R.string.field_age_note), maxLength = 1000)
                     Dropdown(stringResource(R.string.field_indoor_outdoor), listOf("unknown", "indoor", "outdoor", "both"), d.indoorOutdoor, { it }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
