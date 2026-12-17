@@ -107,7 +107,11 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
             ui = ui,
             onDismiss = { filtersOpen = false },
             onApply = { date, type, admission, attendance, language ->
-                vm.setQuick(date)
+                val datePresets = setOf(
+                    QuickFilter.ALL, QuickFilter.TODAY, QuickFilter.TOMORROW,
+                    QuickFilter.WEEKEND, QuickFilter.NEXT_7_DAYS, QuickFilter.NEXT_30_DAYS,
+                )
+                if (date != QuickFilter.ALL || ui.quick in datePresets) vm.setQuick(date)
                 vm.applyAdvancedFilters(type, admission, attendance, language)
                 filtersOpen = false
             },
