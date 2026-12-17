@@ -3,16 +3,21 @@ package online.eventeu.app.ui.account
 import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -113,6 +118,7 @@ fun AccountScreen() {
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
+    var languagePickerOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
@@ -226,9 +232,17 @@ fun AccountScreen() {
 
         HorizontalDivider()
         val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
-        Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
-            if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
-        }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (current.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(current),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(onClick = { languagePickerOpen = true }) { Text(stringResource(R.string.change)) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.auto_translate))
@@ -286,6 +300,16 @@ fun AccountScreen() {
             scope.launch { c.changeScope(country, city) }
         }
     }
+    if (languagePickerOpen) {
+        LanguagePickerDialog(
+            selected = current,
+            onDismiss = { languagePickerOpen = false },
+            onSelect = { tag ->
+                languagePickerOpen = false
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            },
+        )
+    }
     if (confirmDelete) {
         var typed by remember { mutableStateOf("") }
         val word = stringResource(R.string.delete_confirm_word)
@@ -322,4 +346,75 @@ private fun AdFreeSection(adFreeUntil: Long, watching: Boolean, onWatch: () -> U
         Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     OutlinedButton(enabled = !watching, onClick = onWatch) { Text(stringResource(R.string.ad_free_button)) }
+}
+
+
+@Composable
+private fun LanguagePickerDialog(
+    selected: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val entries = remember(query) {
+        Languages.UI.filter { code ->
+            query.isBlank() ||
+                (if (code.isBlank()) "system default" else Languages.nativeName(code))
+                    .contains(query.trim(), ignoreCase = true) ||
+                code.contains(query.trim(), ignoreCase = true)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            EditorialPageHeader(
+                title = stringResource(R.string.language),
+                eyebrow = "PREFERENCES",
+                subtitle = "Choose the language used throughout EventEU.",
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.filter_list)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(entries, key = { it.ifBlank { "system-default" } }) { code ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = { onSelect(code) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    if (code.isBlank()) stringResource(R.string.language_system)
+                                    else Languages.nativeName(code),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                            if (code == selected) {
+                                Icon(
+                                    Icons.Outlined.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
