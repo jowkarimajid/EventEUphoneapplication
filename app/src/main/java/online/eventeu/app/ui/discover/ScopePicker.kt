@@ -3,12 +3,15 @@ package online.eventeu.app.ui.discover
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,11 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.resultOf
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.localName
 
 /**
@@ -41,6 +48,7 @@ fun ScopePickerDialog(
     onPicked: (country: CountryDto, city: CityDto?) -> Unit,
 ) {
     val container = (LocalContext.current.applicationContext as EventEuApp).container
+    val currentScope by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     var countries by remember { mutableStateOf<List<CountryDto>?>(null) }
     var cities by remember { mutableStateOf<List<CityDto>?>(null) }
     var country by remember { mutableStateOf<CountryDto?>(null) }
@@ -59,9 +67,24 @@ fun ScopePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (country == null) R.string.choose_country else R.string.choose_city)) },
+        title = {
+            EditorialPageHeader(
+                title = stringResource(if (country == null) R.string.choose_country else R.string.choose_city),
+                eyebrow = "DISCOVER · REGION",
+                subtitle = "Choose where listings are discovered. This does not change an event's venue address.",
+            )
+        },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialPanel {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("CURRENT DISCOVERY SCOPE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            listOfNotNull(currentScope?.cityName, currentScope?.countryName).joinToString(", ").ifBlank { "Not selected" },
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -73,16 +96,22 @@ fun ScopePickerDialog(
                 when {
                     error -> Text(stringResource(R.string.error_network), Modifier.padding(top = 12.dp))
                     country == null && countries == null -> CircularProgressIndicator(Modifier.padding(16.dp))
-                    country == null -> LazyColumn(Modifier.heightIn(max = 400.dp)) {
+                    country == null -> {
+                        EditorialSectionHeader(title = "1. Country")
+                        LazyColumn(Modifier.heightIn(max = 400.dp)) {
                         items(countries!!.filter { q.isEmpty() || it.localName().lowercase().contains(q) || it.name.lowercase().contains(q) }, key = { it.code }) { c ->
                             Row(c.localName()) { country = c }
                         }
+                        }
                     }
                     cities == null -> CircularProgressIndicator(Modifier.padding(16.dp))
-                    else -> LazyColumn(Modifier.heightIn(max = 400.dp)) {
-                        item { Row(stringResource(R.string.all_cities)) { onPicked(country!!, null) } }
-                        items(cities!!.filter { q.isEmpty() || it.name.lowercase().contains(q) }, key = { it.id }) { city ->
-                            Row(city.localizedNames[java.util.Locale.getDefault().language] ?: city.name) { onPicked(country!!, city) }
+                    else -> {
+                        EditorialSectionHeader(title = "2. City")
+                        LazyColumn(Modifier.heightIn(max = 400.dp)) {
+                            item { Row(stringResource(R.string.all_cities)) { onPicked(country!!, null) } }
+                            items(cities!!.filter { q.isEmpty() || it.name.lowercase().contains(q) }, key = { it.id }) { city ->
+                                Row(city.localizedNames[java.util.Locale.getDefault().language] ?: city.name) { onPicked(country!!, city) }
+                            }
                         }
                     }
                 }
