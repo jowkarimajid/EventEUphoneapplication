@@ -63,6 +63,7 @@ import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
+import online.eventeu.app.ui.appearance.AppearanceThemesScreen
 import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
@@ -238,7 +239,15 @@ fun EventEuNavHost(
                     onPublish = { nav.switchTab(Tab.PUBLISH.route) },
                 )
             }
-            composable(Tab.ACCOUNT.route) { AccountScreen(onOpenGeographicScope = { nav.navigate("geographic-scope") }) }
+            composable(Tab.ACCOUNT.route) {
+                AccountScreen(
+                    onOpenGeographicScope = { nav.navigate("geographic-scope") },
+                    onOpenAppearance = { nav.navigate("appearance-themes") },
+                )
+            }
+            composable("appearance-themes") {
+                AppearanceThemesScreen(onBack = { nav.popBackStack() })
+            }
             composable(
                 "detail/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
