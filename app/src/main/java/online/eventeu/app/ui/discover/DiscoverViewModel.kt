@@ -97,7 +97,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         admissionType = admissionType,
         attendanceType = attendanceType,
         languageCode = languageCode,
-        freeOnly = quick == QuickFilter.FREE,
+        freeOnly = quick == QuickFilter.FREE && admissionType == null,
         window = when (quick) {
             QuickFilter.TODAY -> DateWindow.TODAY
             QuickFilter.WEEKEND -> DateWindow.WEEKEND
@@ -129,7 +129,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     admission = ui.admissionType,
                     attendance = ui.attendanceType,
                     language = ui.languageCode,
-                    free = ui.quick == QuickFilter.FREE || ui.admissionType == "free",
+                    free = (ui.quick == QuickFilter.FREE && ui.admissionType == null) || ui.admissionType == "free",
                     `when` = when (ui.quick) {
                         QuickFilter.TODAY -> "today"
                         QuickFilter.WEEKEND -> "weekend"
@@ -159,7 +159,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             admissionType = admissionType,
             attendanceType = attendanceType,
             languageCode = languageCode,
-            quick = if (admissionType == "free" && it.quick == QuickFilter.ALL) QuickFilter.ALL else it.quick,
+            quick = if (admissionType != null && it.quick == QuickFilter.FREE) QuickFilter.ALL else it.quick,
         )
     }
 
