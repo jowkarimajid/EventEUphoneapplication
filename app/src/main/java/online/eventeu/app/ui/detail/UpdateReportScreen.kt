@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,6 +42,9 @@ import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
 import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryEyebrow
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.changeTypeLabel
 import online.eventeu.app.ui.publish.Dropdown
 
@@ -81,26 +85,81 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
         )
     }) { padding ->
         when {
-            done -> MessageState(stringResource(R.string.update_report_thanks), icon = Icons.Outlined.CheckCircle, actionLabel = stringResource(R.string.back), onAction = onBack, modifier = Modifier.padding(padding))
-            session == null -> SignInPrompt(stringResource(R.string.update_report_sign_in_hint), Modifier.padding(padding))
-            else -> Column(
-                Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            done -> Column(
+                Modifier.padding(padding).fillMaxSize().padding(20.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Text(stringResource(R.string.update_report_intro), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.update_report_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Dropdown(stringResource(R.string.update_change_type), CHANGE_TYPES, type, { stringResource(changeTypeLabel(it)) }) { type = it }
-                OutlinedTextField(description, { description = it.take(4000) }, label = { Text(stringResource(R.string.update_description)) },
-                    minLines = 3, isError = "description" in errors, supportingText = errors["description"]?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(proposedDate, { proposedDate = it.take(200) }, label = { Text(stringResource(R.string.proposed_date)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(proposedVenue, { proposedVenue = it.take(200) }, label = { Text(stringResource(R.string.field_location_name)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(proposedAddress, { proposedAddress = it.take(300) }, label = { Text(stringResource(R.string.field_address)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(R.string.field_email)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), isError = "email" in errors,
-                    supportingText = errors["email"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(phone, { phone = it.take(40) }, label = { Text(stringResource(R.string.field_phone)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), isError = "phone" in errors,
-                    supportingText = errors["phone"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                LuxuryPanel(padding = 24.dp) {
+                    androidx.compose.material3.Icon(
+                        Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    LuxurySectionHeading(
+                        title = stringResource(R.string.update_report_thanks),
+                        eyebrow = "EVENTEU  /  REVIEW RECEIVED",
+                        supporting = stringResource(R.string.update_report_received_body),
+                    )
+                    Text(stringResource(R.string.report_thank_you_body), style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.back)) }
+                }
+            }
+            session == null -> Column(
+                Modifier.padding(padding).fillMaxSize().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                LuxurySectionHeading(
+                    title = stringResource(R.string.update_report_title),
+                    eyebrow = "EVENTEU  /  TRUST & SAFETY",
+                )
+                LuxuryPanel {
+                    SignInPrompt(stringResource(R.string.update_report_sign_in_hint), Modifier.fillMaxWidth())
+                }
+            }
+            else -> Column(
+                Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                LuxurySectionHeading(
+                    title = stringResource(R.string.update_report_title),
+                    eyebrow = "EVENTEU  /  EVENT ACCURACY",
+                    supporting = stringResource(R.string.update_report_intro),
+                )
+                LuxuryPanel {
+                    Text(stringResource(R.string.update_report_received_body), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.update_report_privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                LuxuryPanel {
+                    LuxuryEyebrow("01  /  CORRECTION")
+                    Text(stringResource(R.string.update_change_type), style = MaterialTheme.typography.titleMedium)
+                    Dropdown(stringResource(R.string.update_change_type), CHANGE_TYPES, type, { stringResource(changeTypeLabel(it)) }) { type = it }
+                    OutlinedTextField(description, { description = it.take(4000) }, label = { Text(stringResource(R.string.update_description)) },
+                        minLines = 3, isError = "description" in errors, supportingText = errors["description"]?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(proposedDate, { proposedDate = it.take(200) }, label = { Text(stringResource(R.string.proposed_date)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(proposedVenue, { proposedVenue = it.take(200) }, label = { Text(stringResource(R.string.field_location_name)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(proposedAddress, { proposedAddress = it.take(300) }, label = { Text(stringResource(R.string.field_address)) }, modifier = Modifier.fillMaxWidth())
+                }
+                LuxuryPanel {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        LuxurySectionHeading(
+                            title = stringResource(R.string.reporter_contact_private),
+                            eyebrow = "02  /  PRIVATE TO EVENTEU",
+                        )
+                    }
+                    Text(stringResource(R.string.update_report_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(R.string.field_email)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), isError = "email" in errors,
+                        supportingText = errors["email"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(phone, { phone = it.take(40) }, label = { Text(stringResource(R.string.field_phone)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), isError = "phone" in errors,
+                        supportingText = errors["phone"]?.let { { Text(it) } }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
                 failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Button(
                     enabled = !busy,
