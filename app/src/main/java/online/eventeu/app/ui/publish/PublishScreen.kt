@@ -69,6 +69,7 @@ private val ADMISSION = listOf("free", "paid", "donation", "invitation_only", "n
 fun PublishScreen(
     editId: String? = null,
     onDone: (listingId: String) -> Unit,
+    onCancel: () -> Unit,
     vm: PublishViewModel = viewModel(key = "publish-${editId ?: "new"}"),
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
@@ -93,9 +94,25 @@ fun PublishScreen(
         return
     }
 
-    BackHandler(enabled = ui.step.ordinal > 0) { vm.back() }
+    val cancelPublishing = {
+        vm.abandon()
+        onCancel()
+    }
+    BackHandler {
+        if (!vm.back()) cancelPublishing()
+    }
     val err = errorTexts(ui)
     val d = ui.draft
+
+    if (ui.step == Step.TYPE) {
+        PublishTypeCategoryStep(
+            ui = ui,
+            vm = vm,
+            onCancel = cancelPublishing,
+            errors = err,
+        )
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         EditorialStepProgress(
