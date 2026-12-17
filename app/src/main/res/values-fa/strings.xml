@@ -312,4 +312,14 @@
     <string name="report_moderation_notice">گزارش‌ها توسط ناظران EventEU بررسی می‌شوند. ارسال گزارش به‌طور خودکار آگهی را حذف یا تغییر نمی‌دهد.</string>
     <string name="report_reason_heading">دلیل گزارش را انتخاب کنید</string>
     <string name="report_received_body">سپاسگزاریم. تیم نظارت ما این آگهی را بررسی خواهد کرد.</string>
+
+    <string name="scope_picker_hint">محدوده‌ای را برای کشف رویدادها و دریافت آفلاین انتخاب کنید. نشانی محل برگزاری جداگانه وارد می‌شود.</string>
+    <string name="scope_current">محدوده فعلی کشف رویداد</string>
+    <string name="scope_current_hint">با تغییر محدوده، حافظه محلی رویدادها به‌روزرسانی می‌شود.</string>
+    <string name="scope_not_selected">هنوز محدوده‌ای برای کشف رویداد انتخاب نشده است</string>
+    <string name="scope_select_country">کشور را انتخاب کنید</string>
+    <string name="scope_select_city">شهر یا همه شهرها را انتخاب کنید</string>
+    <string name="scope_country_count">%1$d مورد موجود</string>
+    <string name="scope_all_cities_hint">برای کشف و همگام‌سازی آفلاین از کل کشور استفاده می‌شود.</string>
+    <string name="scope_apply">اعمال محدوده</string>
 </resources>
