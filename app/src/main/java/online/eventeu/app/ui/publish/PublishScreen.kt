@@ -49,6 +49,9 @@ import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryEyebrow
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
@@ -94,14 +97,20 @@ fun PublishScreen(
     BackHandler(enabled = ui.step.ordinal > 0) { vm.back() }
     val err = errorTexts(ui)
     val d = ui.draft
+    var addressDetailsExpanded by remember(d.editingId) { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         LinearProgressIndicator(progress = { (ui.step.ordinal + 1f) / Step.entries.size }, modifier = Modifier.fillMaxWidth())
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text(stringResource(ui.step.title()), style = MaterialTheme.typography.titleLarge)
+            LuxuryEyebrow("EVENTEU  /  PUBLISH")
+            LuxurySectionHeading(
+                title = stringResource(ui.step.title()),
+                supporting = stringResource(R.string.publish_step_supporting),
+            )
+            LuxuryPanel {
             when (ui.step) {
                 Step.TYPE -> {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -164,6 +173,46 @@ fun PublishScreen(
                     }
                     Field(d.locationName, { v -> vm.edit { it.copy(locationName = v) } }, stringResource(R.string.field_location_name), err["location_name"], 200)
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
+                    TextButton(
+                        onClick = { addressDetailsExpanded = !addressDetailsExpanded },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            stringResource(R.string.address_details) +
+                                if (addressDetailsExpanded) "  −" else "  +",
+                        )
+                    }
+                    if (addressDetailsExpanded) {
+                        Text(stringResource(R.string.address_region), style = MaterialTheme.typography.labelLarge)
+                        Field(d.regionName, { v -> vm.edit { it.copy(regionName = v) } }, stringResource(R.string.address_region), err["region_name"], 120)
+                        Field(d.districtName, { v -> vm.edit { it.copy(districtName = v) } }, stringResource(R.string.address_district), err["district_name"], 120)
+                        Field(d.wellKnownPlace, { v -> vm.edit { it.copy(wellKnownPlace = v) } }, stringResource(R.string.address_well_known_place), err["well_known_place"], 160)
+                        Text(stringResource(R.string.address_street_name), style = MaterialTheme.typography.labelLarge)
+                        Field(d.streetType, { v -> vm.edit { it.copy(streetType = v) } }, stringResource(R.string.address_street_type), err["street_type"], 40)
+                        Field(d.streetName, { v -> vm.edit { it.copy(streetName = v) } }, stringResource(R.string.address_street_name), err["street_name"], 160)
+                        Field(d.streetNumber, { v -> vm.edit { it.copy(streetNumber = v) } }, stringResource(R.string.address_street_number), err["street_number"], 40)
+                        Field(d.buildingName, { v -> vm.edit { it.copy(buildingName = v) } }, stringResource(R.string.address_building_name), err["building_name"], 160)
+                        Field(d.blockTower, { v -> vm.edit { it.copy(blockTower = v) } }, stringResource(R.string.address_block_tower), err["block_tower"], 80)
+                        Field(d.entranceGate, { v -> vm.edit { it.copy(entranceGate = v) } }, stringResource(R.string.address_entrance_gate), err["entrance_gate"], 80)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Field(d.floor, { v -> vm.edit { it.copy(floor = v) } }, stringResource(R.string.address_floor), err["floor"], 40)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Field(d.unitSuite, { v -> vm.edit { it.copy(unitSuite = v) } }, stringResource(R.string.address_unit_suite), err["unit_suite"], 40)
+                            }
+                        }
+                        Field(d.postalCode, { v -> vm.edit { it.copy(postalCode = v) } }, stringResource(R.string.address_postal_code), err["postal_code"], 24)
+                        Field(d.poBox, { v -> vm.edit { it.copy(poBox = v) } }, stringResource(R.string.address_po_box), err["po_box"], 40)
+                        Text(stringResource(R.string.address_nearby_landmark), style = MaterialTheme.typography.labelLarge)
+                        Field(d.nearbyLandmark, { v -> vm.edit { it.copy(nearbyLandmark = v) } }, stringResource(R.string.address_nearby_landmark), err["nearby_landmark"], 160)
+                        Field(d.landmarkDetails, { v -> vm.edit { it.copy(landmarkDetails = v) } }, stringResource(R.string.address_landmark_details), err["landmark_details"], 1000, minLines = 2)
+                        Field(d.writtenDirections, { v -> vm.edit { it.copy(writtenDirections = v) } }, stringResource(R.string.address_written_directions), err["written_directions"], 2000, minLines = 3)
+                        Field(d.accessInstructions, { v -> vm.edit { it.copy(accessInstructions = v) } }, stringResource(R.string.address_access_instructions), err["access_instructions"], 1000, minLines = 2)
+                        Field(d.addressNotes, { v -> vm.edit { it.copy(addressNotes = v) } }, stringResource(R.string.address_notes), err["address_notes"], 1000, minLines = 2)
+                        Field(d.plusCode, { v -> vm.edit { it.copy(plusCode = v) } }, stringResource(R.string.address_plus_code), err["plus_code"], 32)
+                        Field(d.what3wordsAddress, { v -> vm.edit { it.copy(what3wordsAddress = v.trim().lowercase()) } }, stringResource(R.string.address_what3words), err["what3words_address"], 64)
+                    }
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
                 Step.DETAILS -> {
@@ -200,8 +249,9 @@ fun PublishScreen(
                     }
                 }
             }
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui.step.ordinal > 0) OutlinedButton(onClick = { vm.back() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.back)) }
             if (ui.step == Step.PREVIEW) {
                 Button(onClick = vm::submit, enabled = !ui.submitting && !ui.uploading, modifier = Modifier.weight(1f)) {
