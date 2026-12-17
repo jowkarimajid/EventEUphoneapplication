@@ -127,7 +127,7 @@ fun AccountScreen(
     onOpenAppearance: () -> Unit = {},
     onOpenLanguage: () -> Unit = {},
     onOpenDeleteAccount: () -> Unit = {},
-)
+) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val c = (ctx.applicationContext as EventEuApp).container
