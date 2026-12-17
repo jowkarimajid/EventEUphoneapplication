@@ -37,13 +37,7 @@ import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.PrivateContactInputDto
 import online.eventeu.app.data.resultOf
 
-/**
- * Structured address/contact proposal screen.
- *
- * The current backend PR #20 adds database columns only; it does not yet expose read/write APIs.
- * Therefore these fields intentionally remain an in-memory form and are never presented as saved.
- * City additions, in contrast, use the shared reference API and appear only after server success.
- */
+/** Private saved account address and contact details. Address fields are not public event data. */
 @Composable
 fun CompleteAddressScreen(
     onBack: () -> Unit,
@@ -99,6 +93,8 @@ fun CompleteAddressScreen(
     var contactError by remember { mutableStateOf<String?>(null) }
     var contactMessage by remember { mutableStateOf<String?>(null) }
     var contactMessageIsError by remember { mutableStateOf(false) }
+    var savedAddressCountryCode by remember { mutableStateOf("") }
+    var savedAddressCityId by remember { mutableStateOf("") }
 
     LaunchedEffect(session?.userId) {
         if (session == null) {
@@ -116,10 +112,38 @@ fun CompleteAddressScreen(
                 lastName = contact.lastName
                 phone = contact.phoneE164
                 phoneVerified = contact.phoneVerified
+                savedAddressCountryCode = contact.addressCountryCode
+                savedAddressCityId = contact.addressCityId
+                region = contact.addressRegionName
+                district = contact.addressDistrictName
+                wellKnownPlace = contact.addressWellKnownPlace
+                streetType = contact.addressStreetType.ifBlank { "Street" }
+                streetName = contact.addressStreetName
+                streetNumber = contact.addressStreetNumber
+                buildingName = contact.addressBuildingName
+                blockTower = contact.addressBlockTower
+                entranceGate = contact.addressEntranceGate
+                floor = contact.addressFloorNumber
+                unitSuite = contact.addressUnitSuite
+                postalCode = contact.addressPostalCode
+                poBox = contact.addressPOBox
+                nearbyLandmark = contact.addressNearbyLandmark
+                landmarkDetails = contact.addressLandmarkDetails
+                writtenDirections = contact.addressWrittenDirections
+                accessInstructions = contact.addressAccessInstructions
+                addressNotes = contact.addressNotes
+                plusCode = contact.addressPlusCode
+                what3words = contact.addressWhat3Words
             },
             onFailure = { contactError = it.message ?: "Could not load private contact details." },
         )
         loadingContact = false
+    }
+
+    LaunchedEffect(savedAddressCountryCode, countries) {
+        if (savedAddressCountryCode.isNotBlank() && countries.isNotEmpty()) {
+            countries.firstOrNull { it.code.equals(savedAddressCountryCode, true) }?.let { selectedCountry = it }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -140,7 +164,8 @@ fun CompleteAddressScreen(
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) loadError = result.exceptionOrNull()?.message
         val savedCityId = settings?.cityId
-        selectedCity = cities.firstOrNull { it.id == savedCityId }
+        selectedCity = cities.firstOrNull { it.id == savedAddressCityId }
+            ?: cities.firstOrNull { it.id == savedCityId }
             ?: cities.firstOrNull { it.name.equals(settings?.cityName, true) }
         loadingCities = false
     }
@@ -194,7 +219,7 @@ fun CompleteAddressScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Complete structured venue address supporting GPS-independent discovery and country-specific field ordering.",
+                "Save a private address to your account. It is not published with your events or public publisher profile.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -204,9 +229,9 @@ fun CompleteAddressScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Venue address is a draft", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text("Private account address", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     Text(
-                        "Structured venue-address fields are not saved yet. Your personal contact details below are loaded from and saved privately to your account.",
+                        "Address and contact details are stored privately for your account. They are never published automatically as an event venue or public profile.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
@@ -395,6 +420,28 @@ fun CompleteAddressScreen(
                                     lastName = contact.lastName
                                     phone = contact.phoneE164
                                     phoneVerified = contact.phoneVerified
+                                    savedAddressCountryCode = contact.addressCountryCode
+                                    savedAddressCityId = contact.addressCityId
+                                    region = contact.addressRegionName
+                                    district = contact.addressDistrictName
+                                    wellKnownPlace = contact.addressWellKnownPlace
+                                    streetType = contact.addressStreetType.ifBlank { "Street" }
+                                    streetName = contact.addressStreetName
+                                    streetNumber = contact.addressStreetNumber
+                                    buildingName = contact.addressBuildingName
+                                    blockTower = contact.addressBlockTower
+                                    entranceGate = contact.addressEntranceGate
+                                    floor = contact.addressFloorNumber
+                                    unitSuite = contact.addressUnitSuite
+                                    postalCode = contact.addressPostalCode
+                                    poBox = contact.addressPOBox
+                                    nearbyLandmark = contact.addressNearbyLandmark
+                                    landmarkDetails = contact.addressLandmarkDetails
+                                    writtenDirections = contact.addressWrittenDirections
+                                    accessInstructions = contact.addressAccessInstructions
+                                    addressNotes = contact.addressNotes
+                                    plusCode = contact.addressPlusCode
+                                    what3words = contact.addressWhat3Words
                                 },
                                 onFailure = { contactError = it.message ?: "Could not load private contact details." },
                             )
@@ -422,7 +469,33 @@ fun CompleteAddressScreen(
                             contactError = null
                             resultOf {
                                 container.auth.updatePrivateContact(
-                                    PrivateContactInputDto(firstName.trim(), lastName.trim(), phone.trim()),
+                                    PrivateContactInputDto(
+                                        firstName = firstName.trim(),
+                                        lastName = lastName.trim(),
+                                        phoneE164 = phone.trim(),
+                                        addressCountryCode = selectedCountry?.code.orEmpty(),
+                                        addressCityId = selectedCity?.id.orEmpty(),
+                                        addressRegionName = region.trim(),
+                                        addressDistrictName = district.trim(),
+                                        addressWellKnownPlace = wellKnownPlace.trim(),
+                                        addressStreetType = streetType.trim(),
+                                        addressStreetName = streetName.trim(),
+                                        addressStreetNumber = streetNumber.trim(),
+                                        addressBuildingName = buildingName.trim(),
+                                        addressBlockTower = blockTower.trim(),
+                                        addressEntranceGate = entranceGate.trim(),
+                                        addressFloorNumber = floor.trim(),
+                                        addressUnitSuite = unitSuite.trim(),
+                                        addressPostalCode = postalCode.trim(),
+                                        addressPOBox = poBox.trim(),
+                                        addressNearbyLandmark = nearbyLandmark.trim(),
+                                        addressLandmarkDetails = landmarkDetails.trim(),
+                                        addressWrittenDirections = writtenDirections.trim(),
+                                        addressAccessInstructions = accessInstructions.trim(),
+                                        addressNotes = addressNotes.trim(),
+                                        addressPlusCode = plusCode.trim(),
+                                        addressWhat3Words = what3words.trim(),
+                                    ),
                                 )
                             }.fold(
                                 onSuccess = { saved ->
@@ -430,7 +503,9 @@ fun CompleteAddressScreen(
                                     lastName = saved.lastName
                                     phone = saved.phoneE164
                                     phoneVerified = saved.phoneVerified
-                                    contactMessage = "Private contact details saved."
+                                    savedAddressCountryCode = saved.addressCountryCode
+                                    savedAddressCityId = saved.addressCityId
+                                    contactMessage = "Private address and contact details saved."
                                     contactMessageIsError = false
                                 },
                                 onFailure = {
