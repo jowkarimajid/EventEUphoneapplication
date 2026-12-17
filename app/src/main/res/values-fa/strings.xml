@@ -255,6 +255,6 @@
     <string name="publish_step_progress">مرحلهٔ %1$d از %2$d</string>
     <string name="chip_tomorrow">فردا</string>
     <string name="chip_next_7_days">۷ روز آینده</string>
-    <string name="chip_next_30_days">۳۰ روز آینده</string>
+    <string name="chip_next_30_days">ماه آینده</string>
     <string name="filter_date">بازهٔ زمانی</string>
 </resources>
