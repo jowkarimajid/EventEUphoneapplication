@@ -179,7 +179,7 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         selected?.let { m ->
-            Card(onClick = { onOpen(m.id) }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)) {
+            Card(onClick = { onOpen(m.id) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(listingTypeLabel(m.listingType)) + " · " + m.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(m.title, style = MaterialTheme.typography.titleMedium)
