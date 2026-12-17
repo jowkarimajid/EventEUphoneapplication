@@ -129,6 +129,14 @@ fun PublishScreen(
         )
         return
     }
+    if (ui.step == Step.PLACE) {
+        PublishLocationStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         EditorialStepProgress(
