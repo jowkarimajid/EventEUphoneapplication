@@ -59,7 +59,6 @@ import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
-import online.eventeu.app.ui.discover.ScopePickerDialog
 import online.eventeu.app.ui.publish.DraftValidator
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
@@ -128,7 +127,7 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
 
 
 @Composable
-fun AccountScreen() {
+fun AccountScreen(onOpenGeographicScope: () -> Unit = {}) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val c = (ctx.applicationContext as EventEuApp).container
@@ -139,7 +138,6 @@ fun AccountScreen() {
     val adsAllowed = rememberAdsAllowed()
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var pickScope by remember { mutableStateOf(false) }
     var languagePickerOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var previewProfile by remember { mutableStateOf(false) }
@@ -288,7 +286,7 @@ fun AccountScreen() {
             },
             onPreviewProfile = { previewProfile = true },
             onSignOut = { scope.launch { c.auth.signOut(ctx) } },
-            onOpenGeographicScope = { pickScope = true },
+            onOpenGeographicScope = onOpenGeographicScope,
             onSyncOfflineData = { SyncWorker.syncNow(ctx) },
             onOpenLanguage = { languagePickerOpen = true },
             onAutoTranslateChange = { value -> scope.launch { c.settings.setAutoTranslate(value) } },
@@ -346,19 +344,6 @@ fun AccountScreen() {
         OfflineErrorStatesDialog(onDismiss = { offlineGalleryOpen = false })
     }
 
-    if (pickScope) {
-        ScopePickerDialog(
-            onDismiss = { pickScope = false },
-            onPicked = { country, city ->
-                pickScope = false
-                scope.launch { c.changeScope(country, city) }
-            },
-            onCustomCity = { country, _ ->
-                pickScope = false
-                scope.launch { c.changeScope(country, null) }
-            },
-        )
-    }
     if (languagePickerOpen) {
         LanguagePickerDialog(
             selected = currentLanguage,
