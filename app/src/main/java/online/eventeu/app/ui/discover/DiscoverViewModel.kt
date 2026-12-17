@@ -79,7 +79,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { (country, _) -> if (country != null) refresh() }
         }
         viewModelScope.launch {
-            combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> ui.text.trim() to on }
+            combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> listOfNotNull(ui.customCityQuery, ui.text.trim().takeIf { it.isNotBlank() }).joinToString(" ").trim() to on }
                 .collect { (text, on) -> searchRemote(text, on) }
         }
         viewModelScope.launch {
@@ -114,7 +114,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
         val ui = _ui.value
-        val hasFilters = ui.quick != QuickFilter.ALL || ui.categoryId != null ||
+        val hasFilters = ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
             ui.listingType != null || ui.admissionType != null ||
             ui.attendanceType != null || ui.languageCode != null
         if (!isOnline || (text.length < 2 && !hasFilters)) {
