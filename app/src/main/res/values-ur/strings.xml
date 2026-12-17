@@ -1,3 +1,9 @@
+    <string name="brand_tagline">پورے یورپ میں تقریبات دریافت کریں</string>
+    <string name="theme_teal_desc">نفیس، گرمجوش اور باوقار</string>
+    <string name="theme_ocean_desc">جدید، تکنیکی اور پُرجوش</string>
+    <string name="theme_violet_desc">پرسکون، قدرتی اور ادبی</string>
+    <string name="theme_sunset_desc">پُراثر، گرمجوش اور نوجوانوں کے لیے</string>
+    <string name="theme_berry_desc">کلاسیکی، ممتاز اور باوقار</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">دریافت کریں</string>
