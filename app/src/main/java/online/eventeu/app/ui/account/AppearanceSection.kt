@@ -3,6 +3,9 @@ package online.eventeu.app.ui.account
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +35,9 @@ import online.eventeu.app.R
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
 import online.eventeu.app.ui.theme.swatch
+import online.eventeu.app.ui.components.LuxuryEyebrow
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 
 @Composable
 private fun DarkMode.label(): String = stringResource(
@@ -50,9 +56,51 @@ fun AppearanceSection(
     onColorTheme: (ColorTheme) -> Unit,
     onDarkMode: (DarkMode) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.color_theme))
+    LuxuryPanel(padding = 18.dp) {
+        LuxurySectionHeading(
+            title = stringResource(R.string.appearance),
+            eyebrow = "EVENTEU  /  THEME STUDIO",
+            supporting = stringResource(R.string.theme_preview_supporting),
+        )
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                LuxuryEyebrow("LIVE PREVIEW")
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        Modifier.size(34.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("EventEU", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.nav_discover), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text(
+                            stringResource(R.string.admission_free),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.theme_preview_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.material3.Button(onClick = {}, enabled = false) {
+                    Text(stringResource(R.string.theme_preview_action))
+                }
+            }
+        }
+        Text(stringResource(R.string.color_theme), style = MaterialTheme.typography.titleSmall)
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -88,7 +136,7 @@ fun AppearanceSection(
                 }
             }
         }
-        Text(stringResource(R.string.mode))
+        Text(stringResource(R.string.mode), style = MaterialTheme.typography.titleSmall)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             val modes = listOf(DarkMode.LIGHT, DarkMode.DARK, DarkMode.SYSTEM)
             modes.forEachIndexed { i, mode ->
