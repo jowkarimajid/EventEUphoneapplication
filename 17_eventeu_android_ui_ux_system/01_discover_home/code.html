@@ -1,0 +1,926 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover — EventEU</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2B477',
+        'light-success': '#2E7D5B',
+        'light-warning': '#AC6600',
+        'light-primary': '#765A27',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FCDC9B',
+        'light-on-primary-container': '#271900',
+        'light-secondary': '#5C4311',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEE1D1',
+        'light-on-secondary-container': '#211B11',
+        'light-tertiary': '#314769',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F4EF',
+        'light-on-background': '#1A1C1E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E5DE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F4EF',
+        'light-surface-container': '#EFECE4',
+        'light-surface-container-high': '#E6E2D8',
+        'light-surface-container-highest': '#DDD8CC',
+        'light-on-surface': '#1A1C1E',
+        'light-surface-variant': '#EEE1D1',
+        'light-on-surface-variant': '#4E463A',
+        'light-outline': '#7E7568',
+        'light-outline-variant': '#D1C5B5',
+        'light-inverse-surface': '#202326',
+        'light-inverse-on-surface': '#F5F1E8',
+        'dark-success': '#55967A',
+        'dark-warning': '#BB7C1E',
+        'dark-primary': '#E6C184',
+        'dark-on-primary': '#271900',
+        'dark-primary-container': '#765A27',
+        'dark-on-primary-container': '#FFDEAA',
+        'dark-secondary': '#D2B477',
+        'dark-on-secondary': '#261A00',
+        'dark-secondary-container': '#402D00',
+        'dark-on-secondary-container': '#FFDF9E',
+        'dark-tertiary': '#B1C7F0',
+        'dark-on-tertiary': '#193151',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141618',
+        'dark-on-background': '#F5F1E8',
+        'dark-surface': '#202326',
+        'dark-surface-dim': '#121416',
+        'dark-surface-container-lowest': '#0E1012',
+        'dark-surface-container-low': '#1A1D20',
+        'dark-surface-container': '#202326',
+        'dark-surface-container-high': '#292D31',
+        'dark-surface-container-highest': '#33383D',
+        'dark-on-surface': '#F5F1E8',
+        'dark-surface-variant': '#292D31',
+        'dark-on-surface-variant': '#D1C5B5',
+        'dark-outline': '#9A8F81',
+        'dark-outline-variant': '#3A3E42',
+        'dark-inverse-surface': '#F6F4EF',
+        'dark-inverse-on-surface': '#1A1C1E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+      boxShadow: {
+        'raised': '0 4px 10px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+        'raised-sm': '0 1px 2px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+        'card': '0 2px 8px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;family=Vazirmatn:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    body { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65); }
+    .dark body { text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.55); }
+    h1, h2, h3, .font-headline, .font-display, .font-title { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 4px rgba(0, 0, 0, 0.16); }
+    .dark h1, .dark h2, .dark h3, .dark .font-headline, .dark .font-display, .dark .font-title { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.72), 0 -0.5px 0 rgba(255, 255, 255, 0.16); }
+    .bg-light-primary, .bg-light-primary-container { text-shadow: none; }
+    .dark .bg-dark-primary, .dark .bg-dark-primary-container { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38); }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[430px] mx-auto min-h-[884px] flex flex-col bg-light-background dark:bg-dark-background relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand & Scope Header -->
+    <header class="sticky top-0 z-30 bg-light-background dark:bg-dark-background border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-headline-md" aria-hidden="true">E</span>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="headline-md">EventEU</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <a href="../02-scope-picker/GeographicScopePicker.html" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high shadow-raised-sm active:translate-y-px">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md">Vienna, AT</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Search Bar + Filter Trigger -->
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../03-search-filters/SearchAndFilters.html" class="flex-1 relative flex items-center min-h-[48px] pl-10 pr-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-body-md shadow-raised-sm active:translate-y-px">
+          <span class="material-symbols-outlined text-[20px] absolute left-gutter-md" aria-hidden="true">search</span>
+          <span data-design-text-token="body-md">Search events, cities, venues...</span>
+        </a>
+        <a href="../03-search-filters/SearchAndFilters.html" aria-label="Open filters" class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high shadow-raised-sm active:translate-y-px">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </a>
+      </div>
+
+      <!-- Country & City Scrollable Selector Boxes -->
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" onclick="toggleLocPanel(&#39;country&#39;)" class="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-gutter-xs text-left">
+          <div class="min-w-0">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Country</span>
+            <span id="disc-country-label" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate block">Austria</span>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+        <button type="button" onclick="toggleLocPanel(&#39;city&#39;)" class="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-gutter-xs text-left">
+          <div class="min-w-0">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">City</span>
+            <span id="disc-city-label" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate block">Vienna</span>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Country Picker Panel -->
+      <div id="disc-country-panel" hidden class="rounded-lg shadow-card border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface p-gutter-sm flex flex-col gap-gutter-xs">
+        <input type="search" id="disc-country-search" oninput="renderDiscCountries()" placeholder="Filter 44 European countries..." class="w-full min-h-[40px] px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md">
+        <div id="disc-country-list" class="max-h-52 overflow-y-auto divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+      </div>
+
+      <!-- Scrollable City Picker Panel + Add City -->
+      <div id="disc-city-panel" hidden class="rounded-lg shadow-card border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface p-gutter-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs">
+          <input type="search" id="disc-city-search" oninput="renderDiscCities()" placeholder="Search or add city..." class="flex-1 min-h-[40px] px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md">
+          <button type="button" onclick="toggleAddCity(&#39;disc&#39;)" aria-label="Add custom city" class="min-h-[40px] px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md inline-flex items-center gap-1 shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Add</span>
+          </button>
+        </div>
+        <div id="disc-add-city-row" hidden class="flex items-center gap-gutter-xs pt-gutter-xs">
+          <input type="text" id="disc-new-city" placeholder="Enter your city name..." class="flex-1 min-h-[40px] px-gutter-md rounded border border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md">
+          <button type="button" onclick="addCustomCity(&#39;disc&#39;)" class="min-h-[40px] px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Save</button>
+        </div>
+        <div id="disc-city-list" class="max-h-44 overflow-y-auto divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+      </div>
+
+      <!-- Quick Filters & Sort -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs">
+        <button type="button" onclick="toggleChip(this)" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="shrink-0 inline-flex items-center min-h-[36px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md shadow-raised-sm active:translate-y-px">
+          <span data-design-text-token="label-md">Today</span>
+        </button>
+        <button type="button" onclick="toggleChip(this)" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="shrink-0 inline-flex items-center min-h-[36px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md shadow-raised-sm active:translate-y-px">
+          <span data-design-text-token="label-md">This Weekend</span>
+        </button>
+        <button type="button" onclick="toggleChip(this)" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="shrink-0 inline-flex items-center gap-gutter-xs min-h-[36px] px-gutter-md rounded-full border border-light-primary dark:border-dark-primary bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md font-semibold shadow-raised">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md">Free Admission</span>
+        </button>
+        <button type="button" onclick="cycleSort(this)" class="shrink-0 inline-flex items-center gap-gutter-xs min-h-[36px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md ml-auto shadow-raised-sm active:translate-y-px">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_vert</span>
+          <span id="sort-label" data-design-text-token="label-md">Upcoming</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Prototype State Switcher (for Design Review of All 10 Discover States) -->
+    <div class="px-page-margin pt-gutter-sm">
+      <details class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-md py-gutter-xs">
+        <summary class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer flex items-center justify-between min-h-[32px]">
+          <span data-design-text-token="label-sm">Inspect Discover States (Live, Offline, Sync, Empty...)</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="flex flex-wrap gap-gutter-xs pt-gutter-sm pb-gutter-xs">
+          <button type="button" onclick="setState(&#39;live&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Live</button>
+          <button type="button" onclick="setState(&#39;loading&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Loading</button>
+          <button type="button" onclick="setState(&#39;no-scope&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">No Scope</button>
+          <button type="button" onclick="setState(&#39;empty&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">No Results</button>
+          <button type="button" onclick="setState(&#39;offline&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Offline</button>
+          <button type="button" onclick="setState(&#39;syncing&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Syncing</button>
+          <button type="button" onclick="setState(&#39;sync-fail&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Sync Failure</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Status Banners (Hidden by default in Live state) -->
+      <div id="banner-offline" hidden role="status" class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-light-warning dark:text-dark-warning" aria-hidden="true">cloud_off</span>
+        <div class="flex-1">
+          <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Offline mode — showing synchronized listings</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Last synced 2 hours ago</p>
+        </div>
+      </div>
+
+      <div id="banner-syncing" hidden role="status" class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary animate-spin" aria-hidden="true">sync</span>
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Synchronizing Vienna listings...</span>
+      </div>
+
+      <div id="banner-sync-fail" hidden role="alert" class="rounded-md bg-light-error-container dark:bg-dark-error-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-on-error-container dark:text-dark-on-error-container" aria-hidden="true">sync_problem</span>
+          <span class="font-label text-label-md text-light-on-error-container dark:text-dark-on-error-container" data-design-text-token="label-md">Sync failed. Check connection.</span>
+        </div>
+        <button type="button" onclick="setState(&#39;live&#39;)" class="min-h-[36px] px-gutter-sm font-label text-label-md text-light-on-error-container dark:text-dark-on-error-container underline">Retry</button>
+      </div>
+
+      <!-- Instagram Story-Style Horizontal Category Strip -->
+      <section aria-label="Categories" class="-mx-page-margin px-page-margin">
+        <div class="flex items-start gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1">
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border-2 border-light-primary dark:border-dark-primary shadow-raised flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm font-semibold text-light-primary dark:text-dark-primary text-center leading-tight" data-design-text-token="label-sm">All</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">music_note</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Music</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">palette</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Art</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">movie</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Cinema</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">theater_comedy</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Theatre</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">celebration</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Festivals</span>
+          </button>
+          <button type="button" class="shrink-0 snap-start flex flex-col items-center gap-1.5 w-16 group">
+            <span class="w-14 h-14 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant shadow-card flex items-center justify-center">
+              <span class="w-full h-full rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">campaign</span>
+              </span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center leading-tight" data-design-text-token="label-sm">Calls</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Feed Container (Instagram-Style Vertical Post Feed with Carousel Scroll) -->
+      <div id="feed-live" class="-mx-page-margin flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant snap-y snap-proximity">
+
+        <!-- Instagram Post 1: Featured Carousel Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <!-- Post Header -->
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container border border-light-primary/50 dark:border-dark-primary/50 text-light-on-primary-container dark:text-dark-on-primary-container font-headline text-title-md flex items-center justify-center shrink-0">G</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Gesellschaft der Musikfreunde</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Vienna, Austria · Music &amp; Concerts</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm font-medium shadow-raised-sm" data-design-text-token="label-sm">Paid</span>
+          </div>
+
+          <!-- Swipeable Instagram-Style Media Carousel -->
+          <div class="relative">
+            <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
+              <a href="../05-event-details/EventDetails.html" class="w-full shrink-0 snap-center aspect-[4/3] bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden block">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMyeDNNNa_UQwfkeuRXGcsFxyucKJD2qr3DgBnHhK0DD4LKEewnHV7keoCrtc0hswPMf_powXF3IlYLj-DIHt-ofA59N2LXoewKx4lkyFklVaKMhFJroDYOxuaXEXb8ZDsE1Hvgpcg2k1sHGiSgNGFcNDoYbdluard7rXfoXESLO1wLIACFj3bFaNO0ubtgwMLcqzEIOueC-v-mzstdKXSTf9gYWpohucJg6kxj7mbfooqoxH9BnpZtvZtQrzD3h-L" alt="Classical string quartet performing under warm golden chandelier light" class="w-full h-full object-cover">
+              </a>
+              <a href="../05-event-details/EventDetails.html" class="w-full shrink-0 snap-center aspect-[4/3] bg-light-surface-container dark:bg-dark-surface-container-high p-6 flex flex-col justify-between border-y border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Programme &amp; Venue</span>
+                <div class="flex flex-col gap-2">
+                  <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Musikverein · Golden Hall</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Sat, 19 Dec · 19:30 CET · Doors open 18:45</p>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Swipe back for stage photo →</span>
+              </a>
+            </div>
+            <span class="pointer-events-none absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-dark-background/80 text-dark-on-background font-label text-label-sm tabular-nums">1 / 2</span>
+          </div>
+
+          <!-- Post Action Bar & Carousel Dots -->
+          <div class="flex items-center justify-between px-4 pt-3 pb-2">
+            <div class="flex items-center gap-4">
+              <a href="../05-event-details/EventDetails.html" aria-label="Open event details" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+                <span class="font-label text-label-md">Details</span>
+              </a>
+              <a href="../04-map-discovery/MapDiscovery.html" aria-label="View on map" class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></span>
+            </div>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+
+          <!-- Post Caption -->
+          <a href="../05-event-details/EventDetails.html" class="block px-4 flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Vienna Chamber Evening at Musikverein</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">Sat, 19 Dec · 19:30 CET · Vienna, Austria</p>
+          </a>
+        </article>
+
+        <!-- Instagram Post 2: Photo Post (Free) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">M</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Museu Coleção Berardo</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Lisbon, Portugal · Art &amp; Galleries</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised" data-design-text-token="label-sm">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block aspect-[4/3] w-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdz9hSZ7SV8y0MMhpCs-duQpisigL9rtNMw95Cvog7ZJ3PFjV-BTC4YQQ-og6mK-oxmOy56NNxC63ioEj5Cpayiv9mS49pfm_013CTpHtzo9Bg5M3lqzbAkopJeMthJZYHJp8bPiCEHWix5uPYbq4OLsm6Cf2Mi4Ff6WBEhYeBpklsF_Au6guIrQmCQkqny56Z1uScEGKYvHeR0f7PhmAbmdAB4soScKvdXc_KCMDo6RFrVS7uz4SiCh9cDvM" alt="Minimalist European art gallery with travertine walls and sculpture" class="w-full h-full object-cover">
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3 pb-2">
+            <div class="flex items-center gap-4">
+              <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+                <span class="font-label text-label-md">Details</span>
+              </a>
+              <a href="../04-map-discovery/MapDiscovery.html" aria-label="View on map" class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block px-4 flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Travertine &amp; Shadow: Winter Exhibition</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">20 Dec · 10:00–18:00 · Lisbon, Portugal</p>
+          </a>
+        </article>
+
+        <!-- Instagram Post 3: Editorial Poster Card (No Image / Free) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">A</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Architekturzentrum Wien</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Vienna, Austria · Calls for Participation</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised" data-design-text-token="label-sm">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Announcement · Calls for Participation</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Central European Civic Design Open Call</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">Expires 15 Jan · Vienna, Austria · Translated from German</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Instagram Post 4: Photo Post (Donation) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">K</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Kino Lucerna</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Prague, Czechia · Cinema &amp; Film</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container/80 dark:bg-dark-primary-container/70 text-light-on-primary-container dark:text-dark-on-primary-container border border-light-primary/50 dark:border-dark-primary/60 font-label text-label-sm font-semibold shadow-card" data-design-text-token="label-sm">Donation</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block aspect-[4/3] w-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLjOuUcVUY41YdWJ6WKn-BcsVzBE2uF2ja8mlNp9JEieMycpkjnTSQ-NKA4ybqNUjEYqFvJ-RmApvzjXbYgiKYBvhThpMjHyba92QMq29D-Td-kP1XFmzxCgcm-EskUJsTnACG-hdDrMIC1yTA_U8XNhQQ8s4uNq0tHHUPKWLyavVYUGGt0dDLhELfRR5qN9_kmrr9UmYBRx6kBChpw5sBeWG97sPlICHhNqIxWhHdTWqy3TSuRQYeouNY6LzFczoJ" alt="Outdoor film screening in a historic cobblestone European courtyard" class="w-full h-full object-cover">
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3 pb-2">
+            <div class="flex items-center gap-4">
+              <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+                <span class="font-label text-label-md">Details</span>
+              </a>
+              <a href="../04-map-discovery/MapDiscovery.html" aria-label="View on map" class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block px-4 flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Prague Winter Short Film Retrospective</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">21 Dec · 20:00 CET · Prague, Czechia</p>
+          </a>
+        </article>
+
+        <!-- Instagram Post 5: Photo Post (Free) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">D</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Danish Architecture Center</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Copenhagen, Denmark · Business &amp; Tech</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block aspect-[4/3] w-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDv1w-UI8sTRgbYBJ-F3M1_PP75PKoFyDpvtLD1rmZ7RgmcJ8KwCqSUlJ1pDZbOuCxPy2bPXPXoBMKhkansO9DizMxXfQE5Czrj4UP5uwMlVZgjqCdNeWG16eFskvL5ht39Q993UnsaKXPEy7lIem6TnROZ3fE0JdDRIE6YRD7qzbmqi9NHFgCxy9SXqKtEqtnWzLMDu-jdTmD9bAkip47qPR1XxPBI9aJd4YPnmjmkbMIgfv3lMJvaTkq_xo_97dEA" alt="Nordic design symposium auditorium" class="w-full h-full object-cover">
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3 pb-2">
+            <div class="flex items-center gap-4">
+              <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+                <span class="font-label text-label-md">Details</span>
+              </a>
+              <a href="../04-map-discovery/MapDiscovery.html" aria-label="View on map" class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block px-4 flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Nordic Civic Architecture Dialogue</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">22 Dec · 18:00 CET · Copenhagen, Denmark</p>
+          </a>
+        </article>
+
+        <!-- Instagram Post 6: Editorial Poster Card (Paid) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">B</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Burgtheater</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Vienna, Austria · Theatre &amp; Performing Arts</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm font-medium shadow-raised-sm">Paid</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Event · Theatre &amp; Performing Arts</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Burgtheater Winter Matinee Reading</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">23 Dec · 15:00 CET · Vienna, Austria</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Instagram Post 7: Editorial Poster Card (Free) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">S</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Spittelberggasse</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Vienna, Austria · Markets &amp; Public Activities</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Event · Markets &amp; Public Activities</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Spittelberg Artisanal Winter Market</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">24 Dec · 10:00–16:00 · Vienna, Austria</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Instagram Post 8: Editorial Poster Card (Free) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">K</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Kunsthalle Bratislava</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Bratislava, Slovakia · Community</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Gathering · Community</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Danube Book Exchange &amp; Reading Circle</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">26 Dec · 17:00 CET · Bratislava, Slovakia</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Instagram Post 9: Editorial Poster Card (Free) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">U</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">University of Graz</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Graz, Austria · Educational &amp; University</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-primary text-black border border-dark-primary font-label text-label-sm font-semibold shadow-raised">Free</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Event · Educational &amp; University</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">European Heritage Preservation Colloquium</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">27 Dec · 14:00 CET · Graz, Austria</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Instagram Post 10: Editorial Poster Card (Paid) -->
+        <article class="snap-start bg-light-surface dark:bg-dark-surface pb-4">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-headline text-title-md flex items-center justify-center shrink-0">M</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Mirabell Palace</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Salzburg, Austria · Festivals &amp; Celebrations</p>
+              </div>
+            </a>
+            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm font-medium shadow-raised-sm">Paid</span>
+          </div>
+          <a href="../05-event-details/EventDetails.html" class="block mx-4 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col justify-between gap-4 shadow-card">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Event · Festivals &amp; Celebrations</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Salzburg Candlelight Baroque Concert</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">28 Dec · 19:00 CET · Salzburg, Austria</p>
+          </a>
+          <div class="flex items-center justify-between px-4 pt-3">
+            <a href="../05-event-details/EventDetails.html" class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Details</span>
+            </a>
+            <a href="../05-event-details/EventDetails.html" class="font-label text-label-md font-semibold text-light-primary dark:text-dark-primary">Open →</a>
+          </div>
+        </article>
+
+        <!-- Google Ads Banner (Placed after every 10 scrollable cards, no Remove ads) -->
+        <aside aria-label="Google Ads" class="mx-4 my-4 rounded-lg shadow-card bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md min-h-16">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Google Ads · Sponsored</span>
+            <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">European Rail Winter Pass</p>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Explore 33 countries by train with flexible winter travel days.</p>
+          </div>
+          <span class="shrink-0 px-gutter-md py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-primary font-label text-label-sm">Open</span>
+        </aside>
+      </div>
+
+      <!-- Loading Skeleton State -->
+      <div id="feed-loading" hidden class="flex flex-col gap-gutter-lg" aria-label="Loading events">
+        <div class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden animate-pulse">
+          <div class="aspect-[16/9] bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="h-4 w-32 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+            <div class="h-6 w-3/4 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+            <div class="h-4 w-1/2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Selected Geographic Scope State -->
+      <div id="feed-no-scope" hidden class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[40px] text-light-primary dark:text-dark-primary" aria-hidden="true">public</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Choose your geographic scope</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Select a country or city in Europe to discover upcoming events and announcements nearby.</p>
+        <a href="../02-scope-picker/GeographicScopePicker.html" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-raised active:translate-y-px">
+          <span data-design-text-token="label-lg">Select location</span>
+        </a>
+      </div>
+
+      <!-- Empty Results State -->
+      <div id="feed-empty" hidden class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[40px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">event_busy</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">No listings match these filters</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Try expanding your city scope or clearing active date and admission filters.</p>
+        <button type="button" onclick="setState(&#39;live&#39;)" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg shadow-raised-sm active:translate-y-px">
+          <span data-design-text-token="label-lg">Clear filters</span>
+        </button>
+      </div>
+      <!-- Bottom Google Ads Banner -->
+      <aside aria-label="Google Ads" class="mt-auto pt-gutter-sm">
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm min-h-14">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Ad</span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Google Ads</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">European cultural &amp; travel partner</p>
+            </div>
+          </div>
+          <span class="shrink-0 font-label text-label-sm text-light-primary dark:text-dark-primary">Learn more</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Premium 5-Destination Floating Bottom Dock -->
+    <nav aria-label="Main navigation" class="fixed bottom-3 inset-x-3 z-40 max-w-[406px] mx-auto rounded-2xl bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border border-light-outline-variant/80 dark:border-dark-outline-variant/80 shadow-raised px-1.5 py-1.5">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../09-publish-type/PublishTypeCategory.html" class="flex flex-col items-center justify-center min-h-14 gap-1 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="w-10 h-7 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-raised flex items-center justify-center">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">add</span>
+            </span>
+            <span class="font-label text-[11px] font-medium leading-none tracking-tight text-center">Share events</span>
+          </a>
+        </li>
+        <li>
+          <a href="../04-map-discovery/MapDiscovery.html" class="flex flex-col items-center justify-center min-h-14 gap-1 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="h-7 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[21px]" aria-hidden="true">map</span>
+            </span>
+            <span class="font-label text-[11px] font-medium leading-none tracking-tight text-center">Map</span>
+          </a>
+        </li>
+        <li>
+          <a href="../01-discover/DiscoverHome.html" aria-current="page" class="flex flex-col items-center justify-center min-h-14 gap-1 rounded-xl text-light-primary dark:text-dark-primary">
+            <span class="px-3.5 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container border border-light-primary/40 dark:border-dark-primary/40 shadow-card flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+            </span>
+            <span class="font-label text-[11px] font-semibold leading-none tracking-tight text-center">Discover</span>
+          </a>
+        </li>
+        <li>
+          <a href="../18-my-listings/MyListings.html" class="flex flex-col items-center justify-center min-h-14 gap-1 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="h-7 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[21px]" aria-hidden="true">fact_check</span>
+            </span>
+            <span class="font-label text-[11px] font-medium leading-none tracking-tight text-center">My Listings</span>
+          </a>
+        </li>
+        <li>
+          <a href="../20-account-signed-in/AccountSignedIn.html" class="flex flex-col items-center justify-center min-h-14 gap-1 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="h-7 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[21px]" aria-hidden="true">person</span>
+            </span>
+            <span class="font-label text-[11px] font-medium leading-none tracking-tight text-center">Account</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    function toggleChip(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      if (!pressed) {
+        btn.classList.add('border-light-primary', 'dark:border-dark-primary', 'bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container');
+      } else {
+        btn.classList.remove('border-light-primary', 'dark:border-dark-primary', 'bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container');
+      }
+    }
+    function cycleSort() {
+      const el = document.getElementById('sort-label');
+      el.textContent = el.textContent === 'Upcoming' ? 'Latest' : 'Upcoming';
+    }
+    function setState(state) {
+      ['feed-live', 'feed-loading', 'feed-no-scope', 'feed-empty', 'banner-offline', 'banner-syncing', 'banner-sync-fail'].forEach(id => {
+        document.getElementById(id).hidden = true;
+      });
+      if (state === 'live') { document.getElementById('feed-live').hidden = false; }
+      if (state === 'loading') { document.getElementById('feed-loading').hidden = false; }
+      if (state === 'no-scope') { document.getElementById('feed-no-scope').hidden = false; }
+      if (state === 'empty') { document.getElementById('feed-empty').hidden = false; }
+      if (state === 'offline') { document.getElementById('banner-offline').hidden = false; document.getElementById('feed-live').hidden = false; }
+      if (state === 'syncing') { document.getElementById('banner-syncing').hidden = false; document.getElementById('feed-live').hidden = false; }
+      if (state === 'sync-fail') { document.getElementById('banner-sync-fail').hidden = false; document.getElementById('feed-live').hidden = false; }
+    }
+    const EU_DATA = {
+      'Albania': ['Tirana','Durrës','Vlorë','Shkodër'],
+      'Andorra': ['Andorra la Vella','Escaldes-Engordany'],
+      'Austria': ['Vienna','Graz','Linz','Salzburg','Innsbruck'],
+      'Belarus': ['Minsk','Gomel','Brest','Grodno'],
+      'Belgium': ['Brussels','Antwerp','Ghent','Bruges','Liège'],
+      'Bosnia and Herzegovina': ['Sarajevo','Banja Luka','Mostar'],
+      'Bulgaria': ['Sofia','Plovdiv','Varna','Burgas'],
+      'Croatia': ['Zagreb','Split','Rijeka','Dubrovnik'],
+      'Cyprus': ['Nicosia','Limassol','Larnaca','Paphos'],
+      'Czechia': ['Prague','Brno','Ostrava','Plzeň'],
+      'Denmark': ['Copenhagen','Aarhus','Odense','Aalborg'],
+      'Estonia': ['Tallinn','Tartu','Narva','Pärnu'],
+      'Finland': ['Helsinki','Espoo','Tampere','Turku','Oulu'],
+      'France': ['Paris','Lyon','Marseille','Toulouse','Nice','Strasbourg'],
+      'Germany': ['Berlin','Munich','Hamburg','Cologne','Frankfurt','Stuttgart'],
+      'Greece': ['Athens','Thessaloniki','Patras','Heraklion'],
+      'Hungary': ['Budapest','Debrecen','Szeged','Pécs'],
+      'Iceland': ['Reykjavík','Akureyri','Kópavogur'],
+      'Ireland': ['Dublin','Cork','Galway','Limerick'],
+      'Italy': ['Rome','Milan','Naples','Turin','Florence','Venice','Bologna'],
+      'Kosovo': ['Pristina','Prizren','Peja'],
+      'Latvia': ['Riga','Daugavpils','Liepāja'],
+      'Liechtenstein': ['Vaduz','Schaan'],
+      'Lithuania': ['Vilnius','Kaunas','Klaipėda'],
+      'Luxembourg': ['Luxembourg City','Esch-sur-Alzette'],
+      'Malta': ['Valletta','Sliema','Mdina'],
+      'Moldova': ['Chișinău','Bălți'],
+      'Monaco': ['Monaco','Monte Carlo'],
+      'Montenegro': ['Podgorica','Kotor','Budva'],
+      'Netherlands': ['Amsterdam','Rotterdam','The Hague','Utrecht','Eindhoven'],
+      'North Macedonia': ['Skopje','Bitola','Ohrid'],
+      'Norway': ['Oslo','Bergen','Trondheim','Stavanger'],
+      'Poland': ['Warsaw','Kraków','Gdańsk','Wrocław','Poznań'],
+      'Portugal': ['Lisbon','Porto','Coimbra','Braga','Faro'],
+      'Romania': ['Bucharest','Cluj-Napoca','Timișoara','Iași','Brașov'],
+      'San Marino': ['San Marino','Serravalle'],
+      'Serbia': ['Belgrade','Novi Sad','Niš'],
+      'Slovakia': ['Bratislava','Košice','Prešov'],
+      'Slovenia': ['Ljubljana','Maribor','Koper'],
+      'Spain': ['Madrid','Barcelona','Valencia','Seville','Bilbao','Málaga'],
+      'Sweden': ['Stockholm','Gothenburg','Malmö','Uppsala'],
+      'Switzerland': ['Zurich','Geneva','Basel','Bern','Lausanne'],
+      'Ukraine': ['Kyiv','Lviv','Odesa','Kharkiv','Dnipro'],
+      'United Kingdom': ['London','Edinburgh','Manchester','Birmingham','Belfast','Cardiff']
+    };
+    let discCountry = 'Austria';
+    let discCity = 'Vienna';
+
+    function toggleLocPanel(type) {
+      const cp = document.getElementById('disc-country-panel');
+      const tp = document.getElementById('disc-city-panel');
+      if (type === 'country') {
+        cp.hidden = !cp.hidden;
+        tp.hidden = true;
+      } else {
+        tp.hidden = !tp.hidden;
+        cp.hidden = true;
+      }
+    }
+    function renderDiscCountries() {
+      const q = document.getElementById('disc-country-search').value.toLowerCase();
+      const el = document.getElementById('disc-country-list');
+      el.innerHTML = '';
+      Object.keys(EU_DATA).filter(c => c.toLowerCase().includes(q)).forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full min-h-[44px] px-gutter-md py-gutter-xs flex items-center justify-between text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high';
+        b.onclick = () => {
+          discCountry = c;
+          discCity = EU_DATA[c][0];
+          document.getElementById('disc-country-label').textContent = discCountry;
+          document.getElementById('disc-city-label').textContent = discCity;
+          document.getElementById('disc-country-panel').hidden = true;
+          renderDiscCountries();
+          renderDiscCities();
+        };
+        b.innerHTML = '<span class="font-body text-body-md">' + c + '</span>' + (c === discCountry ? '<span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">check_circle</span>' : '');
+        el.appendChild(b);
+      });
+    }
+    function renderDiscCities() {
+      const q = document.getElementById('disc-city-search').value.toLowerCase();
+      const el = document.getElementById('disc-city-list');
+      el.innerHTML = '';
+      (EU_DATA[discCountry] || []).filter(ct => ct.toLowerCase().includes(q)).forEach(ct => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full min-h-[44px] px-gutter-md py-gutter-xs flex items-center justify-between text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high';
+        b.onclick = () => {
+          discCity = ct;
+          document.getElementById('disc-city-label').textContent = discCity;
+          document.getElementById('disc-city-panel').hidden = true;
+          renderDiscCities();
+        };
+        b.innerHTML = '<span class="font-body text-body-md">' + ct + '</span>' + (ct === discCity ? '<span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">check_circle</span>' : '');
+        el.appendChild(b);
+      });
+    }
+    function toggleAddCity(prefix) {
+      const row = document.getElementById(prefix + '-add-city-row');
+      row.hidden = !row.hidden;
+    }
+    function addCustomCity(prefix) {
+      const inp = document.getElementById(prefix + '-new-city');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!EU_DATA[discCountry].includes(val)) EU_DATA[discCountry].unshift(val);
+      discCity = val;
+      inp.value = '';
+      document.getElementById(prefix + '-add-city-row').hidden = true;
+      document.getElementById('disc-city-label').textContent = discCity;
+      document.getElementById('disc-city-panel').hidden = true;
+      renderDiscCities();
+    }
+    renderDiscCountries();
+    renderDiscCities();
+
+    try {
+      const mode = localStorage.getItem('eventeu_mode');
+      if (mode === 'light') document.documentElement.classList.remove('dark');
+      else if (mode === 'dark') document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+
+
+</body></html>

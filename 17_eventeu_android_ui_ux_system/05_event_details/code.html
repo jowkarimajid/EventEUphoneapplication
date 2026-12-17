@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Details — EventEU</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2B477',
+        'light-success': '#2E7D5B',
+        'light-warning': '#AC6600',
+        'light-primary': '#765A27',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FCDC9B',
+        'light-on-primary-container': '#271900',
+        'light-secondary': '#5C4311',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEE1D1',
+        'light-on-secondary-container': '#211B11',
+        'light-tertiary': '#314769',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F4EF',
+        'light-on-background': '#1A1C1E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E5DE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F4EF',
+        'light-surface-container': '#EFECE4',
+        'light-surface-container-high': '#E6E2D8',
+        'light-surface-container-highest': '#DDD8CC',
+        'light-on-surface': '#1A1C1E',
+        'light-surface-variant': '#EEE1D1',
+        'light-on-surface-variant': '#4E463A',
+        'light-outline': '#7E7568',
+        'light-outline-variant': '#D1C5B5',
+        'light-inverse-surface': '#202326',
+        'light-inverse-on-surface': '#F5F1E8',
+        'dark-success': '#55967A',
+        'dark-warning': '#BB7C1E',
+        'dark-primary': '#E6C184',
+        'dark-on-primary': '#271900',
+        'dark-primary-container': '#765A27',
+        'dark-on-primary-container': '#FFDEAA',
+        'dark-secondary': '#D2B477',
+        'dark-on-secondary': '#261A00',
+        'dark-secondary-container': '#402D00',
+        'dark-on-secondary-container': '#FFDF9E',
+        'dark-tertiary': '#B1C7F0',
+        'dark-on-tertiary': '#193151',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141618',
+        'dark-on-background': '#F5F1E8',
+        'dark-surface': '#202326',
+        'dark-surface-dim': '#121416',
+        'dark-surface-container-lowest': '#0E1012',
+        'dark-surface-container-low': '#1A1D20',
+        'dark-surface-container': '#202326',
+        'dark-surface-container-high': '#292D31',
+        'dark-surface-container-highest': '#33383D',
+        'dark-on-surface': '#F5F1E8',
+        'dark-surface-variant': '#292D31',
+        'dark-on-surface-variant': '#D1C5B5',
+        'dark-outline': '#9A8F81',
+        'dark-outline-variant': '#3A3E42',
+        'dark-inverse-surface': '#F6F4EF',
+        'dark-inverse-on-surface': '#1A1C1E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+      boxShadow: {
+        'raised': '0 4px 10px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+        'raised-sm': '0 1px 2px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+        'card': '0 2px 8px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&amp;family=Inter:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }
+    body { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65); }
+    .dark body { text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.55); }
+    h1, h2, h3, .font-headline, .font-display, .font-title { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 4px rgba(0, 0, 0, 0.16); }
+    .dark h1, .dark h2, .dark h3, .dark .font-headline, .dark .font-display, .dark .font-title { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.72), 0 -0.5px 0 rgba(255, 255, 255, 0.16); }
+    .bg-light-primary, .bg-light-primary-container { text-shadow: none; }
+    .dark .bg-dark-primary, .dark .bg-dark-primary-container { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38); }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-[430px] mx-auto min-h-[884px] flex flex-col bg-light-background dark:bg-dark-background pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-light-background dark:bg-dark-background border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-sm flex items-center justify-between">
+      <a href="../01-discover/DiscoverHome.html" aria-label="Back to Discover" class="inline-flex items-center justify-center w-12 h-12 rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Event Details</span>
+      <button type="button" onclick="alert(&#39;System share sheet opened for this EventEU listing.&#39;)" aria-label="Share event" class="inline-flex items-center justify-center w-12 h-12 rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">share</span>
+      </button>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-lg">
+      <!-- Instagram-Style Publisher Post Header -->
+      <div class="flex items-center justify-between gap-3 px-page-margin pt-gutter-sm">
+        <a href="../08-publisher-profile/PublicPublisherProfile.html" class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container border border-light-primary/50 dark:border-dark-primary/50 text-light-on-primary-container dark:text-dark-on-primary-container font-headline text-title-md flex items-center justify-center shrink-0">G</span>
+          <div class="min-w-0">
+            <p class="font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Gesellschaft der Musikfreunde</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Vienna, Austria · Music &amp; Concerts</p>
+          </div>
+        </a>
+        <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm font-medium shadow-raised-sm" data-design-text-token="label-sm">Paid</span>
+      </div>
+
+      <!-- Swipeable Instagram-Style 4:3 Media Carousel -->
+      <div class="relative">
+        <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
+          <div class="w-full shrink-0 snap-center aspect-[4/3] bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMyeDNNNa_UQwfkeuRXGcsFxyucKJD2qr3DgBnHhK0DD4LKEewnHV7keoCrtc0hswPMf_powXF3IlYLj-DIHt-ofA59N2LXoewKx4lkyFklVaKMhFJroDYOxuaXEXb8ZDsE1Hvgpcg2k1sHGiSgNGFcNDoYbdluard7rXfoXESLO1wLIACFj3bFaNO0ubtgwMLcqzEIOueC-v-mzstdKXSTf9gYWpohucJg6kxj7mbfooqoxH9BnpZtvZtQrzD3h-L" alt="Classical string quartet performing in Musikverein concert hall" class="w-full h-full object-cover">
+          </div>
+          <div class="w-full shrink-0 snap-center aspect-[4/3] bg-light-surface-container dark:bg-dark-surface-container-high p-6 flex flex-col justify-between border-y border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">Programme &amp; Venue</span>
+            <div class="flex flex-col gap-2">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Musikverein · Brahms Hall</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Sat, 19 Dec · 19:30 CET · Doors open 18:45</p>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Swipe back for stage photo →</span>
+          </div>
+        </div>
+        <span class="pointer-events-none absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-dark-background/80 text-dark-on-background font-label text-label-sm tabular-nums">1 / 2</span>
+        <div class="flex items-center justify-center gap-1.5 pt-3" aria-hidden="true">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></span>
+        </div>
+      </div>
+
+      <div class="px-page-margin flex flex-col gap-gutter-lg">
+        <!-- Classification & Title -->
+        <section class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Event</span>
+            <span class="font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Music &amp; Concerts · Chamber</span>
+          </div>
+          <h1 id="ev-title" class="font-headline text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">Vienna Chamber Evening at Musikverein</h1>
+        </section>
+
+        <!-- Translation Control Bar -->
+        <section class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">translate</span>
+            <span id="trans-status" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Translated from German</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" onclick="toggleTranslation(this)" class="font-label text-label-sm text-light-primary dark:text-dark-primary underline min-h-[32px]">Show Original</button>
+            <a href="../06-listing-report/OrdinaryListingReport.html" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant min-h-[32px] inline-flex items-center">Report issue</a>
+          </div>
+        </section>
+
+        <!-- Description -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">About this event</h2>
+          <p id="ev-desc" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+            An intimate winter chamber performance featuring works by Schubert, Brahms, and contemporary Central European composers in the historic Brahms Hall. Doors open 45 minutes prior to the performance.
+          </p>
+        </section>
+
+        <!-- Key Schedule & Venue Details -->
+        <section class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary mt-0.5" aria-hidden="true">calendar_today</span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">Sat, 19 Dec 2026 · 19:30 – 21:30</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Europe/Vienna (CET)</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary mt-0.5" aria-hidden="true">location_on</span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Musikverein (Brahms Hall)</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Musikvereinsplatz 1, 1010 Vienna, Austria</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <a href="../04-map-discovery/MapDiscovery.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md shadow-raised-sm active:translate-y-px">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+              <span data-design-text-token="label-md">Show on map</span>
+            </a>
+            <button type="button" onclick="alert(&#39;Opening external Android navigation app...&#39;)" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md shadow-raised active:translate-y-px">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>
+              <span data-design-text-token="label-md">Directions</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Future Event Metadata (Venue & Accessibility) -->
+        <section class="rounded-lg shadow-card bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Venue &amp; Accessibility</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm border border-light-warning dark:border-dark-warning text-light-warning dark:text-dark-warning font-label text-label-sm" data-design-text-token="label-sm">Future API</span>
+          </div>
+          <ul class="grid grid-cols-2 gap-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <li>Indoor venue</li>
+            <li>Wheelchair accessible</li>
+            <li>Door time: 18:45</li>
+            <li>U-Bahn: Karlsplatz</li>
+          </ul>
+        </section>
+
+        <!-- Publisher & Organizer -->
+        <section class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container border border-light-primary/50 dark:border-dark-primary/50 text-light-on-primary-container dark:text-dark-on-primary-container font-headline text-title-md flex items-center justify-center shrink-0">G</span>
+            <div class="min-w-0">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block" data-design-text-token="label-sm">Publisher · Organizer: Musikverein</span>
+              <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate block" data-design-text-token="title-md">Gesellschaft der Musikfreunde</span>
+            </div>
+          </div>
+          <a href="../08-publisher-profile/PublicPublisherProfile.html" class="shrink-0 min-h-[44px] px-gutter-md inline-flex items-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-primary dark:text-dark-primary shadow-raised-sm active:translate-y-px">
+            <span data-design-text-token="label-md">View profile</span>
+          </a>
+        </section>
+
+        <!-- External Organiser Links (No in-app checkout) -->
+        <section class="rounded-lg shadow-card bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">External organiser links</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">EventEU links directly to the organiser&#39;s services and does not sell tickets.</p>
+          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+            <button type="button" onclick="alert(&#39;Opening external ticket service...&#39;)" class="min-h-[48px] px-gutter-lg rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs shadow-raised active:translate-y-px">
+              <span data-design-text-token="label-lg">External ticket link</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </button>
+            <button type="button" onclick="alert(&#39;Opening organiser website...&#39;)" class="min-h-[48px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs shadow-raised-sm active:translate-y-px">
+              <span data-design-text-token="label-lg">Organiser website</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Report Event Update -->
+        <section class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <a href="../07-update-report/EventUpdateReport.html" class="min-h-[48px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs shadow-raised-sm active:translate-y-px">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+            <span data-design-text-token="label-lg">Report event update (Admin listing)</span>
+          </a>
+        </section>
+
+        <!-- Google Ads Banner -->
+        <aside aria-label="Google Ads">
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm min-h-14">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Ad</span>
+              <div class="min-w-0">
+                <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Google Ads</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">European cultural &amp; travel partner</p>
+              </div>
+            </div>
+            <span class="shrink-0 font-label text-label-sm text-light-primary dark:text-dark-primary">Learn more</span>
+          </div>
+        </aside>
+
+        <!-- Report Inappropriate Content -->
+        <section class="pb-gutter-md">
+          <a href="../06-listing-report/OrdinaryListingReport.html" class="min-h-[48px] px-gutter-lg rounded-full text-light-error dark:text-dark-error font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="label-lg">Report inappropriate content</span>
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    let showingOrig = false;
+    function toggleTranslation(btn) {
+      showingOrig = !showingOrig;
+      if (showingOrig) {
+        document.getElementById('ev-title').textContent = 'Wiener Kammermusikabend im Musikverein';
+        document.getElementById('trans-status').textContent = 'Original language: German';
+        btn.textContent = 'Show Translation';
+      } else {
+        document.getElementById('ev-title').textContent = 'Vienna Chamber Evening at Musikverein';
+        document.getElementById('trans-status').textContent = 'Translated from German';
+        btn.textContent = 'Show Original';
+      }
+    }
+    try {
+      if (localStorage.getItem('eventeu_mode') === 'light') document.documentElement.classList.remove('dark');
+    } catch (e) {}
+  </script>
+
+
+</body></html>
