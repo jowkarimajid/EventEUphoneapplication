@@ -46,6 +46,7 @@ import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.account.SignInPrompt
+import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialStepProgress
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
@@ -105,8 +106,12 @@ fun PublishScreen(
         )
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            EditorialPanel {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
             when (ui.step) {
                 Step.TYPE -> {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,7 +210,10 @@ fun PublishScreen(
                     }
                 }
             }
+                }
+            }
         }
+    }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui.step.ordinal > 0) OutlinedButton(onClick = { vm.back() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.back)) }
             if (ui.step == Step.PREVIEW) {
