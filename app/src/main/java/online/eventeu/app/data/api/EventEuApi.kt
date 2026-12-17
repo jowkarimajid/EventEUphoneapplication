@@ -125,6 +125,10 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     suspend fun me(): MeResponse = get(url("users", "me"), MeResponse.serializer())
     suspend fun updateProfile(input: ProfileInputDto): ProfileDto =
         put(url("users", "me", "profile"), input, ProfileInputDto.serializer(), ProfileDto.serializer())
+    suspend fun privateContact(): PrivateContactDto =
+        get(url("users", "me", "contact"), PrivateContactDto.serializer())
+    suspend fun updatePrivateContact(input: PrivateContactInputDto): PrivateContactDto =
+        put(url("users", "me", "contact"), input, PrivateContactInputDto.serializer(), PrivateContactDto.serializer())
     suspend fun deleteAccount() { send(Request.Builder().url(url("users", "me")).delete().build()) }
     suspend fun myListings(): List<ListingDto> =
         get(url("users", "me", "listings"), PageDto.serializer(ListingDto.serializer())).items
