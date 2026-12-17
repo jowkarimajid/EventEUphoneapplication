@@ -52,6 +52,7 @@ import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.discover.ScopePickerDialog
@@ -70,36 +71,52 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.sign_in_failed)
     Column(
-        modifier.fillMaxSize().padding(32.dp),
+        modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        androidx.compose.material3.Icon(Icons.Outlined.AccountCircle, null, tint = MaterialTheme.colorScheme.primary)
-        Text(reason, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
-        Text(stringResource(R.string.sign_in_privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
-            enabled = !busy && activity != null,
-            modifier = Modifier.padding(top = 16.dp),
-            onClick = {
-                val signInActivity = activity ?: return@Button
-                busy = true
-                error = null
-                scope.launch {
-                    try {
-                        c.auth.signIn(signInActivity).onFailure {
-                            if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
+        EditorialPanel {
+            Column(
+                Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                androidx.compose.material3.Icon(
+                    Icons.Outlined.AccountCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                EditorialPageHeader(
+                    title = reason,
+                    subtitle = stringResource(R.string.sign_in_privacy_note),
+                )
+                Button(
+                    enabled = !busy && activity != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        val signInActivity = activity ?: return@Button
+                        busy = true
+                        error = null
+                        scope.launch {
+                            try {
+                                c.auth.signIn(signInActivity).onFailure {
+                                    if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                error = failed + "\n" + (e.message ?: "")
+                            } finally {
+                                busy = false
+                            }
                         }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        error = failed + "\n" + (e.message ?: "")
-                    } finally {
-                        busy = false
-                    }
+                    },
+                ) { Text(stringResource(R.string.sign_in_with_google)) }
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
                 }
-            },
-        ) { Text(stringResource(R.string.sign_in_with_google)) }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        }
     }
 }
 
