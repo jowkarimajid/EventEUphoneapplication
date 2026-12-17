@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -209,7 +208,7 @@ fun DiscoverScreen(
                                     label = { Text(currentSettings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1) },
                                 )
                                 AssistChip(
-                                    onClick = { pickScope = true },
+                                    onClick = onOpenScope,
                                     label = { Text(ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
                                 )
                             }
