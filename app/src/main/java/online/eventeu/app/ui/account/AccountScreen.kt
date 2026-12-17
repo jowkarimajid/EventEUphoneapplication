@@ -154,6 +154,7 @@ fun AccountScreen() {
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
+    val failed = stringResource(R.string.sign_in_failed)
     val currentLanguage = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
 
     suspend fun loadProfile(fallbackDisplayName: String) {
@@ -291,7 +292,6 @@ fun AccountScreen() {
                     message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
             }
-        }
 
         HorizontalDivider()
         EditorialSectionHeader(title = stringResource(R.string.offline_area))
