@@ -123,6 +123,7 @@ data class Draft(
         remoteImageCaption = remoteImageCaption.trim().ifBlank { null },
         imageAltText = imageAltText.trim().ifBlank { null },
         imageCaption = imageCaption.trim().ifBlank { null },
+        eventDetailsPresent = true,
         languageCode = languageCode,
         imageId = imageId,
         removeImage = if (removeImage) true else null,
@@ -255,11 +256,11 @@ object DraftValidator {
 
     /** Which step shows a field, for jumping back to server-side validation errors. */
     fun stepOf(field: String): Step = when (field) {
-        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE
+        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE, "event_format"
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
         "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
-        "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities" -> Step.DETAILS
+        "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities" -> Step.DETAILS
         "latitude", "longitude" -> Step.MAP
         "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy", "contact_email", "contact_phone", "contact_whatsapp" -> Step.LINKS
         "image_id", "remote_image_url" -> Step.IMAGE
