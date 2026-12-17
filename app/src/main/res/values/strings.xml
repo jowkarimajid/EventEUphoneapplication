@@ -321,4 +321,10 @@
     <string name="theme_preview_supporting">Choose a palette and brightness. The preview updates to the active app theme.</string>
     <string name="theme_preview_body">Warm editorial surfaces, clear metadata and an accent reserved for important actions.</string>
     <string name="theme_preview_action">Explore events</string>
+
+    <string name="my_listings_supporting">Review publishing status, edit details and manage every listing you own.</string>
+    <string name="publisher_profile_supporting">Public profile and currently active listings.</string>
+    <string name="search_this_area">Search this area</string>
+    <string name="map_pin_count">%1$d listings in this area</string>
+    <string name="map_category_all">All categories</string>
 </resources>
