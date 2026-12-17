@@ -84,6 +84,8 @@ import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
@@ -236,6 +238,43 @@ private fun DetailBody(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+        }
+
+        val addressDetails = listOf(
+            R.string.address_region to l.regionName,
+            R.string.address_district to l.districtName,
+            R.string.address_well_known_place to l.wellKnownPlace,
+            R.string.address_street_type to l.streetType,
+            R.string.address_street_name to l.streetName,
+            R.string.address_street_number to l.streetNumber,
+            R.string.address_building_name to l.buildingName,
+            R.string.address_block_tower to l.blockTower,
+            R.string.address_entrance_gate to l.entranceGate,
+            R.string.address_floor to l.floor,
+            R.string.address_unit_suite to l.unitSuite,
+            R.string.address_postal_code to l.postalCode,
+            R.string.address_po_box to l.poBox,
+            R.string.address_nearby_landmark to l.nearbyLandmark,
+            R.string.address_landmark_details to l.landmarkDetails,
+            R.string.address_written_directions to l.writtenDirections,
+            R.string.address_access_instructions to l.accessInstructions,
+            R.string.address_notes to l.addressNotes,
+            R.string.address_plus_code to l.plusCode,
+            R.string.address_what3words to l.what3wordsAddress,
+        ).filter { it.second.isNotBlank() }
+        if (addressDetails.isNotEmpty()) {
+            LuxuryPanel {
+                LuxurySectionHeading(
+                    title = stringResource(R.string.address_details),
+                    eyebrow = stringResource(R.string.field_address),
+                )
+                addressDetails.forEach { (label, value) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(value, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
