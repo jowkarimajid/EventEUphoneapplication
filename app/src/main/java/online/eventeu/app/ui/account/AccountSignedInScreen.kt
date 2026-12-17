@@ -191,7 +191,7 @@ fun AccountSignedInScreen(
                         keyboardType = KeyboardType.Uri,
                     )
                     Text(
-                        "Phone, personal address and structured publisher contact details are not part of the current public-profile API. See the proposal below; no unsaved or local-only fields are shown here.",
+                        "Country and city are managed through the canonical Geographic scope picker below. Phone and structured address fields are not supported by the current public-profile API; see the proposal link below. No local-only fields are presented as if they were saved.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
