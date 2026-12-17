@@ -75,6 +75,11 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { (country, _) -> if (country != null) refresh() }
         }
         viewModelScope.launch {
+            online.distinctUntilChanged().collect { connected ->
+                if (connected) refresh()
+            }
+        }
+        viewModelScope.launch {
             combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> ui.text.trim() to on }
                 .collect { (text, on) -> searchRemote(text, on) }
         }
