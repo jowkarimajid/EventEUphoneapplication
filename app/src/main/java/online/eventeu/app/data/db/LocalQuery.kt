@@ -44,7 +44,7 @@ fun DateWindow.range(now: Instant, zone: ZoneId): Pair<Long, Long> {
             from to startOf(friday.plusDays(3))
         }
         DateWindow.WEEK -> now.toEpochMilli() to startOf(today.plusDays(7))
-        DateWindow.MONTH -> now.toEpochMilli() to startOf(today.plusDays(30))
+        DateWindow.MONTH -> now.toEpochMilli() to startOf(today.plusMonths(1))
     }
 }
 
