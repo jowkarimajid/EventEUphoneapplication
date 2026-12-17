@@ -34,7 +34,7 @@
     <string name="chip_next_30_days">Next month</string>
     <string name="clear">Clear filters</string>
     <string name="scope_header_eyebrow">DISCOVERY · REGION</string>
-    <string name="scope_description">Choose where listings are discovered. This does not change an event's venue address.</string>
+    <string name="scope_description">Choose where listings are discovered. This does not change the venue address of an event.</string>
     <string name="scope_current_title">Current discovery scope</string>
     <string name="scope_not_selected">Not selected</string>
     <string name="scope_country_step">1. Country</string>
