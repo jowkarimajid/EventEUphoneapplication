@@ -28,6 +28,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.stickyHeader
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Place
@@ -357,12 +359,15 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                         }
                         itemsIndexed(listings, key = { _, listing -> listing.id }) { index, listing ->
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                ListingCard(
-                                    listing,
-                                    onClick = { onOpen(listing.id) },
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    featured = index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING,
-                                )
+                                if (index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING) {
+                                    DiscoverFeaturedCarousel(listing, onClick = { onOpen(listing.id) })
+                                } else {
+                                    ListingCard(
+                                        listing,
+                                        onClick = { onOpen(listing.id) },
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                    )
+                                }
                                 if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
                                     if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
                                         FeedNativeAd(stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
@@ -492,6 +497,78 @@ private fun DiscoverLoadingCard() {
             Box(Modifier.fillMaxWidth(.65f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
             Box(Modifier.fillMaxWidth(.9f).height(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
             Box(Modifier.fillMaxWidth(.45f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+        }
+    }
+}
+
+
+@Composable
+private fun DiscoverFeaturedCarousel(
+    listing: online.eventeu.app.data.db.ListingEntity,
+    onClick: () -> Unit,
+) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    Box(Modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth(),
+        ) { page ->
+            if (page == 0) {
+                ListingCard(
+                    listing,
+                    onClick = onClick,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    featured = true,
+                )
+            } else {
+                Surface(
+                    onClick = onClick,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().height(220.dp).padding(24.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "EVENTEU · FEATURED",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(listing.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                            if (listing.description.isNotBlank()) {
+                                Text(
+                                    listing.description,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 3,
+                                )
+                            }
+                        }
+                        Text(
+                            online.eventeu.app.ui.components.listingMetaLine(listing),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        Surface(
+            Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 28.dp),
+            color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = .88f),
+            shape = CircleShape,
+        ) {
+            Text(
+                "${pagerState.currentPage + 1} / 2",
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }
