@@ -194,6 +194,7 @@
     <string name="version">Version %1$s</string>
     <string name="my_listings_empty">You have not published anything yet</string>
     <string name="my_listings_empty_hint">Publishing is free and unlimited.</string>
+    <string name="open">Open</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
     <string name="delete_confirm_title">Delete listing?</string>
