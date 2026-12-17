@@ -25,7 +25,9 @@ import online.eventeu.app.data.db.DateWindow
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.SortOrder
+import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.resultOf
+import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.ui.onlineFlow
 import java.time.ZoneId
 
@@ -132,12 +134,23 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private var syncJob: kotlinx.coroutines.Job? = null
 
     fun refresh() {
-        syncJob?.cancel() // a scope change supersedes a running sync; applied batches stay consistent
+        syncJob?.cancel() // a scope change supersedes a running sync; committed batches stay consistent
         syncJob = viewModelScope.launch {
-            val country = settings.value?.country ?: c.settings.settings.first().country ?: return@launch
+            val current = settings.value ?: c.settings.settings.first()
+            val country = current.country ?: return@launch
+            val cityId = current.cityId
             _sync.update { it.copy(running = true, failed = false) }
+
+            val state = c.db.syncState().get(SyncStateEntity.key(country, cityId))
+            val needsBootstrap = state?.bootstrapComplete != true || state.cursor == null
+            if (needsBootstrap && !current.allowMeteredDownloads && !SyncWorker.isUnmetered(getApplication())) {
+                // Leave the existing offline data untouched; the scheduled worker will bootstrap on Wi-Fi.
+                _sync.update { it.copy(running = false, failed = false) }
+                return@launch
+            }
+
             val ok = try {
-                c.syncEngine.sync(country)
+                c.syncEngine.sync(country, cityId)
                 true
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
