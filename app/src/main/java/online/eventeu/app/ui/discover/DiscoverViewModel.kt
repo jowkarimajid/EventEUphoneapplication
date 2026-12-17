@@ -113,12 +113,22 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val s = settings.value
+        val country = s?.country
+        if (country != null) {
+            val key = SyncStateEntity.key(country, s.cityId)
+            val state = c.db.syncState().get(key)
+            val hasLocalScope = c.db.listingSyncScopes().idsForScope(key).isNotEmpty()
+            if (state?.bootstrapComplete == true || hasLocalScope) {
+                _remote.value = null
+                return
+            }
+        }
         val ui = _ui.value
         _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
                     q = text,
-                    country = s?.country,
+                    country = country,
                     city = s?.cityId,
                     category = ui.categoryId,
                     type = ui.toFilter(s).listingType,
@@ -128,7 +138,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     limit = 50,
                 ),
             )
-        }.getOrNull() // offline or failing search falls back to local results
+        }.getOrNull() // use the server only before any local scope snapshot exists
     }
 
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
