@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import online.eventeu.app.ui.components.LuxuryEyebrow
 import online.eventeu.app.ui.components.LuxuryPanel
 import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.localName
+import kotlinx.coroutines.launch
 
 /**
  * Selects the app's offline/discovery scope. This is intentionally separate from the event venue
@@ -58,6 +60,7 @@ fun ScopePickerDialog(
     var query by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     suspend fun loadCountries() {
         loading = true
@@ -87,8 +90,6 @@ fun ScopePickerDialog(
         city = cities?.firstOrNull { it.id == settings?.cityId }
     }
 
-    val currentCountry = countries?.firstOrNull { it.code == settings?.country }
-    val currentCity = if (settings?.cityId == null) null else cities?.firstOrNull { it.id == settings?.cityId }
     val currentScope = listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ")
 
     AlertDialog(
@@ -135,7 +136,7 @@ fun ScopePickerDialog(
                 when {
                     error -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.error_network), color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = { /* retry below */ }) { Text(stringResource(R.string.retry)) }
+                        TextButton(onClick = { scope.launch { loadCountries() } }) { Text(stringResource(R.string.retry)) }
                     }
                     loading && countries == null -> CircularProgressIndicator(Modifier.padding(16.dp))
                     country == null && countries == null -> CircularProgressIndicator(Modifier.padding(16.dp))
