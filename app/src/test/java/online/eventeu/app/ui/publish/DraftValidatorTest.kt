@@ -123,6 +123,11 @@ class DraftValidatorTest {
     }
 
     @Test
+    fun `tags preserve spaces within each comma separated tag`() {
+        assertEquals(listOf("chamber music", "live performance"), Draft(tags = "Chamber Music, #Live Performance").tagList())
+    }
+
+    @Test
     fun `server field names map to steps`() {
         assertEquals(Step.DATE, DraftValidator.stepOf("start_at"))
         assertEquals(Step.PLACE, DraftValidator.stepOf("city_id"))
