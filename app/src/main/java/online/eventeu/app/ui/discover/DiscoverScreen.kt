@@ -60,6 +60,7 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,7 +103,12 @@ private const val MAX_CATEGORY_CHIPS = 8 // never show all categories at once (s
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()) {
+fun DiscoverScreen(
+    onOpen: (String) -> Unit,
+    onOpenScope: () -> Unit = {},
+    initialCustomCityQuery: String? = null,
+    vm: DiscoverViewModel = viewModel(),
+) {
     val container = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by vm.settings.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -111,27 +117,11 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val canShowAds = rememberAdsAllowed()
-    var pickScope by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
     var inspectorExpanded by remember { mutableStateOf(false) }
     var previewState by remember { mutableStateOf("Live") }
-    val scope = rememberCoroutineScope()
+    LaunchedEffect(initialCustomCityQuery) { vm.setCustomCityQuery(initialCustomCityQuery) }
 
-    if (pickScope) {
-        ScopePickerDialog(
-            onDismiss = { pickScope = false },
-            onPicked = { country, city ->
-                pickScope = false
-                vm.setCustomCityQuery(null)
-                scope.launch { container.changeScope(country, city) }
-            },
-            onCustomCity = { country, cityName ->
-                pickScope = false
-                vm.setCustomCityQuery(cityName)
-                scope.launch { container.changeScope(country, null) }
-            },
-        )
-    }
     if (filtersOpen) {
         DiscoverFiltersDialog(
             ui = ui,
@@ -161,7 +151,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
             body = stringResource(R.string.no_scope_hint),
             icon = Icons.Outlined.TravelExplore,
             actionLabel = stringResource(R.string.choose_location),
-            onAction = { pickScope = true },
+            onAction = onOpenScope,
         )
         return
     }
@@ -201,7 +191,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                     Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 }
                                 AssistChip(
-                                    onClick = { pickScope = true },
+                                    onClick = onOpenScope,
                                     label = {
                                         Text(
                                             listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
