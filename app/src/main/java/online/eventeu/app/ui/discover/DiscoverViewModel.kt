@@ -35,6 +35,11 @@ enum class QuickFilter { ALL, TODAY, WEEKEND, FREE, GATHERINGS, ANNOUNCEMENTS }
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
     val categoryId: String? = null,
+    val filterType: String? = null,
+    val attendance: String? = null,
+    val admission: String? = null,
+    val language: String? = null,
+    val organizer: String = "",
     val sort: SortOrder = SortOrder.UPCOMING,
     val text: String = "",
 )
@@ -63,8 +68,16 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private val localItems = combine(settings, _ui) { s, ui -> s to ui }
         .flatMapLatest { (s, ui) -> c.listings.observe(ui.toFilter(s)) }
 
-    val items: StateFlow<List<ListingEntity>> = combine(localItems, _remote) { local, remote -> remote ?: local }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val items: StateFlow<List<ListingEntity>> = combine(localItems, _remote, _ui) { local, remote, ui ->
+        (remote ?: local).filter { listing ->
+            (ui.filterType == null || listing.listingType == ui.filterType) &&
+                (ui.attendance == null || listing.attendanceType == ui.attendance) &&
+                (ui.admission == null || listing.admissionType == ui.admission) &&
+                (ui.language == null || listing.languageCode.equals(ui.language, ignoreCase = true)) &&
+                (ui.organizer.isBlank() || listing.organizerName.orEmpty().contains(ui.organizer, ignoreCase = true) ||
+                    listing.publisherName.contains(ui.organizer, ignoreCase = true))
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
@@ -85,7 +98,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         country = s?.country,
         cityId = s?.cityId,
         categoryId = categoryId,
-        listingType = when (quick) {
+        listingType = filterType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
             QuickFilter.ANNOUNCEMENTS -> "announcement"
             else -> null
@@ -115,6 +128,10 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     city = s?.cityId,
                     category = ui.categoryId,
                     type = ui.toFilter(s).listingType,
+                    attendance = ui.attendance,
+                    admission = ui.admission,
+                    language = ui.language,
+                    organizer = ui.organizer.trim().ifBlank { null },
                     free = ui.quick == QuickFilter.FREE,
                     `when` = when (ui.quick) { QuickFilter.TODAY -> "today"; QuickFilter.WEEKEND -> "weekend"; else -> null },
                     timezone = ZoneId.systemDefault().id,
@@ -128,6 +145,16 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
+    fun setFilters(type: String?, attendance: String?, admission: String?, language: String?, organizer: String) =
+        _ui.update {
+            it.copy(
+                filterType = type?.takeIf(String::isNotBlank),
+                attendance = attendance?.takeIf(String::isNotBlank),
+                admission = admission?.takeIf(String::isNotBlank),
+                language = language?.takeIf(String::isNotBlank),
+                organizer = organizer.trim(),
+            )
+        }
 
     private var syncJob: kotlinx.coroutines.Job? = null
 
