@@ -208,11 +208,11 @@
     <string name="ad_unavailable">Nessun video disponibile ora. Riprova più tardi.</string>
     <string name="appearance">Aspetto</string>
     <string name="color_theme">Tema colore</string>
-    <string name="theme_teal">Verde acqua EventEU</string>
-    <string name="theme_ocean">Blu oceano</string>
-    <string name="theme_violet">Viola notte</string>
-    <string name="theme_sunset">Arancio tramonto</string>
-    <string name="theme_berry">Rosa frutti di bosco</string>
+    <string name="theme_teal">Oro ossidiana</string>
+    <string name="theme_ocean">Blu mezzanotte elettrico</string>
+    <string name="theme_violet">Avorio e foresta</string>
+    <string name="theme_sunset">Tramonto vivace</string>
+    <string name="theme_berry">Prestigio smeraldo</string>
     <string name="mode">Modalità</string>
     <string name="mode_light">Chiaro</string>
     <string name="mode_dark">Scuro</string>
