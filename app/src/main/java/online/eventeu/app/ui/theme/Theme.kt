@@ -21,11 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-// Palette from spec §21.2, with measured WCAG contrast ratios:
-//   Deep Navy on Soft Background 13.5:1, Main Text on White 13.2:1.
-//   White on the spec Teal #16877D is only 4.38:1 (fails AA for normal text), so buttons and
-//   links use the deeper TealAccessible #117068 (5.9:1 on white, 5.5:1 on Soft Background).
-//   Warm Accent on white is 2.16:1, so it is used for decoration only, never for text.
+// Luxury Universal design tokens. Obsidian Gold is the default palette. The Sunset Pop
+// light action color is deliberately darker than its decorative reference accent to preserve AA contrast.
 val DeepNavy = Color(0xFF172B3A)
 val Teal = Color(0xFF16877D)
 val SoftBackground = Color(0xFFF5F7F6)
