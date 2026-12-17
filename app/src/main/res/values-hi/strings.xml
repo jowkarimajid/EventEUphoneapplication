@@ -208,11 +208,11 @@
     <string name="ad_unavailable">अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="appearance">रूप</string>
     <string name="color_theme">रंग थीम</string>
-    <string name="theme_teal">EventEU टील</string>
-    <string name="theme_ocean">समुद्री नीला</string>
-    <string name="theme_violet">रात्रि बैंगनी</string>
-    <string name="theme_sunset">सूर्यास्त नारंगी</string>
-    <string name="theme_berry">बेरी गुलाबी</string>
+    <string name="theme_teal">ऑब्सिडियन गोल्ड</string>
+    <string name="theme_ocean">मिडनाइट इलेक्ट्रिक</string>
+    <string name="theme_violet">आइवरी और फ़ॉरेस्ट</string>
+    <string name="theme_sunset">सनसेट पॉप</string>
+    <string name="theme_berry">एमराल्ड प्रेस्टीज</string>
     <string name="mode">मोड</string>
     <string name="mode_light">हल्का</string>
     <string name="mode_dark">गहरा</string>
