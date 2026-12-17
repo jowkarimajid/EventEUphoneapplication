@@ -131,6 +131,7 @@ fun AccountScreen() {
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
+    val currentLanguage = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
 
     suspend fun loadProfile(fallbackDisplayName: String) {
         profileLoading = true
@@ -231,12 +232,11 @@ fun AccountScreen() {
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
 
         HorizontalDivider()
-        val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (current.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(current),
+                    if (currentLanguage.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(currentLanguage),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -302,7 +302,7 @@ fun AccountScreen() {
     }
     if (languagePickerOpen) {
         LanguagePickerDialog(
-            selected = current,
+            selected = currentLanguage,
             onDismiss = { languagePickerOpen = false },
             onSelect = { tag ->
                 languagePickerOpen = false
