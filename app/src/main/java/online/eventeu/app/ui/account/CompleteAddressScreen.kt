@@ -156,7 +156,7 @@ fun CompleteAddressScreen(
         loadingCountries = false
     }
 
-    LaunchedEffect(selectedCountry?.code, settings?.cityId, settings?.cityName) {
+    LaunchedEffect(selectedCountry?.code, savedAddressCityId, settings?.cityId, settings?.cityName) {
         val country = selectedCountry ?: return@LaunchedEffect
         loadingCities = true
         cityMessage = null
