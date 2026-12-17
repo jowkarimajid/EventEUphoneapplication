@@ -44,6 +44,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.R
 import online.eventeu.app.data.api.PublisherDto
+import online.eventeu.app.ui.components.EditorialPanel
+import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.detail.openUrl
@@ -92,11 +94,16 @@ fun PublisherScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: PublisherV
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item(key = "header") { ProfileHeader(s.publisher, onWebsite = { openUrl(ctx, it) }) }
+                item(key = "header") {
+                    EditorialPanel {
+                        androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
+                            ProfileHeader(s.publisher, onWebsite = { openUrl(ctx, it) })
+                        }
+                    }
+                }
                 item(key = "section") {
-                    Text(
-                        stringResource(R.string.active_listings),
-                        style = MaterialTheme.typography.titleMedium,
+                    EditorialSectionHeader(
+                        title = stringResource(R.string.active_listings),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
