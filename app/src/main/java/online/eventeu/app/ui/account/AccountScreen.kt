@@ -52,6 +52,7 @@ import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
+import online.eventeu.app.i18n.ALL_LANGUAGE_OPTIONS
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialSectionHeader
@@ -379,11 +380,12 @@ private fun LanguagePickerDialog(
 ) {
     var query by remember { mutableStateOf("") }
     val entries = remember(query) {
-        Languages.UI.filter { code ->
-            query.isBlank() ||
-                (if (code.isBlank()) "system default" else Languages.nativeName(code))
-                    .contains(query.trim(), ignoreCase = true) ||
-                code.contains(query.trim(), ignoreCase = true)
+        val q = query.trim()
+        ALL_LANGUAGE_OPTIONS.filter { option ->
+            q.isBlank() ||
+                option.name.contains(q, ignoreCase = true) ||
+                option.native.contains(q, ignoreCase = true) ||
+                option.localeTag.contains(q, ignoreCase = true)
         }
     }
     AlertDialog(
@@ -408,20 +410,28 @@ private fun LanguagePickerDialog(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    items(entries, key = { it.ifBlank { "system-default" } }) { code ->
+                    items(entries, key = { it.localeTag.ifBlank { "system-default" } }) { option ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(
-                                onClick = { onSelect(code) },
+                                onClick = { onSelect(option.localeTag) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(
-                                    if (code.isBlank()) stringResource(R.string.language_system)
-                                    else Languages.nativeName(code),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(
+                                        if (option.localeTag.isBlank()) stringResource(R.string.language_system)
+                                        else option.name,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                    if (option.localeTag.isNotBlank()) {
+                                        Text(
+                                            "${option.native} · ${option.dir.name}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                             }
-                            if (code == selected) {
+                            if (option.localeTag.equals(selected, ignoreCase = true)) {
                                 Icon(
                                     Icons.Outlined.CheckCircle,
                                     contentDescription = null,
