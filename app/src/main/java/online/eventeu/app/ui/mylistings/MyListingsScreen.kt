@@ -74,7 +74,21 @@ fun MyListingsScreen(onOpen: (String) -> Unit, onEdit: (String) -> Unit, onPubli
                     stringResource(R.string.my_listings_empty), stringResource(R.string.my_listings_empty_hint), Icons.Outlined.EditNote,
                     actionLabel = stringResource(R.string.nav_publish), onAction = onPublish,
                 )
-                list != null -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                list != null -> LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item(key = "editorial_header") {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                stringResource(R.string.app_name).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                stringResource(R.string.nav_my_listings),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
                     items(list, key = { it.id }) { l ->
                         Column {
                             val now = System.currentTimeMillis()
