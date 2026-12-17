@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -50,7 +49,6 @@ import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialStepProgress
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
-import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
@@ -68,7 +66,8 @@ private val ADMISSION = listOf("free", "paid", "donation", "invitation_only", "n
 @Composable
 fun PublishScreen(
     editId: String? = null,
-    onDone: (listingId: String) -> Unit,
+    onViewMyListings: () -> Unit,
+    onBackToDiscover: () -> Unit,
     onCancel: () -> Unit,
     vm: PublishViewModel = viewModel(key = "publish-${editId ?: "new"}"),
 ) {
@@ -84,16 +83,6 @@ fun PublishScreen(
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator() }
         return
     }
-    ui.publishedId?.let { id ->
-        MessageState(
-            title = stringResource(if (editId != null) R.string.updated_success else R.string.published_success),
-            icon = Icons.Outlined.CheckCircle,
-            actionLabel = stringResource(R.string.view_listing),
-            onAction = { vm.reset(); onDone(id) },
-        )
-        return
-    }
-
     val cancelPublishing = {
         vm.abandon()
         onCancel()
@@ -166,6 +155,16 @@ fun PublishScreen(
             ui = ui,
             vm = vm,
             errors = err,
+        )
+        return
+    }
+
+    if (ui.step == Step.PREVIEW) {
+        PublishPreviewConfirmScreen(
+            ui = ui,
+            vm = vm,
+            onViewMyListings = { vm.reset(); onViewMyListings() },
+            onBackToDiscover = { vm.reset(); onBackToDiscover() },
         )
         return
     }
