@@ -208,11 +208,11 @@
     <string name="ad_unavailable">الان ویدیویی در دسترس نیست. بعداً دوباره امتحان کنید.</string>
     <string name="appearance">ظاهر</string>
     <string name="color_theme">تم رنگی</string>
-    <string name="theme_teal">فیروزه‌ای EventEU</string>
-    <string name="theme_ocean">آبی اقیانوسی</string>
-    <string name="theme_violet">بنفش شب</string>
-    <string name="theme_sunset">غروب نارنجی</string>
-    <string name="theme_berry">تمشکی صورتی</string>
+    <string name="theme_teal">طلایی آبسیدین</string>
+    <string name="theme_ocean">آبی نیمه‌شب</string>
+    <string name="theme_violet">عاج و جنگل</string>
+    <string name="theme_sunset">غروب رنگارنگ</string>
+    <string name="theme_berry">اعتبار زمردی</string>
     <string name="mode">حالت</string>
     <string name="mode_light">روشن</string>
     <string name="mode_dark">تیره</string>
