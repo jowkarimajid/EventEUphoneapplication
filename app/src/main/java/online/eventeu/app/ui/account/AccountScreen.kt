@@ -190,52 +190,59 @@ fun AccountScreen() {
         if (s == null) {
             SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
         } else {
-            Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
-            EditorialSectionHeader(
-                title = stringResource(R.string.public_profile),
-                subtitle = stringResource(R.string.public_profile_hint),
-            )
-            if (profileLoading) {
-                Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
-            }
-            profileLoadError?.let {
-                Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(enabled = !profileLoading, onClick = {
-                    scope.launch { loadProfile(s.displayName) }
-                }) { Text(stringResource(R.string.profile_retry)) }
-            }
-            val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
-            if (profileNeedsCompletion) {
-                Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            }
-            val nameInvalid = displayName.trim().length !in 2..80
-            OutlinedTextField(
-                displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
-                isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
-            OutlinedTextField(
-                websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
-                isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
-                scope.launch {
-                    savingProfile = true
-                    try {
-                        message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
-                            .fold(
-                                { profileExists = true; saved },
-                                { it.message ?: generic },
-                            )
-                    } finally {
-                        savingProfile = false
+            EditorialPanel {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    EditorialSectionHeader(
+                        title = stringResource(R.string.public_profile),
+                        subtitle = stringResource(R.string.public_profile_hint),
+                    )
+                    if (profileLoading) {
+                        Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
                     }
+                    profileLoadError?.let {
+                        Text(stringResource(R.string.profile_load_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(enabled = !profileLoading, onClick = {
+                            scope.launch { loadProfile(s.displayName) }
+                        }) { Text(stringResource(R.string.profile_retry)) }
+                    }
+                    val profileNeedsCompletion = !profileExists || displayName.trim().length < 2 || displayName == "EventEU Publisher"
+                    if (profileNeedsCompletion) {
+                        Text(stringResource(R.string.profile_complete_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    val nameInvalid = displayName.trim().length !in 2..80
+                    OutlinedTextField(
+                        displayName, { displayName = it.take(80) }, label = { Text(stringResource(R.string.display_name)) },
+                        isError = nameInvalid, supportingText = if (nameInvalid) { { Text(stringResource(R.string.error_display_name)) } } else null,
+                        singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(bio, { bio = it.take(1000) }, label = { Text(stringResource(R.string.bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    val urlInvalid = websiteUrl.isNotBlank() && !DraftValidator.isWebUrl(websiteUrl.trim())
+                    OutlinedTextField(
+                        websiteUrl, { websiteUrl = it.take(500) }, label = { Text(stringResource(R.string.field_website)) },
+                        isError = urlInvalid, supportingText = if (urlInvalid) { { Text(stringResource(R.string.error_url)) } } else null,
+                        singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(enabled = !urlInvalid && !nameInvalid && !savingProfile && !profileLoading && profileLoadError == null, onClick = {
+                        scope.launch {
+                            savingProfile = true
+                            try {
+                                message = resultOf { c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim())) }
+                                    .fold(
+                                        { profileExists = true; saved },
+                                        { it.message ?: generic },
+                                    )
+                            } finally {
+                                savingProfile = false
+                            }
+                        }
+                    }) { Text(stringResource(R.string.save)) }
+                    message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
-            }) { Text(stringResource(R.string.save)) }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
 
         HorizontalDivider()
