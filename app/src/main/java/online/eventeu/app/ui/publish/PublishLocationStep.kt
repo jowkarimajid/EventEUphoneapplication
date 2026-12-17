@@ -267,6 +267,187 @@ fun PublishLocationStep(
                 optional = true,
             )
 
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Detailed venue address", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Optional details help visitors find the venue even when GPS is unavailable.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PublishLocationField(
+                label = "Region / State",
+                value = draft.regionName,
+                onValueChange = { v -> vm.edit { it.copy(regionName = v) } },
+                error = errors["region_name"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "District",
+                value = draft.districtName,
+                onValueChange = { v -> vm.edit { it.copy(districtName = v) } },
+                error = errors["district_name"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Neighbourhood",
+                value = draft.neighborhood,
+                onValueChange = { v -> vm.edit { it.copy(neighborhood = v) } },
+                error = errors["neighborhood"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Street name",
+                value = draft.streetName,
+                onValueChange = { v -> vm.edit { it.copy(streetName = v) } },
+                error = errors["street_name"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Street type",
+                value = draft.streetType,
+                onValueChange = { v -> vm.edit { it.copy(streetType = v) } },
+                error = errors["street_type"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Street number",
+                value = draft.streetNumber,
+                onValueChange = { v -> vm.edit { it.copy(streetNumber = v) } },
+                error = errors["street_number"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Building name",
+                value = draft.buildingName,
+                onValueChange = { v -> vm.edit { it.copy(buildingName = v) } },
+                error = errors["building_name"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Block / Tower",
+                value = draft.blockName,
+                onValueChange = { v -> vm.edit { it.copy(blockName = v) } },
+                error = errors["block_name"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Entrance / Gate",
+                value = draft.entrance,
+                onValueChange = { v -> vm.edit { it.copy(entrance = v) } },
+                error = errors["entrance"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Floor",
+                value = draft.floorNumber,
+                onValueChange = { v -> vm.edit { it.copy(floorNumber = v) } },
+                error = errors["floor_number"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Unit / Suite",
+                value = draft.unitNumber,
+                onValueChange = { v -> vm.edit { it.copy(unitNumber = v) } },
+                error = errors["unit_number"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Postal code",
+                value = draft.postalCode,
+                onValueChange = { v -> vm.edit { it.copy(postalCode = v) } },
+                error = errors["postal_code"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "P.O. Box",
+                value = draft.poBox,
+                onValueChange = { v -> vm.edit { it.copy(poBox = v) } },
+                error = errors["po_box"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Nearby landmark",
+                value = draft.landmark,
+                onValueChange = { v -> vm.edit { it.copy(landmark = v) } },
+                error = errors["landmark"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Landmark details",
+                value = draft.landmarkDetails,
+                onValueChange = { v -> vm.edit { it.copy(landmarkDetails = v) } },
+                error = errors["landmark_details"],
+                optional = true,
+                singleLine = false,
+            )
+            PublishLocationField(
+                label = "Directions",
+                value = draft.directions,
+                onValueChange = { v -> vm.edit { it.copy(directions = v) } },
+                error = errors["directions"],
+                optional = true,
+                singleLine = false,
+            )
+            PublishLocationField(
+                label = "Access instructions",
+                value = draft.accessInstructions,
+                onValueChange = { v -> vm.edit { it.copy(accessInstructions = v) } },
+                error = errors["access_instructions"],
+                optional = true,
+                singleLine = false,
+            )
+            PublishLocationField(
+                label = "Address notes",
+                value = draft.addressNotes,
+                onValueChange = { v -> vm.edit { it.copy(addressNotes = v) } },
+                error = errors["address_notes"],
+                optional = true,
+                singleLine = false,
+            )
+            PublishLocationField(
+                label = "Formatted address",
+                value = draft.formattedAddress,
+                onValueChange = { v -> vm.edit { it.copy(formattedAddress = v) } },
+                error = errors["formatted_address"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Address language",
+                value = draft.addressLanguage,
+                onValueChange = { v -> vm.edit { it.copy(addressLanguage = v) } },
+                error = errors["address_language"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "Plus Code",
+                value = draft.plusCode,
+                onValueChange = { v -> vm.edit { it.copy(plusCode = v) } },
+                error = errors["plus_code"],
+                optional = true,
+                singleLine = true,
+            )
+            PublishLocationField(
+                label = "what3words address",
+                value = draft.what3wordsAddress,
+                onValueChange = { v -> vm.edit { it.copy(what3wordsAddress = v) } },
+                error = errors["what3words_address"],
+                optional = true,
+                singleLine = true,
+            )
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(stringResource(R.string.publish_attendance_type), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -323,6 +504,7 @@ private fun PublishLocationField(
     onValueChange: (String) -> Unit,
     error: String?,
     optional: Boolean,
+    singleLine: Boolean = true,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
@@ -333,7 +515,9 @@ private fun PublishLocationField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            singleLine = true,
+            singleLine = singleLine,
+            minLines = if (singleLine) 1 else 3,
+            maxLines = if (singleLine) 1 else 5,
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth(),
             isError = error != null,
