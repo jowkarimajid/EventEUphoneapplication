@@ -8,11 +8,11 @@ import online.eventeu.app.data.api.ChangesDto
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.DiscoverFilter
+import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.db.toSql
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -38,7 +38,8 @@ class SyncEngineTest {
     @After
     fun tearDown() = db.close()
 
-    private suspend fun ids() = db.listings().syncedIds("CY").sorted()
+    private suspend fun ids(country: String = "CY", city: String? = null) =
+        db.listingSyncScopes().idsForScope(SyncStateEntity.key(country, city)).sorted()
 
     @Test
     fun `paginated bootstrap stores the snapshot and cursor`() = runTest {
@@ -51,7 +52,7 @@ class SyncEngineTest {
 
         assertTrue(r.bootstrapped)
         assertEquals(listOf("a", "b", "c"), ids())
-        val state = db.syncState().get("CY")!!
+        val state = db.syncState().get(SyncStateEntity.key("CY", null))!!
         assertEquals(100L, state.cursor)
         assertTrue(state.bootstrapComplete)
         assertEquals(listOf(null, "p2"), remote.pageTokens)
@@ -71,7 +72,7 @@ class SyncEngineTest {
         assertFalse(r.bootstrapped)
         assertEquals(listOf("a", "d"), ids())
         assertEquals("A2", db.listings().byId("a")!!.title)
-        assertEquals(13L, db.syncState().get("CY")!!.cursor)
+        assertEquals(13L, db.syncState().get(SyncStateEntity.key("CY", null))!!.cursor)
     }
 
     @Test
@@ -81,11 +82,11 @@ class SyncEngineTest {
 
         remote.failChanges = true
         runCatching { engine.sync("CY") }
-        assertEquals(10L, db.syncState().get("CY")!!.cursor)
+        assertEquals(10L, db.syncState().get(SyncStateEntity.key("CY", null))!!.cursor)
     }
 
     @Test
-    fun `resync_required triggers a fresh bootstrap that drops stale rows`() = runTest {
+    fun `resync required replaces only the selected scope snapshot`() = runTest {
         remote.pages = listOf(BootstrapPageDto("CY", 10, listOf(listing("a"), listing("old"))))
         engine.sync("CY")
 
@@ -95,28 +96,38 @@ class SyncEngineTest {
 
         assertTrue(r.bootstrapped)
         assertEquals(listOf("a", "new"), ids())
-        assertEquals(500L, db.syncState().get("CY")!!.cursor)
+        assertEquals(500L, db.syncState().get(SyncStateEntity.key("CY", null))!!.cursor)
     }
 
     @Test
-    fun `city scope keeps only listings of that city`() = runTest {
+    fun `city scope removes moved listings from that scope`() = runTest {
         engine.setScope("CY", "nicosia")
         remote.pages = listOf(BootstrapPageDto("CY", 1, listOf(listing("a", city = "nicosia"))))
         remote.changes.addAll(listOf(
             ChangesDto("CY", 1, 3, upserts = listOf(listing("a", city = "limassol"), listing("b", city = "nicosia"))),
         ))
-        engine.sync("CY")
+        engine.sync("CY", "nicosia")
         assertEquals("nicosia", remote.bootstrapCity)
-        assertEquals(listOf("b"), ids()) // "a" moved out of the chosen city
+        assertEquals(listOf("b"), ids("CY", "nicosia"))
+        assertEquals(null, db.listings().byId("a"))
     }
 
     @Test
-    fun `changing scope removes the previous country`() = runTest {
-        remote.pages = listOf(BootstrapPageDto("CY", 1, listOf(listing("a"))))
-        engine.sync("CY")
-        engine.setScope("GR", null)
-        assertTrue(ids().isEmpty())
-        assertNull(db.syncState().get("CY"))
+    fun `switching cities retains each completed offline cache and cursor`() = runTest {
+        engine.setScope("CY", "nicosia")
+        remote.pages = listOf(BootstrapPageDto("CY", 10, listOf(listing("nicosia-event", city = "nicosia"))))
+        engine.sync("CY", "nicosia")
+
+        engine.setScope("CY", "limassol")
+        remote.pages = listOf(BootstrapPageDto("CY", 20, listOf(listing("limassol-event", city = "limassol"))))
+        engine.sync("CY", "limassol")
+
+        assertEquals(listOf("nicosia-event"), ids("CY", "nicosia"))
+        assertEquals(listOf("limassol-event"), ids("CY", "limassol"))
+        assertEquals("nicosia-event", db.listings().byId("nicosia-event")!!.id)
+        assertEquals("limassol-event", db.listings().byId("limassol-event")!!.id)
+        assertEquals(10L, db.syncState().get(SyncStateEntity.key("CY", "nicosia"))!!.cursor)
+        assertEquals(20L, db.syncState().get(SyncStateEntity.key("CY", "limassol"))!!.cursor)
     }
 
     @Test
