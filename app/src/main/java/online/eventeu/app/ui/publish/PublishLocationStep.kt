@@ -1,5 +1,7 @@
 package online.eventeu.app.ui.publish
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +35,7 @@ private val locationAttendanceTypes = listOf("in_person", "online", "hybrid", "n
 private val locationAdmissionTypes = listOf("free", "paid", "donation", "invitation_only", "not_applicable")
 
 /** Fourth step of the real publishing flow; all edits update the submitted Draft. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PublishLocationStep(
     ui: PublishUi,
