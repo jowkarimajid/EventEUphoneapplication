@@ -1,0 +1,378 @@
+package online.eventeu.app.ui.account
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import online.eventeu.app.BuildConfig
+import online.eventeu.app.ads.BannerAd
+
+@Composable
+fun AccountSignedInScreen(
+    email: String,
+    displayName: String,
+    bio: String,
+    websiteUrl: String,
+    geographicScopeLabel: String,
+    languageLabel: String,
+    themeLabel: String,
+    autoTranslate: Boolean,
+    profileLoading: Boolean,
+    profileLoadError: String?,
+    savingProfile: Boolean,
+    message: String?,
+    adsAllowed: Boolean,
+    appearanceExpanded: Boolean,
+    appearanceContent: @Composable () -> Unit,
+    onDisplayNameChange: (String) -> Unit,
+    onBioChange: (String) -> Unit,
+    onWebsiteChange: (String) -> Unit,
+    onSaveProfile: () -> Unit,
+    onPreviewProfile: () -> Unit,
+    onSignOut: () -> Unit,
+    onOpenGeographicScope: () -> Unit,
+    onSyncOfflineData: () -> Unit,
+    onOpenLanguage: () -> Unit,
+    onAutoTranslateChange: (Boolean) -> Unit,
+    onOpenAppearance: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    onOpenTerms: () -> Unit,
+    onOpenFutureAddress: () -> Unit,
+    onOpenOfflineErrors: () -> Unit,
+    onDeleteAccount: () -> Unit,
+    extraAccountContent: @Composable () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        // Sticky account header: the content below scrolls independently.
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Account",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                TextButton(onClick = onSignOut) { Text("Sign out") }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            AccountSectionCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Signed in via Google (Private)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            email,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Icon(
+                        Icons.Default.VerifiedUser,
+                        contentDescription = "Verified account",
+                        tint = Color(0xFF55967A),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+
+            AccountSectionCard {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Public Publisher Profile",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        TextButton(onClick = onPreviewProfile) { Text("Preview") }
+                    }
+                    if (profileLoading) {
+                        Text("Loading profile…", style = MaterialTheme.typography.bodySmall)
+                    }
+                    profileLoadError?.let {
+                        Text(
+                            "Profile could not be loaded: $it",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    AccountProfileField(
+                        "Display name",
+                        displayName,
+                        onDisplayNameChange,
+                        singleLine = true,
+                        keyboardType = KeyboardType.Text,
+                    )
+                    AccountProfileField(
+                        "Bio (optional)",
+                        bio,
+                        onBioChange,
+                        singleLine = false,
+                        minLines = 2,
+                    )
+                    AccountProfileField(
+                        "Public website (optional)",
+                        websiteUrl,
+                        onWebsiteChange,
+                        singleLine = true,
+                        keyboardType = KeyboardType.Uri,
+                    )
+                    Text(
+                        "Phone, personal address and structured publisher contact details are not part of the current public-profile API. See the proposal below; no unsaved or local-only fields are shown here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = onSaveProfile,
+                        enabled = !savingProfile && !profileLoading && profileLoadError == null,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(if (savingProfile) "Saving…" else "Save profile")
+                    }
+                    message?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (it.contains("saved", ignoreCase = true)) Color(0xFF55967A) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "Discovery & Preferences",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                AccountSectionCard {
+                    Column {
+                        AccountPreferenceRow("Geographic scope", geographicScopeLabel, onOpenGeographicScope)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccountPreferenceAction("Synchronize offline data", Icons.Default.Sync, onSyncOfflineData)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccountPreferenceRow("Language", languageLabel, onOpenLanguage)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onAutoTranslateChange(!autoTranslate) }.padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                Text("Automatic translation", style = MaterialTheme.typography.bodyLarge)
+                                Text("Translate event descriptions into your selected app language.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = autoTranslate, onCheckedChange = onAutoTranslateChange)
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccountPreferenceRow("Appearance & Colour Theme", themeLabel, onOpenAppearance, trailingPrimary = true)
+                        if (appearanceExpanded) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Column(Modifier.fillMaxWidth().padding(16.dp)) { appearanceContent() }
+                        }
+                    }
+                }
+            }
+
+            AccountSectionCard {
+                Column {
+                    AccountLegalRow("Privacy Policy", Icons.AutoMirrored.Filled.OpenInNew, onOpenPrivacyPolicy)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountLegalRow("Terms of Service", Icons.AutoMirrored.Filled.OpenInNew, onOpenTerms)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountLegalRow("Future Address & Contact Proposal (PR #20)", Icons.Default.ChevronRight, onOpenFutureAddress, primary = true)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountLegalRow("Offline & Error States Gallery", Icons.Default.ChevronRight, onOpenOfflineErrors, primary = true)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountLegalRow("Delete account", Icons.Default.DeleteForever, onDeleteAccount, danger = true)
+                }
+            }
+
+            extraAccountContent()
+
+            Text(
+                "EventEU Android · Version ${BuildConfig.VERSION_NAME}",
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()) {
+                BannerAd(Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountSectionCard(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
+        content = content,
+    )
+}
+
+@Composable
+private fun AccountProfileField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+    keyboardType: KeyboardType = KeyboardType.Text,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = singleLine,
+            minLines = minLines,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun AccountPreferenceRow(
+    label: String,
+    trailing: String,
+    onClick: () -> Unit,
+    trailingPrimary: Boolean = false,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            trailing,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (trailingPrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AccountPreferenceAction(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+private fun AccountLegalRow(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    primary: Boolean = false,
+    danger: Boolean = false,
+) {
+    val tint = when {
+        danger -> MaterialTheme.colorScheme.error
+        primary -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (danger) FontWeight.SemiBold else FontWeight.Normal,
+            color = tint,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+    }
+}
