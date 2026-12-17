@@ -128,6 +128,7 @@ fun AccountScreen(
     onOpenLanguage: () -> Unit = {},
     onOpenDeleteAccount: () -> Unit = {},
     onOpenOfflineErrors: () -> Unit = {},
+    onOpenFutureAddress: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
@@ -278,7 +279,7 @@ fun AccountScreen(
             onOpenAppearance = onOpenAppearance,
             onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
             onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
-            onOpenFutureAddress = { openUrl(ctx, "https://github.com/jowkarimajid/EventEUbackend/pull/20") },
+            onOpenFutureAddress = onOpenFutureAddress,
             onOpenOfflineErrors = onOpenOfflineErrors,
             onDeleteAccount = onOpenDeleteAccount,
             extraAccountContent = {
