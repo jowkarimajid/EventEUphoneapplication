@@ -270,12 +270,7 @@ fun AccountScreen() {
             )
             }
         }
-        if (privacyRequired && activity != null) {
-            OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
-        }
-
         AccountSection {
-        if (privacyRequired && activity != null) {
             OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) { Text(stringResource(R.string.privacy_settings)) }
         }
         TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") }) { Text(stringResource(R.string.privacy_policy)) }
