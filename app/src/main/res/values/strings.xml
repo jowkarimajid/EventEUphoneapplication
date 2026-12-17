@@ -266,4 +266,40 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+
+    <string name="address_details">Detailed venue address</string>
+    <string name="address_region">Region / province</string>
+    <string name="address_district">District</string>
+    <string name="address_well_known_place">Known place / area</string>
+    <string name="address_street_type">Street type</string>
+    <string name="address_street_name">Street name</string>
+    <string name="address_street_number">Street number</string>
+    <string name="address_building_name">Building / venue name</string>
+    <string name="address_block_tower">Block / tower</string>
+    <string name="address_entrance_gate">Entrance / gate</string>
+    <string name="address_floor">Floor</string>
+    <string name="address_unit_suite">Unit / suite</string>
+    <string name="address_postal_code">Postal code</string>
+    <string name="address_po_box">P.O. Box</string>
+    <string name="address_nearby_landmark">Nearby landmark</string>
+    <string name="address_landmark_details">Landmark details</string>
+    <string name="address_written_directions">Written directions</string>
+    <string name="address_access_instructions">Access instructions</string>
+    <string name="address_notes">Address notes</string>
+    <string name="address_plus_code">Google Plus Code</string>
+    <string name="address_what3words">what3words address</string>
+    <string name="account_private_contact">Private contact details</string>
+    <string name="account_private_contact_hint">Visible only to you and used for account administration. These details are not part of your public publisher profile.</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_phone_e164">Phone number (international format)</string>
+    <string name="phone_verified">Phone verified</string>
+    <string name="phone_not_verified">Phone not verified</string>
+    <string name="private_profile_saved">Private contact details saved</string>
+    <string name="language_search">Search languages</string>
+    <string name="account_delete_consequences">Deleting your account permanently removes your public profile, your listings and their images. Reports already submitted may be retained where required for safety and legal reasons.</string>
+    <string name="offline_status">Connection and sync status</string>
+    <string name="filter_advanced">All filters</string>
+    <string name="featured_events">Featured events</string>
+    <string name="latest_events">Latest events</string>
 </resources>
