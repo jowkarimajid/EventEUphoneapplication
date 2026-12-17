@@ -123,9 +123,6 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
                             }
-                            TextButton(onClick = vm::refresh, enabled = online && !sync.running) {
-                                Text(stringResource(R.string.sync_now))
-                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AssistChip(
