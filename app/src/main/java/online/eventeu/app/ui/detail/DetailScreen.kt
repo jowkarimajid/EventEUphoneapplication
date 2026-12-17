@@ -68,6 +68,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -164,7 +166,9 @@ private fun DetailBody(
     ) {
         // Final design: a listing without an image shows no placeholder box at all.
         if (l.imageUrl != null) {
-            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large))
+            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
+            val imageCaption = l.imageCaption.ifBlank { l.remoteImageCaption }
+            if (imageCaption.isNotBlank()) Text(imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -266,14 +270,14 @@ private fun DetailBody(
             }
         }
 
-        if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || l.contactEmail != null || l.contactPhone != null || l.contactWhatsApp != null) {
+        if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.event_contact_and_tickets), style = MaterialTheme.typography.titleMedium)
                 if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
                 if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
-                l.contactEmail?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
-                l.contactPhone?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
-                l.contactWhatsApp?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
+                l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
+                l.contactPhone?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
+                l.contactWhatsApp?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
             }
         }
 
