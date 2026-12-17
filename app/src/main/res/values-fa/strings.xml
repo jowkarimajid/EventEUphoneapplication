@@ -253,4 +253,7 @@
     <string name="language_picker_subtitle">زبان مورد استفاده در EventEU را انتخاب کنید.</string>
     <string name="onboarding_eyebrow">اروپا · فرهنگ · جامعه</string>
     <string name="publish_step_progress">مرحلهٔ %1$d از %2$d</string>
+    <string name="chip_tomorrow">فردا</string>
+    <string name="chip_next_7_days">۷ روز آینده</string>
+    <string name="chip_next_30_days">۳۰ روز آینده</string>
 </resources>
