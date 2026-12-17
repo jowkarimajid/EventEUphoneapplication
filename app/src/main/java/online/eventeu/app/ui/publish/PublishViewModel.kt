@@ -103,6 +103,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 customSubcategory = "",
             )
         }
+        _ui.update { it.copy(subcategories = emptyList()) }
         loadSubcategories(cat.id)
     }
 
