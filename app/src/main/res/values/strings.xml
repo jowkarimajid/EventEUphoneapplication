@@ -317,4 +317,8 @@
     <string name="account_settings_supporting">Profile, privacy and app preferences in one place.</string>
     <string name="field_phone_e164_hint">Use country code followed by the number, for example +357 99123456.</string>
     <string name="delete_account_acknowledge">I understand that this action is permanent and cannot be undone.</string>
+
+    <string name="theme_preview_supporting">Choose a palette and brightness. The preview updates to the active app theme.</string>
+    <string name="theme_preview_body">Warm editorial surfaces, clear metadata and an accent reserved for important actions.</string>
+    <string name="theme_preview_action">Explore events</string>
 </resources>
