@@ -115,16 +115,20 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
-        if (text.length < 2 || !isOnline) {
+        val ui = _ui.value
+        val hasRemoteCriteria = text.length >= 2 ||
+            ui.categoryId != null || ui.filterType != null || ui.attendance != null ||
+            ui.admission != null || ui.language != null || ui.organizer.isNotBlank() ||
+            ui.quick != QuickFilter.ALL
+        if (!isOnline || !hasRemoteCriteria) {
             _remote.value = null
             return
         }
         val s = settings.value
-        val ui = _ui.value
         _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
-                    q = text,
+                    q = text.takeIf { it.length >= 2 },
                     country = s?.country,
                     city = s?.cityId,
                     category = ui.categoryId,
