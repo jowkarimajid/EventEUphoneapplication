@@ -164,9 +164,15 @@ fun GeographicScopeScreen(
                         enabled = selectedCountry != null && !loadingCities,
                         onClick = {
                             val country = selectedCountry ?: return@TextButton
-                            val custom = newCityInput.trim().takeIf { it.isNotEmpty() }
-                                ?: cityQuery.trim().takeIf { q -> q.isNotEmpty() && filteredCities.none { it.name.equals(q, true) } }
-                            onApply(country, if (custom == null) selectedCity else null, custom)
+                            val typedCity = newCityInput.trim().takeIf { it.isNotEmpty() }
+                                ?: cityQuery.trim().takeIf { it.isNotEmpty() }
+                            val exactCity = typedCity?.let { query ->
+                                cities.firstOrNull { city ->
+                                    city.name.equals(query, true) || city.localizedNames.values.any { it.equals(query, true) }
+                                }
+                            }
+                            val custom = typedCity?.takeIf { exactCity == null }
+                            onApply(country, exactCity ?: selectedCity, custom)
                         },
                     ) { Text("Apply", fontWeight = FontWeight.SemiBold) }
                 }
