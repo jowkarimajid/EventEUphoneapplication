@@ -89,7 +89,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
                     PropertyFactory.circleRadius(8f),
                     PropertyFactory.circleColor(MaterialTheme.colorScheme.primary.toArgb()),
                     PropertyFactory.circleStrokeWidth(2f),
-                    PropertyFactory.circleStrokeColor(Color.WHITE),
+                    PropertyFactory.circleStrokeColor(android.graphics.Color.WHITE),
                 ),
             )
             scope.launch {
