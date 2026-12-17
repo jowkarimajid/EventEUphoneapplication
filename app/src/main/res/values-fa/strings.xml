@@ -295,4 +295,11 @@
     <string name="search_this_area">جست‌وجو در این محدوده</string>
     <string name="map_pin_count">%1$d آگهی در این محدوده</string>
     <string name="map_category_all">همه دسته‌ها</string>
+
+    <string name="onboarding_step">مرحلهٔ ۱</string>
+    <string name="onboarding_welcome">به EventEU خوش آمدید</string>
+    <string name="onboarding_choose_language">زبان دلخواه برنامه را انتخاب کنید.</string>
+    <string name="language_count">%1$d زبان</string>
+    <string name="language_follows_device">از زبان دستگاه اندروید پیروی می‌کند.</string>
+    <string name="onboarding_continue">ادامه</string>
 </resources>
