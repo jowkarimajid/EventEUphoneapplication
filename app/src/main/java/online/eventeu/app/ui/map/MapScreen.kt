@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,7 +83,6 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
     var truncated by remember { mutableStateOf(false) }
     var markerCount by remember { mutableIntStateOf(0) }
-    var mapReference by remember { mutableStateOf<MapLibreMap?>(null) }
     var reloadMarkers by remember { mutableStateOf<(() -> Unit)?>(null) }
     var activeCategory by remember { mutableStateOf<String?>(null) }
     var categories by remember { mutableStateOf<List<CategoryDto>>(emptyList()) }
@@ -128,7 +128,6 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
                     PropertyFactory.circleStrokeColor(Color.WHITE),
                 ),
             )
-            mapReference = map
             scope.launch {
                 val s = c.settings.settings.first()
                 val target = when {
