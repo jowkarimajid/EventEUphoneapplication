@@ -1,6 +1,5 @@
 package online.eventeu.app.ui.map
 
-import android.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -87,7 +87,7 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
                     PropertyFactory.circleRadius(8f),
-                    PropertyFactory.circleColor(Color.parseColor("#117068")),
+                    PropertyFactory.circleColor(MaterialTheme.colorScheme.primary.toArgb()),
                     PropertyFactory.circleStrokeWidth(2f),
                     PropertyFactory.circleStrokeColor(Color.WHITE),
                 ),
