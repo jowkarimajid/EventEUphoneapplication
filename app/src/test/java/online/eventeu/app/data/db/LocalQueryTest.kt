@@ -55,6 +55,19 @@ class LocalQueryTest {
     }
 
     @Test
+    fun `month filter matches the backend next calendar month boundary`() {
+        val (_, to) = DateWindow.MONTH.range(at("2026-12-17T15:00"), zone)
+        assertEquals(ms("2027-01-01T00:00"), to)
+    }
+
+    @Test
+    fun `tomorrow filter uses local midnight boundaries`() {
+        val (from, to) = DateWindow.TOMORROW.range(at("2026-12-17T15:00"), zone)
+        assertEquals(ms("2026-12-18T00:00"), from)
+        assertEquals(ms("2026-12-19T00:00"), to)
+    }
+
+    @Test
     fun `newest sort orders by creation time`() {
         val q = DiscoverFilter(sort = SortOrder.NEWEST).toSql(Instant.EPOCH, zone)
         assertTrue(q.sql.contains("ORDER BY createdAt DESC"))
