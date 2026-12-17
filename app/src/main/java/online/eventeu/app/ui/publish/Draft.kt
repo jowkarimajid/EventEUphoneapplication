@@ -201,7 +201,7 @@ enum class DraftError {
     INVALID_URL, INVALID_TIMEZONE, EXPIRY_REQUIRED, INVALID_AGE,
 }
 
-enum class Step { TYPE, TEXT, DATE, PLACE, MAP, LINKS, DETAILS, IMAGE, PREVIEW }
+enum class Step { TYPE, TEXT, DATE, PLACE, MAP, LINKS, IMAGE, DETAILS, PREVIEW }
 
 object DraftValidator {
     fun validate(d: Draft, step: Step?, now: Instant, maxFutureDays: Int, expiryChoices: List<Int>): Map<String, DraftError> {
