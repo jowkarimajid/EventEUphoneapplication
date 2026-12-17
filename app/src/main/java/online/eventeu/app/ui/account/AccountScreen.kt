@@ -249,6 +249,7 @@ fun AccountScreen() {
             autoTranslate = settings?.autoTranslate ?: true,
             profileLoading = profileLoading,
             profileLoadError = profileLoadError,
+            onRetryProfile = { scope.launch { loadProfile(signedIn.displayName) } },
             savingProfile = savingProfile,
             message = message,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
