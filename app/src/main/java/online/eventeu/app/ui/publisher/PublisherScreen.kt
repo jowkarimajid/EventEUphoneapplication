@@ -46,6 +46,9 @@ import online.eventeu.app.R
 import online.eventeu.app.data.api.PublisherDto
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryEyebrow
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.detail.openUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,24 +92,31 @@ fun PublisherScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: PublisherV
             )
             is PublisherUi.Loaded -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                item(key = "header") { ProfileHeader(s.publisher, onWebsite = { openUrl(ctx, it) }) }
+                item(key = "header") {
+                    LuxuryPanel(padding = 20.dp) {
+                        LuxuryEyebrow("EVENTEU  /  COMMUNITY")
+                        ProfileHeader(s.publisher, onWebsite = { openUrl(ctx, it) })
+                    }
+                }
                 item(key = "section") {
-                    Text(
-                        stringResource(R.string.active_listings),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 8.dp),
+                    LuxurySectionHeading(
+                        title = stringResource(R.string.active_listings),
+                        eyebrow = "PUBLIC DIRECTORY",
+                        supporting = stringResource(R.string.publisher_profile_supporting),
                     )
                 }
                 if (s.listings.isEmpty()) {
                     item(key = "empty") {
-                        Text(
-                            stringResource(R.string.no_active_listings),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        LuxuryPanel {
+                            Text(
+                                stringResource(R.string.no_active_listings),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
                 items(s.listings, key = { it.id }) { l -> ListingCard(l, onClick = { onOpen(l.id) }) }
