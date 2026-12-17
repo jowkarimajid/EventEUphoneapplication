@@ -1,9 +1,19 @@
 package online.eventeu.app.ui.discover
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Place
@@ -27,6 +38,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,6 +54,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -51,10 +64,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -81,7 +98,7 @@ import online.eventeu.app.ui.components.localName
 private const val AD_EVERY = 6
 private const val MAX_CATEGORY_CHIPS = 8 // never show all categories at once (spec §21.5)
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()) {
     val container = (LocalContext.current.applicationContext as EventEuApp).container
@@ -94,6 +111,8 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     val canShowAds = rememberAdsAllowed()
     var pickScope by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
+    var stateInspectorOpen by remember { mutableStateOf(false) }
+    var previewState by remember { mutableStateOf("Live") }
     val scope = rememberCoroutineScope()
 
     if (pickScope) {
@@ -145,9 +164,33 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item(key = "header") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // The geographic scope is shown as two distinct controls, as in screen 02.
+                stickyHeader(key = "header") {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Box(
+                                    Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("E", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                                }
+                                Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            }
+                            AssistChip(
+                                onClick = { pickScope = true },
+                                label = { Text(listOfNotNull(s?.cityName, s?.countryName).joinToString(", ").ifBlank { stringResource(R.string.choose_location) }, maxLines = 1) },
+                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
+                            )
+                        }
+                        // Search and scope controls remain connected to the existing API-backed view model.
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AssistChip(
                                 onClick = { pickScope = true },
@@ -177,31 +220,21 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                 Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(QuickFilter.entries.toList()) { q ->
-                                FilterChip(selected = ui.quick == q, onClick = { vm.setQuick(q) }, label = { Text(stringResource(q.label())) })
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            item {
+                                FilterChip(selected = ui.quick == QuickFilter.TODAY, onClick = { vm.setQuick(if (ui.quick == QuickFilter.TODAY) QuickFilter.ALL else QuickFilter.TODAY) }, label = { Text(stringResource(R.string.chip_today)) }, shape = CircleShape)
                             }
-                        }
-                        if (categories.isNotEmpty()) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS), key = { it.id }) { cat ->
-                                    FilterChip(
-                                        selected = ui.categoryId == cat.id,
-                                        onClick = { vm.setCategory(cat.id) },
-                                        label = { Text(cat.localName()) },
-                                    )
-                                }
+                            item {
+                                FilterChip(selected = ui.quick == QuickFilter.WEEKEND, onClick = { vm.setQuick(if (ui.quick == QuickFilter.WEEKEND) QuickFilter.ALL else QuickFilter.WEEKEND) }, label = { Text(stringResource(R.string.chip_weekend)) }, shape = CircleShape)
                             }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SingleChoiceSegmentedButtonRow {
-                                SortOrder.entries.forEachIndexed { i, so ->
-                                    SegmentedButton(
-                                        selected = ui.sort == so,
-                                        onClick = { vm.setSort(so) },
-                                        shape = SegmentedButtonDefaults.itemShape(i, SortOrder.entries.size),
-                                    ) { Text(stringResource(if (so == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) }
-                                }
+                            item {
+                                FilterChip(selected = ui.quick == QuickFilter.FREE, onClick = { vm.setQuick(if (ui.quick == QuickFilter.FREE) QuickFilter.ALL else QuickFilter.FREE) }, label = { Text(stringResource(R.string.chip_free)) }, shape = CircleShape)
+                            }
+                            item {
+                                AssistChip(
+                                    onClick = { vm.setSort(if (ui.sort == SortOrder.UPCOMING) SortOrder.NEWEST else SortOrder.UPCOMING) },
+                                    label = { Text(stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) },
+                                )
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,22 +251,83 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                             if (online) TextButton(onClick = vm::refresh, enabled = !sync.running) { Text(stringResource(R.string.sync_now)) }
                         }
                     }
-                }
-
-                if (items.isEmpty() && !sync.running) {
-                    item(key = "empty") {
-                        MessageState(
-                            title = stringResource(R.string.no_results),
-                            body = stringResource(if (online) R.string.no_results_hint else R.string.no_results_offline),
-                            icon = Icons.Outlined.EventBusy,
-                            actionLabel = stringResource(R.string.retry),
-                            onAction = vm::refresh,
-                            modifier = Modifier.padding(top = 24.dp),
-                        )
                     }
                 }
+            }
 
-                if (items.isNotEmpty()) {
+            item(key = "state-inspector") {
+                StateInspectorCard(
+                    expanded = stateInspectorOpen,
+                    selected = previewState,
+                    onToggle = { stateInspectorOpen = !stateInspectorOpen },
+                    onSelect = { previewState = it },
+                )
+            }
+            if (categories.isNotEmpty()) {
+                item(key = "category-stories") {
+                    CategoryStoryStrip(
+                        categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
+                        selectedId = ui.categoryId,
+                        onSelect = vm::setCategory,
+                    )
+                }
+            }
+
+            if (previewState == "Offline" || !online) {
+                item(key = "offline-state") { OfflineBanner() }
+            }
+            if (previewState == "Syncing" || sync.running) {
+                item(key = "syncing-state") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LinearProgressIndicator(Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Synchronizing…", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (previewState == "Sync Failure" || sync.failed) {
+                item(key = "sync-failure") {
+                    Surface(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Sync failed. Check your connection.", Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
+                            TextButton(onClick = vm::refresh) { Text(stringResource(R.string.retry)) }
+                        }
+                    }
+                }
+            }
+
+            if (previewState == "Loading") {
+                item(key = "loading-preview") { DiscoverLoadingCard() }
+            } else if (previewState == "No Scope") {
+                item(key = "no-scope-preview") {
+                    MessageState(
+                        title = stringResource(R.string.no_scope_title),
+                        body = stringResource(R.string.no_scope_hint),
+                        icon = Icons.Outlined.TravelExplore,
+                        actionLabel = stringResource(R.string.choose_location),
+                        onAction = { pickScope = true },
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                }
+            } else if (previewState == "No Results" || (items.isEmpty() && !sync.running)) {
+                item(key = "empty") {
+                    item(key = "empty") {
+                    MessageState(
+                        title = stringResource(R.string.no_results),
+                        body = stringResource(if (online) R.string.no_results_hint else R.string.no_results_offline),
+                        icon = Icons.Outlined.EventBusy,
+                        actionLabel = stringResource(R.string.retry),
+                        onAction = vm::refresh,
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                }
+            }
+
+            if (previewState != "Loading" && previewState != "No Scope" && previewState != "No Results" && items.isNotEmpty()) {
                     item(key = "results-heading") {
                         EditorialSectionHeader(
                             title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
@@ -242,7 +336,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                     }
                 }
 
-                itemsIndexed(items, key = { _, it -> it.id }) { index, listing ->
+            itemsIndexed(items, key = { _, it -> it.id }) { index, listing ->
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         // The first upcoming listing with an image is the featured card (final design).
                         ListingCard(
@@ -256,8 +350,111 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                             else BannerAd()
                         }
                     }
-                }
             }
+            item(key = "bottom-feed-ad") {
+                if (canShowAds && online) BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryStoryStrip(
+    categories: List<online.eventeu.app.data.api.CategoryDto>,
+    selectedId: String?,
+    onSelect: (String) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        items(categories, key = { it.id }) { category ->
+            val selected = selectedId == category.id
+            val symbol = when (category.slug.lowercase()) {
+                "music" -> "♫"
+                "art" -> "✦"
+                "cinema", "film" -> "▣"
+                "theatre" -> "◈"
+                "festivals", "festival" -> "✺"
+                "calls", "call-for-participation" -> "↗"
+                else -> category.name.take(1).uppercase()
+            }
+            Column(
+                modifier = Modifier.width(68.dp).clickable { onSelect(category.id) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier.size(58.dp).clip(CircleShape)
+                        .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        .padding(3.dp).clip(CircleShape)
+                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(symbol, fontSize = 22.sp, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                }
+                Text(
+                    category.localName(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StateInspectorCard(
+    expanded: Boolean,
+    selected: String,
+    onToggle: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    if (!BuildConfig.DEBUG) return
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onToggle),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Inspect Discover States", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (expanded) "−" else "+", color = MaterialTheme.colorScheme.primary)
+            }
+            if (expanded) {
+                val states = listOf("Live", "Loading", "No Scope", "No Results", "Offline", "Syncing", "Sync Failure")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(states) { state ->
+                        SuggestionChip(onClick = { onSelect(state) }, label = { Text(state, style = MaterialTheme.typography.labelSmall) })
+                    }
+                }
+                Text("Preview: $selected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoverLoadingCard() {
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.65f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.9f).height(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.45f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
         }
     }
 }
