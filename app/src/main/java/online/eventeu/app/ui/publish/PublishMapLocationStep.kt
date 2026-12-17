@@ -1,6 +1,5 @@
 package online.eventeu.app.ui.publish
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -85,7 +85,7 @@ fun PublishMapLocationStep(
                     ) {
                         IconButton(onClick = vm::back, modifier = Modifier.size(40.dp)) {
                             Icon(
-                                androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                                Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back to Step 4",
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
@@ -164,7 +164,7 @@ fun PublishMapLocationStep(
                         drawLine(gridColor, androidx.compose.ui.geometry.Offset(w * .31f, 0f), androidx.compose.ui.geometry.Offset(w * .36f, h), 2f)
                         drawLine(gridColor, androidx.compose.ui.geometry.Offset(w * .67f, 0f), androidx.compose.ui.geometry.Offset(w * .61f, h), 2f)
                     }
-                    AnimatedVisibility(visible = hasPin, modifier = Modifier.align(Alignment.Center)) {
+                    if (hasPin) {
                         Icon(
                             Icons.Default.LocationOn,
                             contentDescription = "Selected map pin",
