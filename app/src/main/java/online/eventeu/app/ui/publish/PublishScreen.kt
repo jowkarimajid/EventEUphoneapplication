@@ -23,6 +23,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.FlowRow
@@ -98,10 +100,24 @@ fun PublishScreen(
     Column(Modifier.fillMaxSize()) {
         LinearProgressIndicator(progress = { (ui.step.ordinal + 1f) / Step.entries.size }, modifier = Modifier.fillMaxWidth())
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(stringResource(ui.step.title()), style = MaterialTheme.typography.titleLarge)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    stringResource(R.string.step_count, ui.step.ordinal + 1, Step.entries.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(stringResource(ui.step.title()), style = MaterialTheme.typography.headlineLarge)
             when (ui.step) {
                 Step.TYPE -> {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,6 +215,7 @@ fun PublishScreen(
                         }
                     }
                 }
+            }
             }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
