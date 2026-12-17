@@ -1,3 +1,9 @@
+    <string name="brand_tagline">Scopri eventi in tutta Europa</string>
+    <string name="theme_teal_desc">Elegante, caldo e autorevole</string>
+    <string name="theme_ocean_desc">Moderno, tecnologico ed energico</string>
+    <string name="theme_violet_desc">Calmo, naturale ed editoriale</string>
+    <string name="theme_sunset_desc">Espressivo, caldo e giovanile</string>
+    <string name="theme_berry_desc">Classico, distinto e prestigioso</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">Scopri</string>
