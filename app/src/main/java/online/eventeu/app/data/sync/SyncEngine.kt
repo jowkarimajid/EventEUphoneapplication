@@ -9,6 +9,8 @@ import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.ListingSyncScopeEntity
 import online.eventeu.app.data.db.SyncStateEntity
 import online.eventeu.app.data.db.toEntity
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** The part of the API the sync engine needs (lets tests supply a fake server). */
 interface SyncRemote {
@@ -46,6 +48,7 @@ class SyncEngine(
     private val listings = db.listings()
     private val states = db.syncState()
     private val scopeLinks = db.listingSyncScopes()
+    private val syncMutex = Mutex()
 
     /** Register a scope without discarding any previously downloaded city. */
     suspend fun setScope(country: String, cityId: String?) {
@@ -55,12 +58,13 @@ class SyncEngine(
         }
     }
 
-    suspend fun sync(country: String, cityId: String? = null, maxBatches: Int = 50): SyncResult {
-        setScope(country, cityId)
-        val expiredBefore = cleanupExpired()
-        val result = syncOnce(country, cityId, maxBatches)
-        return result.copy(expiredRemoved = expiredBefore + cleanupExpired())
-    }
+    suspend fun sync(country: String, cityId: String? = null, maxBatches: Int = 50): SyncResult =
+        syncMutex.withLock {
+            setScope(country, cityId)
+            val expiredBefore = cleanupExpired()
+            val result = syncOnce(country, cityId, maxBatches)
+            result.copy(expiredRemoved = expiredBefore + cleanupExpired())
+        }
 
     private suspend fun syncOnce(country: String, cityId: String?, maxBatches: Int): SyncResult {
         val key = SyncStateEntity.key(country, cityId)
