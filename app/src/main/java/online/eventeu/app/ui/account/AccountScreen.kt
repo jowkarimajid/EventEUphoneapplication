@@ -158,6 +158,8 @@ fun AccountScreen(
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
     val failed = stringResource(R.string.sign_in_failed)
+    val invalidProfileName = stringResource(R.string.error_display_name)
+    val invalidProfileUrl = stringResource(R.string.error_url)
     val currentLanguage = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
 
     suspend fun loadProfile(fallbackDisplayName: String) {
