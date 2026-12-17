@@ -60,21 +60,21 @@ enum class DarkMode(val id: String) {
 }
 
 private val ObsidianGoldLight = lightColorScheme(
-    primary = Color(0xFF624819), onPrimary = Color.White,
-    primaryContainer = Color(0xFFF4E2BD), onPrimaryContainer = Color(0xFF261A05),
-    secondary = Color(0xFF51442C), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFEEE5D2), onSecondaryContainer = Color(0xFF211A0D),
-    tertiary = Color(0xFF405A7B), onTertiary = Color.White,
+    primary = Color(0xFF765A27), onPrimary = Color.White,
+    primaryContainer = Color(0xFFFCDC9B), onPrimaryContainer = Color(0xFF271900),
+    secondary = Color(0xFF5C4311), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEEE1D1), onSecondaryContainer = Color(0xFF211B11),
+    tertiary = Color(0xFF314769), onTertiary = Color.White,
     tertiaryContainer = Color(0xFFDCE6F5), onTertiaryContainer = Color(0xFF101D32),
-    background = Color(0xFFF6F4EF), onBackground = Color(0xFF201D17),
-    surface = Color(0xFFFFFEFA), onSurface = Color(0xFF201D17),
-    surfaceVariant = Color(0xFFEEE7D9), onSurfaceVariant = Color(0xFF4C453A),
-    outline = Color(0xFF807565), outlineVariant = Color(0xFFD3C9B8),
+    background = Color(0xFFF6F4EF), onBackground = Color(0xFF1A1C1E),
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFEEE1D1), onSurfaceVariant = Color(0xFF4E463A),
+    outline = Color(0xFF7E7568), outlineVariant = Color(0xFFD1C5B5),
     error = Color(0xFFBA1A1A), onError = Color.White,
 )
 private val ObsidianGoldDark = darkColorScheme(
     primary = Color(0xFFE6C184), onPrimary = Color(0xFF271900),
-    primaryContainer = Color(0xFF765A27), onPrimaryContainer = Color(0xFFFFE1B0),
+    primaryContainer = Color(0xFF765A27), onPrimaryContainer = Color(0xFFFFDEAA),
     secondary = Color(0xFFD2B477), onSecondary = Color(0xFF261A00),
     secondaryContainer = Color(0xFF402D00), onSecondaryContainer = Color(0xFFFFDF9E),
     tertiary = Color(0xFFB1C7F0), onTertiary = Color(0xFF193151),

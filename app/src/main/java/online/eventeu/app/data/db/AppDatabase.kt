@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ListingEntity::class, SyncStateEntity::class, TranslationEntity::class, ReferenceEntity::class],
-    version = 4, // 4: structured venue address fields
+    version = 3, // 3: additive cached event detail fields
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,21 +43,9 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                val columns = listOf(
-                    "regionName", "districtName", "wellKnownPlace", "streetType", "streetName", "streetNumber",
-                    "buildingName", "blockTower", "entranceGate", "floor", "unitSuite", "postalCode", "poBox",
-                    "nearbyLandmark", "landmarkDetails", "writtenDirections", "accessInstructions", "addressNotes",
-                    "plusCode", "what3wordsAddress",
-                )
-                columns.forEach { column -> db.execSQL("ALTER TABLE listings ADD COLUMN $column TEXT NOT NULL DEFAULT ''") }
-            }
-        }
-
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "eventeu.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_2_3)
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
     }
