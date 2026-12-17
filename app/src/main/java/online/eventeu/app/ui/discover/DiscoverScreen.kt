@@ -251,7 +251,10 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
 private fun QuickFilter.label() = when (this) {
     QuickFilter.ALL -> R.string.chip_all
     QuickFilter.TODAY -> R.string.chip_today
+    QuickFilter.TOMORROW -> R.string.chip_tomorrow
     QuickFilter.WEEKEND -> R.string.chip_weekend
+    QuickFilter.NEXT_7_DAYS -> R.string.chip_next_7_days
+    QuickFilter.NEXT_30_DAYS -> R.string.chip_next_30_days
     QuickFilter.FREE -> R.string.chip_free
     QuickFilter.GATHERINGS -> R.string.chip_gatherings
     QuickFilter.ANNOUNCEMENTS -> R.string.chip_announcements
