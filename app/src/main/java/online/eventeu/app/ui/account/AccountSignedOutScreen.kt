@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -113,7 +112,6 @@ fun AccountSignedOutScreen(
                     enabled = !signInBusy,
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
-                    contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Login,
