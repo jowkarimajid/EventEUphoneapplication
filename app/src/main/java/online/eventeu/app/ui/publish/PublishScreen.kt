@@ -213,7 +213,6 @@ fun PublishScreen(
                 }
             }
         }
-    }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui.step.ordinal > 0) OutlinedButton(onClick = { vm.back() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.back)) }
             if (ui.step == Step.PREVIEW) {
