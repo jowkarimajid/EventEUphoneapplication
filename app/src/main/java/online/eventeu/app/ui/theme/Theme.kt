@@ -156,7 +156,7 @@ private val Violet = Palette(
 )
 
 private val Sunset = Palette(
-    primary = Color(0xFFC44D42), primaryContainer = Color(0xFFFFDAD3), onPrimaryContainer = Color(0xFF3F0805),
+    primary = Color(0xFFB7463C), primaryContainer = Color(0xFFFFDAD3), onPrimaryContainer = Color(0xFF3F0805),
     secondary = Color(0xFF492B28), secondaryContainer = Color(0xFFF4E1DD),
     tertiary = Color(0xFF765000), tertiaryContainer = Color(0xFFFFE0A6), onTertiaryContainer = Color(0xFF2A1900),
     background = Color(0xFFFFF2ED), text = Color(0xFF2B1D1A),
