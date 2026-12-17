@@ -9,126 +9,38 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import online.eventeu.app.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
-
-// Palette from spec §21.2, with measured WCAG contrast ratios:
-//   Deep Navy on Soft Background 13.5:1, Main Text on White 13.2:1.
-//   White on the spec Teal #16877D is only 4.38:1 (fails AA for normal text), so buttons and
-//   links use the deeper TealAccessible #117068 (5.9:1 on white, 5.5:1 on Soft Background).
-//   Warm Accent on white is 2.16:1, so it is used for decoration only, never for text.
-val DeepNavy = Color(0xFF172B3A)
-val Teal = Color(0xFF16877D)
-val SoftBackground = Color(0xFFF5F7F6)
-val MainText = Color(0xFF263238)
-val WarmAccent = Color(0xFFE7A34B)
-val TealAccessible = Color(0xFF117068)
-
-private val TealLight = lightColorScheme(
-    primary = TealAccessible,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFCDEBE7),
-    onPrimaryContainer = Color(0xFF00201D),
-    secondary = DeepNavy,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD7E3EC),
-    onSecondaryContainer = DeepNavy,
-    tertiary = Color(0xFF8A5A12), // darkened warm accent for readable text
-    tertiaryContainer = Color(0xFFFFE3BE),
-    onTertiaryContainer = Color(0xFF2C1800),
-    background = SoftBackground,
-    onBackground = MainText,
-    surface = Color.White,
-    onSurface = MainText,
-    surfaceVariant = Color(0xFFE6ECEA),
-    onSurfaceVariant = Color(0xFF475459),
-    outline = Color(0xFF6F7C80),
-)
-
-private val TealDark = darkColorScheme(
-    primary = Color(0xFF6FD3C7),
-    onPrimary = Color(0xFF003732),
-    primaryContainer = Color(0xFF005049),
-    onPrimaryContainer = Color(0xFFCDEBE7),
-    secondary = Color(0xFFB7C9D7),
-    onSecondary = DeepNavy,
-    secondaryContainer = Color(0xFF2A3D4B),
-    onSecondaryContainer = Color(0xFFE3E8EA),
-    tertiary = WarmAccent,
-    onTertiary = Color(0xFF2C1800),
-    tertiaryContainer = Color(0xFF2A3D4B),
-    onTertiaryContainer = WarmAccent,
-    background = Color(0xFF0F1B24),
-    onBackground = Color(0xFFE3E8EA),
-    surface = DeepNavy,
-    onSurface = Color(0xFFE3E8EA),
-    surfaceVariant = Color(0xFF2A3D4B),
-    onSurfaceVariant = Color(0xFFC0CBD0),
-)
+import online.eventeu.app.R
 
 /**
- * Key colors of one user-selectable palette. Every text/background pair below meets WCAG 2.2 AA
- * (4.5:1); measured ratios are in [ColorTheme]. The teal palette keeps its hand-tuned schemes.
+ * Theme IDs are deliberately kept stable: existing DataStore values ("teal", "ocean", etc.)
+ * must continue to resolve after the visual redesign. Only their visual identities change.
  */
-private data class Palette(
-    val primary: Color, val primaryContainer: Color, val onPrimaryContainer: Color,
-    val secondary: Color, val secondaryContainer: Color,
-    val tertiary: Color, val tertiaryContainer: Color, val onTertiaryContainer: Color,
-    val background: Color, val text: Color, val surfaceVariant: Color, val onSurfaceVariant: Color, val outline: Color,
-    val darkPrimary: Color, val darkOnPrimary: Color, val darkPrimaryContainer: Color, val darkSecondary: Color,
-    val darkTertiary: Color, val darkBackground: Color, val darkSurface: Color, val darkText: Color,
-    val darkSurfaceVariant: Color, val darkOnSurfaceVariant: Color,
-) {
-    fun light() = lightColorScheme(
-        primary = primary, onPrimary = Color.White,
-        primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
-        secondary = secondary, onSecondary = Color.White,
-        secondaryContainer = secondaryContainer, onSecondaryContainer = secondary,
-        tertiary = tertiary, tertiaryContainer = tertiaryContainer, onTertiaryContainer = onTertiaryContainer,
-        background = background, onBackground = text, surface = Color.White, onSurface = text,
-        surfaceVariant = surfaceVariant, onSurfaceVariant = onSurfaceVariant, outline = outline,
-    )
-
-    fun dark() = darkColorScheme(
-        primary = darkPrimary, onPrimary = darkOnPrimary,
-        primaryContainer = darkPrimaryContainer, onPrimaryContainer = primaryContainer,
-        secondary = darkSecondary, onSecondary = darkBackground,
-        secondaryContainer = darkSurfaceVariant, onSecondaryContainer = darkText,
-        tertiary = darkTertiary, onTertiary = darkBackground,
-        tertiaryContainer = darkSurfaceVariant, onTertiaryContainer = darkTertiary,
-        background = darkBackground, onBackground = darkText, surface = darkSurface, onSurface = darkText,
-        surfaceVariant = darkSurfaceVariant, onSurfaceVariant = darkOnSurfaceVariant,
-    )
-}
-
-/**
- * User-selectable color themes (only colors change, never content). Contrast, light / dark:
- * white on primary, primary on background, text on background; onPrimary on dark primary,
- * dark primary on dark background, text on dark background.
- */
-enum class ColorTheme(val id: String) {
-    /** Brand default. 5.9, 5.5, 12.2 / 7.4, 9.8, 14.1. */
-    TEAL("teal"),
-    /** 6.1, 5.7, 14.6 / 7.1, 9.9, 14.6. */
-    OCEAN("ocean"),
-    /** 7.3, 6.7, 15.0 / 7.8, 10.2, 15.1. */
-    VIOLET("violet"),
-    /** 5.7, 5.4, 14.8 / 7.4, 10.4, 15.1. */
-    SUNSET("sunset"),
-    /** 6.8, 6.3, 15.0 / 7.7, 10.6, 14.9. */
-    BERRY("berry");
+enum class ColorTheme(val id: String, val displayName: String) {
+    TEAL("teal", "Obsidian Gold"),
+    OCEAN("ocean", "Midnight Electric"),
+    VIOLET("violet", "Ivory & Forest"),
+    SUNSET("sunset", "Sunset Pop"),
+    BERRY("berry", "Emerald Prestige");
 
     companion object {
-        fun fromId(id: String?): ColorTheme = entries.firstOrNull { it.id == id } ?: TEAL
+        fun fromId(id: String?): ColorTheme = when (id?.lowercase()) {
+            "teal", "obsidian_gold", "obsidian-gold" -> TEAL
+            "ocean", "midnight_electric", "midnight-electric" -> OCEAN
+            "violet", "ivory_forest", "ivory-forest" -> VIOLET
+            "sunset", "sunset_pop", "sunset-pop" -> SUNSET
+            "berry", "emerald_prestige", "emerald-prestige" -> BERRY
+            else -> TEAL
+        }
     }
 }
 
@@ -147,71 +59,143 @@ enum class DarkMode(val id: String) {
     }
 }
 
-private val Ocean = Palette(
-    primary = Color(0xFF1D5FBF), primaryContainer = Color(0xFFD6E3FF), onPrimaryContainer = Color(0xFF001B3F),
-    secondary = Color(0xFF17233A), secondaryContainer = Color(0xFFDAE2F0),
-    tertiary = Color(0xFF7A5300), tertiaryContainer = Color(0xFFFFDFA6), onTertiaryContainer = Color(0xFF261900),
-    background = Color(0xFFF4F7FC), text = Color(0xFF1B2430),
-    surfaceVariant = Color(0xFFE1E7F0), onSurfaceVariant = Color(0xFF444D5A), outline = Color(0xFF6E7787),
-    darkPrimary = Color(0xFF9DC2FF), darkOnPrimary = Color(0xFF00306B), darkPrimaryContainer = Color(0xFF0E4594),
-    darkSecondary = Color(0xFFBCC7DB), darkTertiary = Color(0xFFF2B544),
-    darkBackground = Color(0xFF0E1726), darkSurface = Color(0xFF17233A), darkText = Color(0xFFE2E8F2),
-    darkSurfaceVariant = Color(0xFF2A3850), darkOnSurfaceVariant = Color(0xFFC2CAD8),
+private val ObsidianGoldLight = lightColorScheme(
+    primary = Color(0xFF624819), onPrimary = Color.White,
+    primaryContainer = Color(0xFFF4E2BD), onPrimaryContainer = Color(0xFF261A05),
+    secondary = Color(0xFF51442C), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEEE5D2), onSecondaryContainer = Color(0xFF211A0D),
+    tertiary = Color(0xFF405A7B), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCE6F5), onTertiaryContainer = Color(0xFF101D32),
+    background = Color(0xFFF6F4EF), onBackground = Color(0xFF201D17),
+    surface = Color(0xFFFFFEFA), onSurface = Color(0xFF201D17),
+    surfaceVariant = Color(0xFFEEE7D9), onSurfaceVariant = Color(0xFF4C453A),
+    outline = Color(0xFF807565), outlineVariant = Color(0xFFD3C9B8),
+    error = Color(0xFFBA1A1A), onError = Color.White,
+)
+private val ObsidianGoldDark = darkColorScheme(
+    primary = Color(0xFFE6C184), onPrimary = Color(0xFF271900),
+    primaryContainer = Color(0xFF765A27), onPrimaryContainer = Color(0xFFFFE1B0),
+    secondary = Color(0xFFD2B477), onSecondary = Color(0xFF261A00),
+    secondaryContainer = Color(0xFF402D00), onSecondaryContainer = Color(0xFFFFDF9E),
+    tertiary = Color(0xFFB1C7F0), onTertiary = Color(0xFF193151),
+    tertiaryContainer = Color(0xFF344A68), onTertiaryContainer = Color(0xFFDCE6F5),
+    background = Color(0xFF141618), onBackground = Color(0xFFF5F1E8),
+    surface = Color(0xFF202326), onSurface = Color(0xFFF5F1E8),
+    surfaceVariant = Color(0xFF292D31), onSurfaceVariant = Color(0xFFD1C5B5),
+    outline = Color(0xFF9A8F81), outlineVariant = Color(0xFF3A3E42),
 )
 
-private val Violet = Palette(
-    primary = Color(0xFF6236C9), primaryContainer = Color(0xFFE8DDFF), onPrimaryContainer = Color(0xFF21005E),
-    secondary = Color(0xFF1E1830), secondaryContainer = Color(0xFFE4DFF0),
-    tertiary = Color(0xFF00695F), tertiaryContainer = Color(0xFFB8F0E7), onTertiaryContainer = Color(0xFF00201C),
-    background = Color(0xFFF7F5FC), text = Color(0xFF221D33),
-    surfaceVariant = Color(0xFFE7E2F2), onSurfaceVariant = Color(0xFF4A4459), outline = Color(0xFF777089),
-    darkPrimary = Color(0xFFC9B2FF), darkOnPrimary = Color(0xFF2E0F78), darkPrimaryContainer = Color(0xFF4A1FA8),
-    darkSecondary = Color(0xFFCBC3DD), darkTertiary = Color(0xFF2EC4B6),
-    darkBackground = Color(0xFF120E1F), darkSurface = Color(0xFF1E1830), darkText = Color(0xFFE8E3F5),
-    darkSurfaceVariant = Color(0xFF332C47), darkOnSurfaceVariant = Color(0xFFCBC4DB),
+private val MidnightElectricLight = lightColorScheme(
+    primary = Color(0xFF174A8B), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD7E6FF), onPrimaryContainer = Color(0xFF071D38),
+    secondary = Color(0xFF263B59), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDDE7F5), onSecondaryContainer = Color(0xFF14243B),
+    tertiary = Color(0xFF6A4D9A), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFEBDDFF), onTertiaryContainer = Color(0xFF271344),
+    background = Color(0xFFF3F6FC), onBackground = Color(0xFF111C2B),
+    surface = Color.White, onSurface = Color(0xFF111C2B),
+    surfaceVariant = Color(0xFFE5EBF5), onSurfaceVariant = Color(0xFF3D4A5D),
+    outline = Color(0xFF68778B), outlineVariant = Color(0xFFC9D3E1),
+)
+private val MidnightElectricDark = darkColorScheme(
+    primary = Color(0xFF9CC5FF), onPrimary = Color(0xFF062C59),
+    primaryContainer = Color(0xFF174A8B), onPrimaryContainer = Color(0xFFD7E6FF),
+    secondary = Color(0xFFB9C9E2), onSecondary = Color(0xFF20344F),
+    secondaryContainer = Color(0xFF2A3F5D), onSecondaryContainer = Color(0xFFDDE7F5),
+    tertiary = Color(0xFFD2B5FF), onTertiary = Color(0xFF3B2463),
+    tertiaryContainer = Color(0xFF503879), onTertiaryContainer = Color(0xFFEBDDFF),
+    background = Color(0xFF0B1120), onBackground = Color(0xFFEAF1FC),
+    surface = Color(0xFF111B2B), onSurface = Color(0xFFEAF1FC),
+    surfaceVariant = Color(0xFF26354A), onSurfaceVariant = Color(0xFFC5D0E0),
+    outline = Color(0xFF8999AF), outlineVariant = Color(0xFF3A4B63),
 )
 
-private val Sunset = Palette(
-    primary = Color(0xFFB4400F), primaryContainer = Color(0xFFFFE2D6), onPrimaryContainer = Color(0xFF380D00),
-    secondary = Color(0xFF2A1F19), secondaryContainer = Color(0xFFF0E2DA),
-    tertiary = Color(0xFF735C00), tertiaryContainer = Color(0xFFFFE17A), onTertiaryContainer = Color(0xFF231B00),
-    background = Color(0xFFFCF7F3), text = Color(0xFF2B211C),
-    surfaceVariant = Color(0xFFF2E6DF), onSurfaceVariant = Color(0xFF53443C), outline = Color(0xFF85736A),
-    darkPrimary = Color(0xFFFFB38A), darkOnPrimary = Color(0xFF5A1E00), darkPrimaryContainer = Color(0xFF8A2E05),
-    darkSecondary = Color(0xFFDCC7BD), darkTertiary = Color(0xFFF4C542),
-    darkBackground = Color(0xFF1C1410), darkSurface = Color(0xFF2A1F19), darkText = Color(0xFFF2E8E2),
-    darkSurfaceVariant = Color(0xFF3F322B), darkOnSurfaceVariant = Color(0xFFD8C8BF),
+private val IvoryForestLight = lightColorScheme(
+    primary = Color(0xFF1B5E43), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCDE8D9), onPrimaryContainer = Color(0xFF082D1E),
+    secondary = Color(0xFF405548), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDCE9DF), onSecondaryContainer = Color(0xFF17291F),
+    tertiary = Color(0xFF76521A), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF2E2C5), onTertiaryContainer = Color(0xFF2D1D04),
+    background = Color(0xFFFAF8F3), onBackground = Color(0xFF1B211C),
+    surface = Color(0xFFFFFEFA), onSurface = Color(0xFF1B211C),
+    surfaceVariant = Color(0xFFE9EDE5), onSurfaceVariant = Color(0xFF414B42),
+    outline = Color(0xFF727D73), outlineVariant = Color(0xFFD0D8CE),
+)
+private val IvoryForestDark = darkColorScheme(
+    primary = Color(0xFF9DD4B4), onPrimary = Color(0xFF073923),
+    primaryContainer = Color(0xFF1B5E43), onPrimaryContainer = Color(0xFFCDE8D9),
+    secondary = Color(0xFFB9CCBE), onSecondary = Color(0xFF24382B),
+    secondaryContainer = Color(0xFF334B3C), onSecondaryContainer = Color(0xFFDCE9DF),
+    tertiary = Color(0xFFE2C18A), onTertiary = Color(0xFF3E2A08),
+    tertiaryContainer = Color(0xFF5C4116), onTertiaryContainer = Color(0xFFF2E2C5),
+    background = Color(0xFF101A14), onBackground = Color(0xFFEAF1E9),
+    surface = Color(0xFF19251D), onSurface = Color(0xFFEAF1E9),
+    surfaceVariant = Color(0xFF2A3A30), onSurfaceVariant = Color(0xFFC5D2C7),
+    outline = Color(0xFF899A8D), outlineVariant = Color(0xFF3B4D40),
 )
 
-private val Berry = Palette(
-    primary = Color(0xFFA8265B), primaryContainer = Color(0xFFFFD9E3), onPrimaryContainer = Color(0xFF3E001B),
-    secondary = Color(0xFF2B1C24), secondaryContainer = Color(0xFFF1DEE6),
-    tertiary = Color(0xFF5F42B0), tertiaryContainer = Color(0xFFE8DDFF), onTertiaryContainer = Color(0xFF1D0060),
-    background = Color(0xFFFCF5F8), text = Color(0xFF2B1D24),
-    surfaceVariant = Color(0xFFF2E3EA), onSurfaceVariant = Color(0xFF524349), outline = Color(0xFF84737A),
-    darkPrimary = Color(0xFFFFADCB), darkOnPrimary = Color(0xFF5E0B2D), darkPrimaryContainer = Color(0xFF861A47),
-    darkSecondary = Color(0xFFDDC2CD), darkTertiary = Color(0xFFCDBDFF),
-    darkBackground = Color(0xFF1C1117), darkSurface = Color(0xFF2B1C24), darkText = Color(0xFFF2E4EA),
-    darkSurfaceVariant = Color(0xFF41303A), darkOnSurfaceVariant = Color(0xFFD9C3CC),
+private val SunsetPopLight = lightColorScheme(
+    primary = Color(0xFF9B3515), onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFDFD2), onPrimaryContainer = Color(0xFF3B1003),
+    secondary = Color(0xFF5D3C31), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF5E1D9), onSecondaryContainer = Color(0xFF2B1711),
+    tertiary = Color(0xFF6A5100), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFE7A8), onTertiaryContainer = Color(0xFF261B00),
+    background = Color(0xFFFFF8F4), onBackground = Color(0xFF2A1D18),
+    surface = Color.White, onSurface = Color(0xFF2A1D18),
+    surfaceVariant = Color(0xFFF3E6E0), onSurfaceVariant = Color(0xFF57443D),
+    outline = Color(0xFF866F65), outlineVariant = Color(0xFFDDCBC2),
+)
+private val SunsetPopDark = darkColorScheme(
+    primary = Color(0xFFFFB69B), onPrimary = Color(0xFF5C1B06),
+    primaryContainer = Color(0xFF873016), onPrimaryContainer = Color(0xFFFFDFD2),
+    secondary = Color(0xFFE5C3B7), onSecondary = Color(0xFF442A21),
+    secondaryContainer = Color(0xFF5D3C31), onSecondaryContainer = Color(0xFFF5E1D9),
+    tertiary = Color(0xFFE9C65F), onTertiary = Color(0xFF3C2D00),
+    tertiaryContainer = Color(0xFF574300), onTertiaryContainer = Color(0xFFFFE7A8),
+    background = Color(0xFF1D1411), onBackground = Color(0xFFF5EAE5),
+    surface = Color(0xFF2A1D18), onSurface = Color(0xFFF5EAE5),
+    surfaceVariant = Color(0xFF40302A), onSurfaceVariant = Color(0xFFDCC8BF),
+    outline = Color(0xFFA99186), outlineVariant = Color(0xFF57443D),
 )
 
-private val OceanLight = Ocean.light(); private val OceanDark = Ocean.dark()
-private val VioletLight = Violet.light(); private val VioletDark = Violet.dark()
-private val SunsetLight = Sunset.light(); private val SunsetDark = Sunset.dark()
-private val BerryLight = Berry.light(); private val BerryDark = Berry.dark()
+private val EmeraldPrestigeLight = lightColorScheme(
+    primary = Color(0xFF145C46), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCBE9DC), onPrimaryContainer = Color(0xFF062E21),
+    secondary = Color(0xFF4C4A35), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEAE7D5), onSecondaryContainer = Color(0xFF242313),
+    tertiary = Color(0xFF76551B), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF4E2B9), onTertiaryContainer = Color(0xFF2C1D03),
+    background = Color(0xFFF7F8F3), onBackground = Color(0xFF1B211D),
+    surface = Color.White, onSurface = Color(0xFF1B211D),
+    surfaceVariant = Color(0xFFE8EDE7), onSurfaceVariant = Color(0xFF414B44),
+    outline = Color(0xFF717D75), outlineVariant = Color(0xFFD0D8D1),
+)
+private val EmeraldPrestigeDark = darkColorScheme(
+    primary = Color(0xFF9AD6BC), onPrimary = Color(0xFF063A29),
+    primaryContainer = Color(0xFF145C46), onPrimaryContainer = Color(0xFFCBE9DC),
+    secondary = Color(0xFFD0CBAA), onSecondary = Color(0xFF33311E),
+    secondaryContainer = Color(0xFF4C4A35), onSecondaryContainer = Color(0xFFEAE7D5),
+    tertiary = Color(0xFFE5C47F), onTertiary = Color(0xFF3C2A05),
+    tertiaryContainer = Color(0xFF5A4215), onTertiaryContainer = Color(0xFFF4E2B9),
+    background = Color(0xFF0E1B16), onBackground = Color(0xFFEAF1EC),
+    surface = Color(0xFF182720), onSurface = Color(0xFFEAF1EC),
+    surfaceVariant = Color(0xFF293B31), onSurfaceVariant = Color(0xFFC4D2C8),
+    outline = Color(0xFF899B90), outlineVariant = Color(0xFF3A4E42),
+)
 
-fun colorSchemeFor(theme: ColorTheme, dark: Boolean): ColorScheme = when (theme) {
-    ColorTheme.TEAL -> if (dark) TealDark else TealLight
-    ColorTheme.OCEAN -> if (dark) OceanDark else OceanLight
-    ColorTheme.VIOLET -> if (dark) VioletDark else VioletLight
-    ColorTheme.SUNSET -> if (dark) SunsetDark else SunsetLight
-    ColorTheme.BERRY -> if (dark) BerryDark else BerryLight
-}.withThemeContainers(dark)
+fun colorSchemeFor(theme: ColorTheme, dark: Boolean): ColorScheme {
+    val scheme = when (theme) {
+        ColorTheme.TEAL -> if (dark) ObsidianGoldDark else ObsidianGoldLight
+        ColorTheme.OCEAN -> if (dark) MidnightElectricDark else MidnightElectricLight
+        ColorTheme.VIOLET -> if (dark) IvoryForestDark else IvoryForestLight
+        ColorTheme.SUNSET -> if (dark) SunsetPopDark else SunsetPopLight
+        ColorTheme.BERRY -> if (dark) EmeraldPrestigeDark else EmeraldPrestigeLight
+    }
+    return scheme.withThemeContainers(dark)
+}
 
-/**
- * Material 3 components (navigation bar, cards, menus, sheets) draw on the surfaceContainer roles,
- * which otherwise keep Material's default lavender tones. Derive them from each theme instead.
- */
 private fun ColorScheme.withThemeContainers(dark: Boolean): ColorScheme {
     val base = if (dark) background else surface
     return copy(
@@ -226,10 +210,8 @@ private fun ColorScheme.withThemeContainers(dark: Boolean): ColorScheme {
     )
 }
 
-/** Swatch shown in the theme picker (the light primary). */
 fun ColorTheme.swatch(): Color = colorSchemeFor(this, dark = false).primary
 
-/** Inter (Latin, Greek, Cyrillic) and Vazirmatn (Persian, Arabic, Urdu); both variable fonts, OFL. */
 val Inter = FontFamily(
     Font(R.font.inter, FontWeight.Normal),
     Font(R.font.inter, FontWeight.Medium),
@@ -245,12 +227,11 @@ val Vazirmatn = FontFamily(
 
 private val RTL_SCRIPT_LANGUAGES = setOf("fa", "ar", "ur", "ps", "ku")
 
-/** Type scale of the final design (sp): headline 26/24/20, title 18/16/14, body 16/14/12, label 14/12. */
 fun editorialTypography(family: FontFamily, relaxed: Boolean): Typography {
-    // Arabic-script text needs taller lines (design: body 16/28 instead of 16/24).
     fun lh(latin: Int, arabic: Int) = (if (relaxed) arabic else latin).sp
     fun style(size: Int, weight: FontWeight, line: Int, arabicLine: Int, spacing: Double = 0.0) = TextStyle(
-        fontFamily = family, fontSize = size.sp, fontWeight = weight, lineHeight = lh(line, arabicLine),
+        fontFamily = family, fontSize = size.sp, fontWeight = weight,
+        lineHeight = lh(line, arabicLine),
         letterSpacing = if (relaxed) 0.sp else spacing.sp,
     )
     return Typography(
@@ -279,11 +260,12 @@ fun EventEuTheme(
     val dark = darkMode.isDark(isSystemInDarkTheme())
     val language = LocalConfiguration.current.locales[0]?.language.orEmpty()
     val arabicScript = language in RTL_SCRIPT_LANGUAGES
-    val typography = remember(arabicScript) { editorialTypography(if (arabicScript) Vazirmatn else Inter, arabicScript) }
+    val typography = remember(arabicScript) {
+        editorialTypography(if (arabicScript) Vazirmatn else Inter, arabicScript)
+    }
     MaterialTheme(
         colorScheme = colorSchemeFor(colorTheme, dark),
         typography = typography,
-        // Design: 8 dp buttons and chips, 12 dp cards and fields, 16 dp featured cards and sheets.
         shapes = Shapes(
             extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(8.dp),
