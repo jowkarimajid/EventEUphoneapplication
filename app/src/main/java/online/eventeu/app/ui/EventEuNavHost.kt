@@ -64,7 +64,9 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.account.DeleteAccountScreen
+import online.eventeu.app.ui.account.OfflineAndErrorStatesScreen
 import online.eventeu.app.data.resultOf
+import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.ui.appearance.AppearanceThemesScreen
 import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
@@ -248,6 +250,7 @@ fun EventEuNavHost(
                     onOpenAppearance = { nav.navigate("appearance-themes") },
                     onOpenLanguage = { nav.navigate("language-selection") },
                     onOpenDeleteAccount = { nav.navigate("delete-account") },
+                    onOpenOfflineErrors = { nav.navigate("offline-error-states") },
                 )
             }
             composable("appearance-themes") {
@@ -263,6 +266,28 @@ fun EventEuNavHost(
                     onBack = { nav.popBackStack() },
                     onConfirmDelete = { resultOf { container.auth.deleteAccount(context) } },
                     onGoToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
+                    adsAllowed = rememberAdsAllowed(),
+                )
+            }
+            composable("offline-error-states") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+                val scopeLabel = listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifBlank { "your selected area" }
+                OfflineAndErrorStatesScreen(
+                    onBack = { nav.popBackStack() },
+                    onRetryInternet = { SyncWorker.syncNow(context) },
+                    onRetrySync = { SyncWorker.syncNow(context) },
+                    onRetryImageUpload = { nav.switchTab(Tab.PUBLISH.route) },
+                    onOpenSettings = {
+                        context.startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:${context.packageName}"),
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    },
+                    selectedScopeLabel = scopeLabel,
                     adsAllowed = rememberAdsAllowed(),
                 )
             }
