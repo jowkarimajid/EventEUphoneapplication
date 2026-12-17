@@ -76,8 +76,10 @@ data class Draft(
         return ZonedDateTime.of(d, t, zone).toInstant() // DST gaps are shifted forward by java.time
     }
 
+    /** Tags are comma-separated; preserve spaces inside a tag such as "Chamber Music". */
     fun tagList(): List<String> =
-        tags.split(",", "#", " ").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().take(10)
+        tags.split(",").map { it.trim().removePrefix("#").trim().lowercase() }
+            .filter { it.isNotEmpty() }.distinct().take(10)
 
     fun toInput(): ListingInputDto = ListingInputDto(
         listingType = listingType,
