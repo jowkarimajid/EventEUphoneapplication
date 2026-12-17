@@ -271,4 +271,14 @@
     <string name="featured_events">رویدادهای منتخب</string>
     <string name="publish_step_supporting">فرم انتشار در ۹ مرحله راهنمایی می‌شود و هنگام جابه‌جایی بین مراحل، اطلاعات حفظ می‌شود.</string>
     <string name="latest_events">تازه‌ترین رویدادها</string>
+    <string name="chip_month">۳۰ روز آینده</string>
+    <string name="filter_date_range">بازه زمانی</string>
+    <string name="filter_listing_type">نوع آگهی</string>
+    <string name="filter_attendance">نوع حضور</string>
+    <string name="filter_admission">نوع ورودی</string>
+    <string name="filter_content_language">زبان آگهی</string>
+    <string name="filter_organizer">برگزارکننده</string>
+    <string name="filter_scope">محدوده جست‌وجو</string>
+    <string name="filter_clear">پاک کردن همه</string>
+    <string name="filter_apply">نمایش نتایج</string>
 </resources>
