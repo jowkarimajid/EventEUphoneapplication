@@ -160,6 +160,13 @@
     <string name="field_phone">Phone</string>
     <string name="submit">Submit</string>
     <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="account_sign_in_title">Sign in to EventEU</string>
+    <string name="account_sign_in_description">Browsing events is always free without an account. Sign in with Google to publish and manage your own listings, edit your public publisher profile, or submit Event Update Reports.</string>
+    <string name="account_continue_google">Continue with Google</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_google_privacy">Your Google email remains private and is never shown on public listings or publisher profiles.</string>
+    <string name="account_appearance">Appearance &amp; Colour Theme</string>
+    <string name="account_language">Language (59 languages)</string>
     <string name="sign_in_to_publish">Sign in to publish. Publishing is free and unlimited.</string>
     <string name="sign_in_my_listings">Sign in to see and manage your listings.</string>
     <string name="sign_in_benefits">Sign in to publish and manage listings. Browsing never needs an account.</string>
