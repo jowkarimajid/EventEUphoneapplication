@@ -83,6 +83,7 @@ import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
@@ -422,19 +423,29 @@ private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Un
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_title)) },
+        title = { EditorialPageHeader(title = stringResource(R.string.report_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                REPORT_REASONS.forEach { r ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = reason == r, onClick = null)
-                        Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialPanel {
+                    Column(Modifier.padding(horizontal = 12.dp)) {
+                        REPORT_REASONS.forEach { r ->
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = reason == r, onClick = null)
+                                Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
+                            }
+                            if (r != REPORT_REASONS.last()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
                 }
-                OutlinedTextField(text, { text = it.take(2000) }, label = { Text(stringResource(R.string.report_explanation)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    text, { text = it.take(2000) },
+                    label = { Text(stringResource(R.string.report_explanation)) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = {
