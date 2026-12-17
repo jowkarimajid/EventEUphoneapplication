@@ -327,4 +327,11 @@
     <string name="search_this_area">Search this area</string>
     <string name="map_pin_count">%1$d listings in this area</string>
     <string name="map_category_all">All categories</string>
+
+    <string name="onboarding_step">Step 1</string>
+    <string name="onboarding_welcome">Welcome to EventEU</string>
+    <string name="onboarding_choose_language">Select your preferred app language.</string>
+    <string name="language_count">%1$d languages</string>
+    <string name="language_follows_device">Follows your Android device language.</string>
+    <string name="onboarding_continue">Continue</string>
 </resources>
