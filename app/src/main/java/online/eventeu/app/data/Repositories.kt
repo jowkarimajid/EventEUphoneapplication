@@ -62,6 +62,17 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
     suspend fun countries(): List<CountryDto> = cached("countries", ListSerializer(CountryDto.serializer()), DAY) { api.countries() }
     suspend fun cities(country: String): List<CityDto> =
         cached("cities:$country", ListSerializer(CityDto.serializer()), DAY) { api.cities(country) }
+    /** Creates or resolves a city in the server's shared reference catalogue and refreshes the local cache. */
+    suspend fun addCity(country: String, name: String): CityDto {
+        val city = api.createCity(country, name.trim())
+        val key = "cities:$country"
+        val current = runCatching {
+            dao.get(key)?.json?.let { ApiJson.decodeFromString(ListSerializer(CityDto.serializer()), it) }
+        }.getOrNull().orEmpty()
+        val merged = (current.filterNot { it.id == city.id } + city).sortedBy { it.name.lowercase() }
+        dao.put(ReferenceEntity(key, ApiJson.encodeToString(ListSerializer(CityDto.serializer()), merged), System.currentTimeMillis()))
+        return city
+    }
     suspend fun categories(): List<CategoryDto> =
         cached("categories", ListSerializer(CategoryDto.serializer()), HOUR) { api.categories() }.sortedBy { it.sortOrder }
     suspend fun subcategories(categoryId: String): List<SubcategoryDto> =
