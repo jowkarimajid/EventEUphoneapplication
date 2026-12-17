@@ -1,8 +1,5 @@
 package online.eventeu.app.ui.account
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,7 +47,6 @@ fun OfflineAndErrorStatesScreen(
     adsAllowed: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val warningColor = MaterialTheme.colorScheme.tertiary
 
     Column(modifier.fillMaxSize()) {
@@ -139,12 +134,7 @@ fun OfflineAndErrorStatesScreen(
             StateCard {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Location permission denied (optional)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }) { Text("Settings") }
+                    TextButton(onClick = onOpenSettings) { Text("Settings") }
                 }
             }
 
