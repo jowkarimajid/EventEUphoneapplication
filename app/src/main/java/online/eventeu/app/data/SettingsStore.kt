@@ -25,6 +25,8 @@ data class AppSettings(
     val colorTheme: String = "teal",
     /** "system", "light" or "dark". */
     val darkMode: String = "system",
+    /** First-run language selection is shown once; legacy installs with a saved scope skip it. */
+    val onboardingComplete: Boolean = true,
 )
 
 class SettingsStore(private val context: Context) {
@@ -37,6 +39,7 @@ class SettingsStore(private val context: Context) {
         val adFreeUntil = longPreferencesKey("ad_free_until")
         val colorTheme = stringPreferencesKey("color_theme")
         val darkMode = stringPreferencesKey("dark_mode")
+        val onboardingComplete = booleanPreferencesKey("onboarding_complete")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -49,6 +52,7 @@ class SettingsStore(private val context: Context) {
             adFreeUntil = p[Keys.adFreeUntil] ?: 0L,
             colorTheme = p[Keys.colorTheme] ?: "teal",
             darkMode = p[Keys.darkMode] ?: "system",
+            onboardingComplete = p[Keys.onboardingComplete] ?: (p[Keys.country] != null),
         )
     }
 
@@ -80,5 +84,9 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setDarkMode(id: String) {
         context.dataStore.edit { it[Keys.darkMode] = id }
+    }
+
+    suspend fun setOnboardingComplete() {
+        context.dataStore.edit { it[Keys.onboardingComplete] = true }
     }
 }
