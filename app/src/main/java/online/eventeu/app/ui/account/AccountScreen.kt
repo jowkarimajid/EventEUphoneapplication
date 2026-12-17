@@ -127,6 +127,7 @@ fun AccountScreen(
     onOpenAppearance: () -> Unit = {},
     onOpenLanguage: () -> Unit = {},
     onOpenDeleteAccount: () -> Unit = {},
+    onOpenOfflineErrors: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
@@ -139,7 +140,6 @@ fun AccountScreen(
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var previewProfile by remember { mutableStateOf(false) }
-    var offlineGalleryOpen by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
     var websiteUrl by remember { mutableStateOf("") }
@@ -279,7 +279,7 @@ fun AccountScreen(
             onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
             onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
             onOpenFutureAddress = { openUrl(ctx, "https://github.com/jowkarimajid/EventEUbackend/pull/20") },
-            onOpenOfflineErrors = { offlineGalleryOpen = true },
+            onOpenOfflineErrors = onOpenOfflineErrors,
             onDeleteAccount = onOpenDeleteAccount,
             extraAccountContent = {
                 if (canRequestAds && activity != null) {
@@ -324,9 +324,6 @@ fun AccountScreen(
             },
             confirmButton = { TextButton(onClick = { previewProfile = false }) { Text("Close") } },
         )
-    }
-    if (offlineGalleryOpen) {
-        OfflineErrorStatesDialog(onDismiss = { offlineGalleryOpen = false })
     }
 
 
