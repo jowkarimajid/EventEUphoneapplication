@@ -279,6 +279,9 @@
     <string name="time_zone">Time zone: %1$s</string>
     <string name="saved_offline">Saved offline</string>
     <string name="publisher_title">Public publisher profile</string>
+    <string name="publisher_profile_title">Publisher Profile</string>
+    <string name="public_publisher_role">Public Publisher</string>
+    <string name="publisher_no_active_listings_hint">This publisher currently has no upcoming public listings.</string>
     <string name="active_listings_count">%1$d active listings</string>
     <string name="active_listings">Active listings</string>
     <string name="no_active_listings">No active listings right now.</string>
