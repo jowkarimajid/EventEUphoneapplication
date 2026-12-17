@@ -520,7 +520,7 @@ fun CompleteAddressScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (savingContact) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Save private contact details")
+                    else Text("Save private address & contact details")
                 }
             }
             Spacer(Modifier.height(8.dp))
