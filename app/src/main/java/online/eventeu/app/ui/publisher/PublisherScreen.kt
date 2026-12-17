@@ -3,6 +3,7 @@ package online.eventeu.app.ui.publisher
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.PersonOff
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,29 +40,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.R
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.PublisherDto
 import online.eventeu.app.ui.components.EditorialPanel
-import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.detail.openUrl
 
+/**
+ * Public publisher profile (design system §08).
+ *
+ * All profile fields and listings are sourced from the Go API. The HTML prototype's sample
+ * publisher, sample listing and Toggle Empty control are intentionally not shipped as app data:
+ * the empty state is driven by the actual active-listings response.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PublisherScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: PublisherViewModel = viewModel()) {
+fun PublisherScreen(
+    onBack: () -> Unit,
+    onOpen: (String) -> Unit,
+    vm: PublisherViewModel = viewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
+    val adsAllowed = rememberAdsAllowed()
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.publisher_title)) },
+                title = { Text(stringResource(R.string.publisher_profile_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                 },
                 actions = {
                     val loaded = ui as? PublisherUi.Loaded
@@ -73,15 +93,18 @@ fun PublisherScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: PublisherV
             )
         },
     ) { padding ->
-        when (val s = ui) {
-            PublisherUi.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+        when (val state = ui) {
+            PublisherUi.Loading -> Box(
+                Modifier.fillMaxSize().padding(padding),
+                contentAlignment = Alignment.Center,
+            ) { CircularProgressIndicator() }
+
             PublisherUi.NotFound -> MessageState(
                 title = stringResource(R.string.publisher_not_found),
-                icon = Icons.Outlined.PersonOff,
+                icon = Icons.Outlined.EventBusy,
                 modifier = Modifier.padding(padding),
             )
+
             PublisherUi.Failed -> MessageState(
                 title = stringResource(R.string.error_network),
                 icon = Icons.Outlined.EventBusy,
@@ -89,69 +112,151 @@ fun PublisherScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: PublisherV
                 onAction = vm::load,
                 modifier = Modifier.padding(padding),
             )
+
             is PublisherUi.Loaded -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                item(key = "header") {
-                    EditorialPanel {
-                        androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
-                            ProfileHeader(s.publisher, onWebsite = { openUrl(ctx, it) })
-                        }
-                    }
-                }
-                item(key = "section") {
-                    EditorialSectionHeader(
-                        title = stringResource(R.string.active_listings),
-                        modifier = Modifier.padding(top = 8.dp),
+                item(key = "public-profile") {
+                    PublicProfileCard(
+                        publisher = state.publisher,
+                        onWebsite = { openUrl(ctx, it) },
                     )
                 }
-                if (s.listings.isEmpty()) {
-                    item(key = "empty") {
-                        Text(
-                            stringResource(R.string.no_active_listings),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+
+                item(key = "active-listings-heading") {
+                    Text(
+                        text = stringResource(R.string.active_listings),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+
+                if (state.listings.isEmpty()) {
+                    item(key = "empty-active-listings") {
+                        EditorialPanel {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.EventBusy,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(36.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.no_active_listings),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.publisher_no_active_listings_hint),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(state.listings, key = { it.id }) { listing ->
+                        ListingCard(listing, onClick = { onOpen(listing.id) })
                     }
                 }
-                items(s.listings, key = { it.id }) { l -> ListingCard(l, onClick = { onOpen(l.id) }) }
+
+                if (adsAllowed) {
+                    item(key = "publisher-banner-ad") {
+                        BannerAd()
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ProfileHeader(p: PublisherDto, onWebsite: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(64.dp)) {
-                Box(contentAlignment = Alignment.Center) {
+private fun PublicProfileCard(
+    publisher: PublisherDto,
+    onWebsite: (String) -> Unit,
+) {
+    EditorialPanel {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(56.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = initials(publisher.displayName),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        initials(p.displayName),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        text = publisher.displayName,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.public_publisher_role),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            Column(Modifier.weight(1f)) {
-                Text(p.displayName, style = MaterialTheme.typography.headlineSmall)
+
+            if (publisher.bio.isNotBlank()) {
                 Text(
-                    stringResource(R.string.active_listings_count, p.activeListings),
+                    text = publisher.bio,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-        }
-        if (p.bio.isNotBlank()) {
-            Text(stringResource(R.string.publisher_about), style = MaterialTheme.typography.titleSmall)
-            Text(p.bio, style = MaterialTheme.typography.bodyLarge)
-        }
-        val site = p.websiteUrl?.ifBlank { null }
-        if (site != null) {
-            OutlinedButton(onClick = { onWebsite(site) }) {
-                Text(domainOf(site)); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+
+            publisher.websiteUrl?.trim()?.takeIf(String::isNotEmpty)?.let { site ->
+                OutlinedButton(
+                    onClick = { onWebsite(site) },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Language,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = domainOf(site),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
     }
@@ -165,13 +270,14 @@ private fun initials(name: String): String =
 private fun domainOf(url: String): String =
     runCatching { Uri.parse(url).host?.removePrefix("www.") }.getOrNull()?.ifBlank { null } ?: url
 
-private fun profileUrl(p: PublisherDto) = BuildConfig.API_BASE_URL.trimEnd('/') + "/publishers/" + p.userId
+private fun profileUrl(p: PublisherDto) =
+    BuildConfig.API_BASE_URL.trimEnd('/') + "/publishers/" + p.userId
 
 private fun shareProfile(ctx: Context, p: PublisherDto) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, p.displayName)
-        putExtra(Intent.EXTRA_TEXT, p.displayName + "\n" + profileUrl(p))
+        putExtra(Intent.EXTRA_TEXT, p.displayName + "\\n" + profileUrl(p))
     }
     ctx.startActivity(Intent.createChooser(send, null))
 }
