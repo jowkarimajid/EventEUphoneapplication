@@ -256,7 +256,7 @@ object DraftValidator {
 
     /** Which step shows a field, for jumping back to server-side validation errors. */
     fun stepOf(field: String): Step = when (field) {
-        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE, "event_format"
+        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name", "event_format" -> Step.TYPE
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
         "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
