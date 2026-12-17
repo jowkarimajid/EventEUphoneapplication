@@ -104,22 +104,25 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     val container = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by vm.settings.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val items by vm.items.collectAsStateWithLifecycle()
+    val listings by vm.items.collectAsStateWithLifecycle()
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val canShowAds = rememberAdsAllowed()
     var pickScope by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
-    var stateInspectorOpen by remember { mutableStateOf(false) }
+    var inspectorExpanded by remember { mutableStateOf(false) }
     var previewState by remember { mutableStateOf("Live") }
     val scope = rememberCoroutineScope()
 
     if (pickScope) {
-        ScopePickerDialog(onDismiss = { pickScope = false }, onPicked = { country, city ->
-            pickScope = false
-            scope.launch { container.changeScope(country, city) }
-        })
+        ScopePickerDialog(
+            onDismiss = { pickScope = false },
+            onPicked = { country, city ->
+                pickScope = false
+                scope.launch { container.changeScope(country, city) }
+            },
+        )
     }
     if (filtersOpen) {
         DiscoverFiltersDialog(
@@ -143,8 +146,8 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
         )
     }
 
-    val s = settings
-    if (s != null && s.country == null) {
+    val currentSettings = settings
+    if (currentSettings != null && currentSettings.country == null) {
         MessageState(
             title = stringResource(R.string.no_scope_title),
             body = stringResource(R.string.no_scope_hint),
@@ -156,203 +159,224 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (!online) OfflineBanner()
-        if (sync.running) LinearProgressIndicator(Modifier.fillMaxWidth())
-
-        PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = sync.running,
+            onRefresh = vm::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                stickyHeader(key = "header") {
-                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                stickyHeader(key = "discover-sticky-header") {
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        modifier = Modifier.fillMaxWidth(),
+                        shadowElevation = 2.dp,
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Box(
-                                    Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text("E", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Box(
+                                        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text("E", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                                    }
+                                    Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 }
-                                Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            }
-                            AssistChip(
-                                onClick = { pickScope = true },
-                                label = { Text(listOfNotNull(s?.cityName, s?.countryName).joinToString(", ").ifBlank { stringResource(R.string.choose_location) }, maxLines = 1) },
-                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
-                            )
-                        }
-                        // Search and scope controls remain connected to the existing API-backed view model.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(
-                                onClick = { pickScope = true },
-                                label = { Text(s?.countryName?.ifBlank { null } ?: stringResource(R.string.choose_country), maxLines = 1) },
-                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
-                            )
-                            AssistChip(
-                                onClick = { pickScope = true },
-                                label = { Text(s?.cityName?.ifBlank { null } ?: stringResource(R.string.choose_city), maxLines = 1) },
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedTextField(
-                                value = ui.text,
-                                onValueChange = vm::setText,
-                                modifier = Modifier.weight(1f),
-                                singleLine = true,
-                                shape = CircleShape,
-                                leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                                placeholder = { Text(stringResource(R.string.discover_search_hint)) },
-                            )
-                            IconButton(onClick = { filtersOpen = true }) {
-                                Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
-                            }
-                        }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            item {
-                                FilterChip(selected = ui.quick == QuickFilter.TODAY, onClick = { vm.setQuick(if (ui.quick == QuickFilter.TODAY) QuickFilter.ALL else QuickFilter.TODAY) }, label = { Text(stringResource(R.string.chip_today)) }, shape = CircleShape)
-                            }
-                            item {
-                                FilterChip(selected = ui.quick == QuickFilter.WEEKEND, onClick = { vm.setQuick(if (ui.quick == QuickFilter.WEEKEND) QuickFilter.ALL else QuickFilter.WEEKEND) }, label = { Text(stringResource(R.string.chip_weekend)) }, shape = CircleShape)
-                            }
-                            item {
-                                FilterChip(selected = ui.quick == QuickFilter.FREE, onClick = { vm.setQuick(if (ui.quick == QuickFilter.FREE) QuickFilter.ALL else QuickFilter.FREE) }, label = { Text(stringResource(R.string.chip_free)) }, shape = CircleShape)
-                            }
-                            item {
                                 AssistChip(
-                                    onClick = { vm.setSort(if (ui.sort == SortOrder.UPCOMING) SortOrder.NEWEST else SortOrder.UPCOMING) },
-                                    label = { Text(stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) },
+                                    onClick = { pickScope = true },
+                                    label = {
+                                        Text(
+                                            listOfNotNull(currentSettings?.cityName, currentSettings?.countryName)
+                                                .joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
+                                            maxLines = 1,
+                                        )
+                                    },
+                                    leadingIcon = { Icon(Icons.Outlined.Place, contentDescription = null) },
                                 )
                             }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) {
-                                when {
-                                    sync.failed -> Text(stringResource(R.string.sync_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                    sync.lastSyncedAt > 0 -> Text(
-                                        stringResource(R.string.last_synced, if (DateUtils.isToday(sync.lastSyncedAt)) Dates.time(sync.lastSyncedAt) else Dates.dateTime(sync.lastSyncedAt)) + " · " + stringResource(R.string.saved_offline),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AssistChip(
+                                    onClick = { pickScope = true },
+                                    label = { Text(currentSettings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1) },
+                                )
+                                AssistChip(
+                                    onClick = { pickScope = true },
+                                    label = { Text(currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedTextField(
+                                    value = ui.text,
+                                    onValueChange = vm::setText,
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true,
+                                    shape = CircleShape,
+                                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                                    placeholder = { Text(stringResource(R.string.discover_search_hint)) },
+                                )
+                                IconButton(onClick = { filtersOpen = true }) {
+                                    Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
+                                }
+                            }
+
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                item {
+                                    FilterChip(
+                                        selected = ui.quick == QuickFilter.TODAY,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.TODAY) QuickFilter.ALL else QuickFilter.TODAY) },
+                                        label = { Text(stringResource(R.string.chip_today)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    FilterChip(
+                                        selected = ui.quick == QuickFilter.WEEKEND,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.WEEKEND) QuickFilter.ALL else QuickFilter.WEEKEND) },
+                                        label = { Text(stringResource(R.string.chip_weekend)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    FilterChip(
+                                        selected = ui.quick == QuickFilter.FREE,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.FREE) QuickFilter.ALL else QuickFilter.FREE) },
+                                        label = { Text(stringResource(R.string.chip_free)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        onClick = { vm.setSort(if (ui.sort == SortOrder.UPCOMING) SortOrder.NEWEST else SortOrder.UPCOMING) },
+                                        label = { Text(stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) },
                                     )
                                 }
                             }
-                            if (online) TextButton(onClick = vm::refresh, enabled = !sync.running) { Text(stringResource(R.string.sync_now)) }
-                        }
-                    }
-                    }
-                }
-            }
-
-            item(key = "state-inspector") {
-                StateInspectorCard(
-                    expanded = stateInspectorOpen,
-                    selected = previewState,
-                    onToggle = { stateInspectorOpen = !stateInspectorOpen },
-                    onSelect = { previewState = it },
-                )
-            }
-            if (categories.isNotEmpty()) {
-                item(key = "category-stories") {
-                    CategoryStoryStrip(
-                        categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
-                        selectedId = ui.categoryId,
-                        onSelect = vm::setCategory,
-                    )
-                }
-            }
-
-            if (previewState == "Offline" || !online) {
-                item(key = "offline-state") { OfflineBanner() }
-            }
-            if (previewState == "Syncing" || sync.running) {
-                item(key = "syncing-state") {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LinearProgressIndicator(Modifier.weight(1f))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Synchronizing…", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-            if (previewState == "Sync Failure" || sync.failed) {
-                item(key = "sync-failure") {
-                    Surface(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Sync failed. Check your connection.", Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
-                            TextButton(onClick = vm::refresh) { Text(stringResource(R.string.retry)) }
                         }
                     }
                 }
-            }
 
-            if (previewState == "Loading") {
-                item(key = "loading-preview") { DiscoverLoadingCard() }
-            } else if (previewState == "No Scope") {
-                item(key = "no-scope-preview") {
-                    MessageState(
-                        title = stringResource(R.string.no_scope_title),
-                        body = stringResource(R.string.no_scope_hint),
-                        icon = Icons.Outlined.TravelExplore,
-                        actionLabel = stringResource(R.string.choose_location),
-                        onAction = { pickScope = true },
-                        modifier = Modifier.padding(top = 20.dp),
+                item(key = "discover-state-inspector") {
+                    StateInspectorCard(
+                        expanded = inspectorExpanded,
+                        selected = previewState,
+                        onToggle = { inspectorExpanded = !inspectorExpanded },
+                        onSelect = { previewState = it },
                     )
                 }
-            } else if (previewState == "No Results" || (items.isEmpty() && !sync.running)) {
-                item(key = "empty") {
-                    item(key = "empty") {
-                    MessageState(
-                        title = stringResource(R.string.no_results),
-                        body = stringResource(if (online) R.string.no_results_hint else R.string.no_results_offline),
-                        icon = Icons.Outlined.EventBusy,
-                        actionLabel = stringResource(R.string.retry),
-                        onAction = vm::refresh,
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                }
-            }
 
-            if (previewState != "Loading" && previewState != "No Scope" && previewState != "No Results" && items.isNotEmpty()) {
-                    item(key = "results-heading") {
-                        EditorialSectionHeader(
-                            title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                if (categories.isNotEmpty()) {
+                    item(key = "discover-category-stories") {
+                        CategoryStoryStrip(
+                            categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
+                            selectedId = ui.categoryId,
+                            onSelect = vm::setCategory,
                         )
                     }
                 }
 
-            itemsIndexed(items, key = { _, it -> it.id }) { index, listing ->
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        // The first upcoming listing with an image is the featured card (final design).
-                        ListingCard(
-                            listing,
-                            onClick = { onOpen(listing.id) },
-                            featured = index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING,
-                        )
-                        if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
-                            // Native ads are preferred (spec §3.2); without a native unit a banner is used.
-                            if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) FeedNativeAd(stringResource(R.string.ad_label))
-                            else BannerAd()
+                if (previewState == "Offline" || !online) {
+                    item(key = "discover-offline-banner") { OfflineBanner(Modifier.padding(horizontal = 16.dp)) }
+                }
+                if (previewState == "Syncing" || sync.running) {
+                    item(key = "discover-syncing") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            LinearProgressIndicator(Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Synchronizing…", style = MaterialTheme.typography.labelSmall)
                         }
                     }
-            }
-            item(key = "bottom-feed-ad") {
-                if (canShowAds && online) BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                }
+                if (previewState == "Sync Failure" || sync.failed) {
+                    item(key = "discover-sync-failure") {
+                        Surface(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "Sync failed. Check your connection.",
+                                    Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                TextButton(onClick = vm::refresh) { Text(stringResource(R.string.retry)) }
+                            }
+                        }
+                    }
+                }
+
+                when {
+                    previewState == "Loading" -> item(key = "discover-loading") { DiscoverLoadingCard() }
+                    previewState == "No Scope" -> item(key = "discover-no-scope") {
+                        MessageState(
+                            title = stringResource(R.string.no_scope_title),
+                            body = stringResource(R.string.no_scope_hint),
+                            icon = Icons.Outlined.TravelExplore,
+                            actionLabel = stringResource(R.string.choose_location),
+                            onAction = { pickScope = true },
+                            modifier = Modifier.padding(top = 20.dp),
+                        )
+                    }
+                    previewState == "No Results" || (listings.isEmpty() && !sync.running) -> item(key = "discover-empty") {
+                        MessageState(
+                            title = stringResource(R.string.no_results),
+                            body = stringResource(if (online) R.string.no_results_hint else R.string.no_results_offline),
+                            icon = Icons.Outlined.EventBusy,
+                            actionLabel = stringResource(R.string.retry),
+                            onAction = vm::refresh,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
+                        )
+                    }
+                    else -> {
+                        if (listings.isNotEmpty()) {
+                            item(key = "discover-results-heading") {
+                                EditorialSectionHeader(
+                                    title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                        itemsIndexed(listings, key = { _, listing -> listing.id }) { index, listing ->
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ListingCard(
+                                    listing,
+                                    onClick = { onOpen(listing.id) },
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    featured = index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING,
+                                )
+                                if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
+                                    if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
+                                        FeedNativeAd(stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
+                                    } else {
+                                        BannerAd(Modifier.padding(horizontal = 16.dp))
+                                    }
+                                }
+                            }
+                        }
+                        item(key = "discover-bottom-ad") {
+                            if (canShowAds && online) BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                        }
+                    }
+                }
             }
         }
     }
@@ -385,13 +409,23 @@ private fun CategoryStoryStrip(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box(
-                    Modifier.size(58.dp).clip(CircleShape)
-                        .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                        .padding(3.dp).clip(CircleShape)
+                    Modifier.size(58.dp)
+                        .clip(CircleShape)
+                        .border(
+                            if (selected) 2.dp else 1.dp,
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            CircleShape,
+                        )
+                        .padding(3.dp)
+                        .clip(CircleShape)
                         .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(symbol, fontSize = 22.sp, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        symbol,
+                        fontSize = 22.sp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    )
                 }
                 Text(
                     category.localName(),
@@ -433,7 +467,10 @@ private fun StateInspectorCard(
                 val states = listOf("Live", "Loading", "No Scope", "No Results", "Offline", "Syncing", "Sync Failure")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(states) { state ->
-                        SuggestionChip(onClick = { onSelect(state) }, label = { Text(state, style = MaterialTheme.typography.labelSmall) })
+                        SuggestionChip(
+                            onClick = { onSelect(state) },
+                            label = { Text(state, style = MaterialTheme.typography.labelSmall) },
+                        )
                     }
                 }
                 Text("Preview: $selected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
