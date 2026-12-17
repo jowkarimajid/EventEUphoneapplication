@@ -269,5 +269,6 @@
     <string name="offline_status">وضعیت اتصال و همگام‌سازی</string>
     <string name="filter_advanced">همه فیلترها</string>
     <string name="featured_events">رویدادهای منتخب</string>
+    <string name="publish_step_supporting">فرم انتشار در ۹ مرحله راهنمایی می‌شود و هنگام جابه‌جایی بین مراحل، اطلاعات حفظ می‌شود.</string>
     <string name="latest_events">تازه‌ترین رویدادها</string>
 </resources>
