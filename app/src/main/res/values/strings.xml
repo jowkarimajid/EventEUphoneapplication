@@ -303,4 +303,14 @@
     <string name="featured_events">Featured events</string>
     <string name="publish_step_supporting">A guided, nine-step form. Your progress is kept while you move between steps.</string>
     <string name="latest_events">Latest events</string>
+    <string name="chip_month">Next 30 days</string>
+    <string name="filter_date_range">Date range</string>
+    <string name="filter_listing_type">Listing type</string>
+    <string name="filter_attendance">Attendance</string>
+    <string name="filter_admission">Admission</string>
+    <string name="filter_content_language">Listing language</string>
+    <string name="filter_organizer">Organizer</string>
+    <string name="filter_scope">Discovery area</string>
+    <string name="filter_clear">Clear all</string>
+    <string name="filter_apply">Show results</string>
 </resources>
