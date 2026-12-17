@@ -319,10 +319,17 @@ fun AccountScreen() {
     }
 
     if (pickScope) {
-        ScopePickerDialog(onDismiss = { pickScope = false }) { country, city ->
-            pickScope = false
-            scope.launch { c.changeScope(country, city) }
-        }
+        ScopePickerDialog(
+            onDismiss = { pickScope = false },
+            onPicked = { country, city ->
+                pickScope = false
+                scope.launch { c.changeScope(country, city) }
+            },
+            onCustomCity = { country, _ ->
+                pickScope = false
+                scope.launch { c.changeScope(country, null) }
+            },
+        )
     }
     if (languagePickerOpen) {
         LanguagePickerDialog(
