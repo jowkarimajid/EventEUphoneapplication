@@ -6,11 +6,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import online.eventeu.app.ui.EventEuNavHost
+import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
 import online.eventeu.app.ui.theme.EventEuTheme
@@ -36,7 +41,14 @@ class MainActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             EventEuTheme(colorTheme = ColorTheme.fromId(saved.colorTheme), darkMode = darkMode) {
-                EventEuNavHost()
+                if (saved.onboardingComplete) {
+                    EventEuNavHost()
+                } else {
+                    OnboardingLanguageScreen { languageTag ->
+                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageTag))
+                        lifecycleScope.launch { container.settings.setOnboardingComplete() }
+                    }
+                }
             }
         }
     }

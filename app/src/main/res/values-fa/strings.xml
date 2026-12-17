@@ -234,4 +234,92 @@
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>
     </plurals>
+
+    <string name="address_details">نشانی دقیق محل برگزاری</string>
+    <string name="address_region">استان / منطقه</string>
+    <string name="address_district">ناحیه / منطقه شهری</string>
+    <string name="address_well_known_place">محدوده یا مکان شناخته‌شده</string>
+    <string name="address_street_type">نوع خیابان</string>
+    <string name="address_street_name">نام خیابان</string>
+    <string name="address_street_number">شماره خیابان</string>
+    <string name="address_building_name">نام ساختمان / محل برگزاری</string>
+    <string name="address_block_tower">بلوک / برج</string>
+    <string name="address_entrance_gate">ورودی / دروازه</string>
+    <string name="address_floor">طبقه</string>
+    <string name="address_unit_suite">واحد / سوئیت</string>
+    <string name="address_postal_code">کد پستی</string>
+    <string name="address_po_box">صندوق پستی</string>
+    <string name="address_nearby_landmark">مکان شاخص نزدیک</string>
+    <string name="address_landmark_details">جزئیات مکان شاخص</string>
+    <string name="address_written_directions">راهنمای نوشتاری مسیر</string>
+    <string name="address_access_instructions">دستورالعمل دسترسی</string>
+    <string name="address_notes">یادداشت‌های نشانی</string>
+    <string name="address_plus_code">کد Plus گوگل</string>
+    <string name="address_what3words">نشانی what3words</string>
+    <string name="account_private_contact">اطلاعات تماس خصوصی</string>
+    <string name="account_private_contact_hint">فقط برای شما قابل مشاهده است و برای مدیریت حساب استفاده می‌شود. این اطلاعات در نمایه عمومی منتشرکننده نمایش داده نمی‌شود.</string>
+    <string name="field_first_name">نام</string>
+    <string name="field_last_name">نام خانوادگی</string>
+    <string name="field_phone_e164">شماره تلفن با کد بین‌المللی</string>
+    <string name="phone_verified">شماره تلفن تأیید شده</string>
+    <string name="phone_not_verified">شماره تلفن تأیید نشده</string>
+    <string name="private_profile_saved">اطلاعات تماس خصوصی ذخیره شد</string>
+    <string name="language_search">جست‌وجوی زبان</string>
+    <string name="account_delete_consequences">با حذف حساب، نمایه عمومی، آگهی‌ها و تصاویر آن‌ها برای همیشه حذف می‌شوند. گزارش‌هایی که قبلاً برای ایمنی یا الزامات قانونی ارسال شده‌اند ممکن است نگهداری شوند.</string>
+    <string name="offline_status">وضعیت اتصال و همگام‌سازی</string>
+    <string name="filter_advanced">همه فیلترها</string>
+    <string name="featured_events">رویدادهای منتخب</string>
+    <string name="publish_step_supporting">فرم انتشار در ۹ مرحله راهنمایی می‌شود و هنگام جابه‌جایی بین مراحل، اطلاعات حفظ می‌شود.</string>
+    <string name="latest_events">تازه‌ترین رویدادها</string>
+    <string name="chip_month">۳۰ روز آینده</string>
+    <string name="filter_date_range">بازه زمانی</string>
+    <string name="filter_listing_type">نوع آگهی</string>
+    <string name="filter_attendance">نوع حضور</string>
+    <string name="filter_admission">نوع ورودی</string>
+    <string name="filter_content_language">زبان آگهی</string>
+    <string name="filter_organizer">برگزارکننده</string>
+    <string name="filter_scope">محدوده جست‌وجو</string>
+    <string name="filter_clear">پاک کردن همه</string>
+    <string name="filter_apply">نمایش نتایج</string>
+
+    <string name="account_settings_supporting">نمایه، حریم خصوصی و تنظیمات برنامه در یک مکان.</string>
+    <string name="field_phone_e164_hint">کد کشور را پیش از شماره وارد کنید؛ برای نمونه ‎+357 99123456.</string>
+    <string name="delete_account_acknowledge">می‌دانم این اقدام دائمی است و امکان بازگردانی ندارد.</string>
+
+    <string name="theme_preview_supporting">پالت رنگ و روشنایی را انتخاب کنید. پیش‌نمایش با تم فعال برنامه به‌روز می‌شود.</string>
+    <string name="theme_preview_body">سطوح تحریریه‌ای گرم، اطلاعات خوانا و رنگ تأکیدی برای اقدام‌های مهم.</string>
+    <string name="theme_preview_action">کشف رویدادها</string>
+
+    <string name="my_listings_supporting">وضعیت انتشار را بررسی کنید، جزئیات را ویرایش کنید و همه آگهی‌های خود را مدیریت کنید.</string>
+    <string name="publisher_profile_supporting">نمایه عمومی و آگهی‌های فعال فعلی.</string>
+    <string name="search_this_area">جست‌وجو در این محدوده</string>
+    <string name="map_pin_count">%1$d آگهی در این محدوده</string>
+    <string name="map_category_all">همه دسته‌ها</string>
+
+    <string name="onboarding_step">مرحلهٔ ۱</string>
+    <string name="onboarding_welcome">به EventEU خوش آمدید</string>
+    <string name="onboarding_choose_language">زبان دلخواه برنامه را انتخاب کنید.</string>
+    <string name="language_count">%1$d زبان</string>
+    <string name="language_follows_device">از زبان دستگاه اندروید پیروی می‌کند.</string>
+    <string name="onboarding_continue">ادامه</string>
+
+    <string name="update_report_received_body">مدیران هر اصلاح پیشنهادی را بررسی می‌کنند. ارسال گزارش به‌طور خودکار رویداد منتشرشده را تغییر نمی‌دهد.</string>
+    <string name="report_thank_you_body">از کمک شما برای دقیق، قابل‌اعتماد و خوشایند ماندن EventEU سپاسگزاریم.</string>
+    <string name="reporter_contact_private">اطلاعات تماس گزارش‌دهنده (خصوصی)</string>
+
+    <string name="report_listing_title">گزارش آگهی</string>
+    <string name="report_intro">به تیم نظارت کمک کنید مشکل این آگهی عمومی را بررسی کند.</string>
+    <string name="report_moderation_notice">گزارش‌ها توسط ناظران EventEU بررسی می‌شوند. ارسال گزارش به‌طور خودکار آگهی را حذف یا تغییر نمی‌دهد.</string>
+    <string name="report_reason_heading">دلیل گزارش را انتخاب کنید</string>
+    <string name="report_received_body">سپاسگزاریم. تیم نظارت ما این آگهی را بررسی خواهد کرد.</string>
+
+    <string name="scope_picker_hint">محدوده‌ای را برای کشف رویدادها و دریافت آفلاین انتخاب کنید. نشانی محل برگزاری جداگانه وارد می‌شود.</string>
+    <string name="scope_current">محدوده فعلی کشف رویداد</string>
+    <string name="scope_current_hint">با تغییر محدوده، حافظه محلی رویدادها به‌روزرسانی می‌شود.</string>
+    <string name="scope_not_selected">هنوز محدوده‌ای برای کشف رویداد انتخاب نشده است</string>
+    <string name="scope_select_country">کشور را انتخاب کنید</string>
+    <string name="scope_select_city">شهر یا همه شهرها را انتخاب کنید</string>
+    <string name="scope_country_count">%1$d مورد موجود</string>
+    <string name="scope_all_cities_hint">برای کشف و همگام‌سازی آفلاین از کل کشور استفاده می‌شود.</string>
+    <string name="scope_apply">اعمال محدوده</string>
 </resources>

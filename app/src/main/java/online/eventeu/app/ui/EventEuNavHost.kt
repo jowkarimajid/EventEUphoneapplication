@@ -1,9 +1,21 @@
 package online.eventeu.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
@@ -49,6 +61,7 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.detail.DetailScreen
+import online.eventeu.app.ui.detail.ListingReportScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
 import online.eventeu.app.ui.map.MapScreen
@@ -74,47 +87,65 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
     InterstitialOnLeavingListing(nav)
 
     Scaffold(
-        topBar = {
-            when (tab) {
-                null -> Unit
-                // Final design: the brand name sits at the start of Discover's top bar.
-                Tab.DISCOVER -> TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                )
-                else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
-            }
-        },
         bottomBar = {
             if (tab != null) {
-                NavigationBar {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t,
-                            onClick = { nav.switchTab(t.route) },
-                            icon = {
-                                if (t == Tab.PUBLISH) {
-                                    // Publish is the emphasised centre action of the bar.
-                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
-                                        Icon(
-                                            Icons.Outlined.Add,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(26.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shadowElevation = 8.dp,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Tab.entries.forEach { t ->
+                                val selected = tab == t
+                                val isPublish = t == Tab.PUBLISH
+                                Surface(
+                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(19.dp))
+                                        .clickable { nav.switchTab(t.route) },
+                                    shape = RoundedCornerShape(19.dp),
+                                    color = if (selected && !isPublish) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                ) {
+                                    Column(
+                                        modifier = Modifier.height(54.dp).padding(horizontal = 2.dp, vertical = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        if (isPublish) {
+                                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                                                Icon(
+                                                    Icons.Outlined.Add,
+                                                    contentDescription = stringResource(t.label),
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                    modifier = Modifier.padding(7.dp),
+                                                )
+                                            }
+                                        } else {
+                                            Icon(
+                                                t.icon,
+                                                contentDescription = stringResource(t.label),
+                                                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.height(22.dp),
+                                            )
+                                        }
+                                        Text(
+                                            stringResource(t.label),
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
                                         )
                                     }
-                                } else {
-                                    Icon(t.icon, contentDescription = null)
                                 }
-                            },
-                            label = { Text(stringResource(t.label)) },
-                        )
+                            }
+                        }
                     }
                 }
             }
@@ -156,6 +187,7 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                 DetailScreen(
                     onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) },
                     onUpdateReport = { nav.navigate("update-report/$it") },
+                    onReport = { nav.navigate("report/$it") },
                     onOpenMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
                     onOpenPublisher = { nav.navigate("publisher/$it") },
                 )
@@ -166,6 +198,12 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                 deepLinks = listOf(navDeepLink { uriPattern = "$base/publishers/{id}" }),
             ) {
                 PublisherScreen(onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) }, onOpen = { nav.navigate("detail/$it") })
+            }
+            composable("report/{id}") { e ->
+                ListingReportScreen(
+                    listingId = e.arguments?.getString("id").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable("update-report/{id}") { e ->
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })

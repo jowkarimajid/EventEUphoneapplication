@@ -19,6 +19,8 @@ import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MetaDto
 import online.eventeu.app.data.api.ProfileDto
 import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.api.PrivateProfileDto
+import online.eventeu.app.data.api.PrivateProfileInputDto
 import online.eventeu.app.data.api.ReportInputDto
 import online.eventeu.app.data.api.SubcategoryDto
 import online.eventeu.app.data.api.UpdateReportInputDto
@@ -190,6 +192,10 @@ class AuthRepository(
         store.current?.let { store.save(it.copy(displayName = p.displayName)) }
         return p
     }
+
+    suspend fun privateProfile(): PrivateProfileDto = api.privateProfile()
+
+    suspend fun updatePrivateProfile(input: PrivateProfileInputDto): PrivateProfileDto = api.updatePrivateProfile(input)
 
     suspend fun deleteAccount(context: Context) {
         api.deleteAccount()

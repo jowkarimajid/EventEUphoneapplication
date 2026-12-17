@@ -266,4 +266,92 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+
+    <string name="address_details">Detailed venue address</string>
+    <string name="address_region">Region / province</string>
+    <string name="address_district">District</string>
+    <string name="address_well_known_place">Known place / area</string>
+    <string name="address_street_type">Street type</string>
+    <string name="address_street_name">Street name</string>
+    <string name="address_street_number">Street number</string>
+    <string name="address_building_name">Building / venue name</string>
+    <string name="address_block_tower">Block / tower</string>
+    <string name="address_entrance_gate">Entrance / gate</string>
+    <string name="address_floor">Floor</string>
+    <string name="address_unit_suite">Unit / suite</string>
+    <string name="address_postal_code">Postal code</string>
+    <string name="address_po_box">P.O. Box</string>
+    <string name="address_nearby_landmark">Nearby landmark</string>
+    <string name="address_landmark_details">Landmark details</string>
+    <string name="address_written_directions">Written directions</string>
+    <string name="address_access_instructions">Access instructions</string>
+    <string name="address_notes">Address notes</string>
+    <string name="address_plus_code">Google Plus Code</string>
+    <string name="address_what3words">what3words address</string>
+    <string name="account_private_contact">Private contact details</string>
+    <string name="account_private_contact_hint">Visible only to you and used for account administration. These details are not part of your public publisher profile.</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_phone_e164">Phone number (international format)</string>
+    <string name="phone_verified">Phone verified</string>
+    <string name="phone_not_verified">Phone not verified</string>
+    <string name="private_profile_saved">Private contact details saved</string>
+    <string name="language_search">Search languages</string>
+    <string name="account_delete_consequences">Deleting your account permanently removes your public profile, your listings and their images. Reports already submitted may be retained where required for safety and legal reasons.</string>
+    <string name="offline_status">Connection and sync status</string>
+    <string name="filter_advanced">All filters</string>
+    <string name="featured_events">Featured events</string>
+    <string name="publish_step_supporting">A guided, nine-step form. Your progress is kept while you move between steps.</string>
+    <string name="latest_events">Latest events</string>
+    <string name="chip_month">Next 30 days</string>
+    <string name="filter_date_range">Date range</string>
+    <string name="filter_listing_type">Listing type</string>
+    <string name="filter_attendance">Attendance</string>
+    <string name="filter_admission">Admission</string>
+    <string name="filter_content_language">Listing language</string>
+    <string name="filter_organizer">Organizer</string>
+    <string name="filter_scope">Discovery area</string>
+    <string name="filter_clear">Clear all</string>
+    <string name="filter_apply">Show results</string>
+
+    <string name="account_settings_supporting">Profile, privacy and app preferences in one place.</string>
+    <string name="field_phone_e164_hint">Use country code followed by the number, for example +357 99123456.</string>
+    <string name="delete_account_acknowledge">I understand that this action is permanent and cannot be undone.</string>
+
+    <string name="theme_preview_supporting">Choose a palette and brightness. The preview updates to the active app theme.</string>
+    <string name="theme_preview_body">Warm editorial surfaces, clear metadata and an accent reserved for important actions.</string>
+    <string name="theme_preview_action">Explore events</string>
+
+    <string name="my_listings_supporting">Review publishing status, edit details and manage every listing you own.</string>
+    <string name="publisher_profile_supporting">Public profile and currently active listings.</string>
+    <string name="search_this_area">Search this area</string>
+    <string name="map_pin_count">%1$d listings in this area</string>
+    <string name="map_category_all">All categories</string>
+
+    <string name="onboarding_step">Step 1</string>
+    <string name="onboarding_welcome">Welcome to EventEU</string>
+    <string name="onboarding_choose_language">Select your preferred app language.</string>
+    <string name="language_count">%1$d languages</string>
+    <string name="language_follows_device">Follows your Android device language.</string>
+    <string name="onboarding_continue">Continue</string>
+
+    <string name="update_report_received_body">Administrators review every proposed correction. Submitting a report does not automatically change the published event.</string>
+    <string name="report_thank_you_body">Thank you for helping keep EventEU accurate, trustworthy and welcoming for everyone.</string>
+    <string name="reporter_contact_private">Reporter contact (private)</string>
+
+    <string name="report_listing_title">Report Listing</string>
+    <string name="report_intro">Help our moderation team understand what is wrong with this public listing.</string>
+    <string name="report_moderation_notice">Reports are reviewed by EventEU moderators. Submitting a report does not automatically remove or change a listing.</string>
+    <string name="report_reason_heading">Select a reason</string>
+    <string name="report_received_body">Thank you. Our moderation team will review this listing.</string>
+
+    <string name="scope_picker_hint">Choose the area used for discovery and offline downloads. Event venue addresses are entered separately.</string>
+    <string name="scope_current">CURRENT DISCOVERY AREA</string>
+    <string name="scope_current_hint">Changing this area refreshes the local event cache.</string>
+    <string name="scope_not_selected">No discovery area selected yet</string>
+    <string name="scope_select_country">Choose a country</string>
+    <string name="scope_select_city">Choose a city or all cities</string>
+    <string name="scope_country_count">%1$d available</string>
+    <string name="scope_all_cities_hint">Use the whole country for discovery and offline sync.</string>
+    <string name="scope_apply">Apply area</string>
 </resources>

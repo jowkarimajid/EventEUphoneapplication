@@ -50,7 +50,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,10 +66,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -79,24 +76,23 @@ import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
-import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.MessageState
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
-import online.eventeu.app.ui.components.reportReasonLabel
 import java.util.Locale
-
-private val REPORT_REASONS = listOf("fake_scam", "spam", "inappropriate", "illegal", "privacy_violation", "harassment", "misleading_link", "other")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
     onUpdateReport: (String) -> Unit,
+    onReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit = {},
     vm: DetailViewModel = viewModel(),
@@ -129,7 +125,7 @@ fun DetailScreen(
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
-            else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
+            else -> DetailBody(l, vm, snackbar, onUpdateReport, onReport, onOpenMap, onOpenPublisher, Modifier.padding(padding))
         }
     }
 }
@@ -140,6 +136,7 @@ private fun DetailBody(
     vm: DetailViewModel,
     snackbar: SnackbarHostState,
     onUpdateReport: (String) -> Unit,
+    onReport: (String) -> Unit,
     onOpenMap: (Double, Double) -> Unit,
     onOpenPublisher: (String) -> Unit,
     modifier: Modifier,
@@ -149,11 +146,9 @@ private fun DetailBody(
     val translation by vm.translation.collectAsStateWithLifecycle()
     val showOriginal by vm.showOriginal.collectAsStateWithLifecycle()
     val session by vm.signedIn.collectAsStateWithLifecycle()
-    var reportOpen by remember { mutableStateOf(false) }
     var translationReportOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val thanks = stringResource(R.string.report_thanks)
-    val duplicate = stringResource(R.string.report_duplicate)
     val genericError = stringResource(R.string.error_generic)
 
     val shown = translation as? TranslationUi.Shown
@@ -161,17 +156,18 @@ private fun DetailBody(
     val description = if (shown != null && !showOriginal) shown.description else l.description
 
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Final design: a listing without an image shows no placeholder box at all.
         if (l.imageUrl != null) {
-            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
+            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
             val imageCaption = l.imageCaption.ifBlank { l.remoteImageCaption }
             if (imageCaption.isNotBlank()) Text(imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LuxuryPanel(padding = 18.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -187,16 +183,12 @@ private fun DetailBody(
                 StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
             }
             Text(title, style = MaterialTheme.typography.headlineMedium)
+            }
         }
 
         // Key facts card: when, where, who.
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LuxuryPanel(padding = 18.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val dates = Dates.range(l.startAt, l.endAt, l.timezone)
                 if (dates != null) {
                     FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
@@ -240,11 +232,49 @@ private fun DetailBody(
             }
         }
 
+        val addressDetails = listOf(
+            R.string.address_region to l.regionName,
+            R.string.address_district to l.districtName,
+            R.string.address_well_known_place to l.wellKnownPlace,
+            R.string.address_street_type to l.streetType,
+            R.string.address_street_name to l.streetName,
+            R.string.address_street_number to l.streetNumber,
+            R.string.address_building_name to l.buildingName,
+            R.string.address_block_tower to l.blockTower,
+            R.string.address_entrance_gate to l.entranceGate,
+            R.string.address_floor to l.floor,
+            R.string.address_unit_suite to l.unitSuite,
+            R.string.address_postal_code to l.postalCode,
+            R.string.address_po_box to l.poBox,
+            R.string.address_nearby_landmark to l.nearbyLandmark,
+            R.string.address_landmark_details to l.landmarkDetails,
+            R.string.address_written_directions to l.writtenDirections,
+            R.string.address_access_instructions to l.accessInstructions,
+            R.string.address_notes to l.addressNotes,
+            R.string.address_plus_code to l.plusCode,
+            R.string.address_what3words to l.what3wordsAddress,
+        ).filter { it.second.isNotBlank() }
+        if (addressDetails.isNotEmpty()) {
+            LuxuryPanel {
+                LuxurySectionHeading(
+                    title = stringResource(R.string.address_details),
+                    eyebrow = stringResource(R.string.field_address),
+                )
+                addressDetails.forEach { (label, value) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(value, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+
         if (l.eventFormat.isNotBlank() || l.minimumAge != null || l.ageRestrictionNote.isNotBlank() ||
             l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
             l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_details), style = MaterialTheme.typography.titleMedium)
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LuxurySectionHeading(title = stringResource(R.string.event_details))
                 if (l.eventFormat.isNotBlank()) Text(stringResource(R.string.field_event_format) + ": " + l.eventFormat)
                 if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
                 if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
@@ -254,13 +284,16 @@ private fun DetailBody(
                 l.wheelchairAccessible?.let { Text(stringResource(R.string.field_wheelchair) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
                 if (l.publicTransportInfo.isNotBlank()) Text(l.publicTransportInfo)
                 if (l.venueFacilities.isNotBlank()) Text(stringResource(R.string.field_venue_facilities) + ": " + l.venueFacilities)
+                }
             }
         }
 
-        TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
+        LuxuryPanel(padding = 12.dp) {
+            TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
+        }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.about_listing), style = MaterialTheme.typography.titleMedium)
+        LuxuryPanel {
+            LuxurySectionHeading(title = stringResource(R.string.about_listing))
             Text(description, style = MaterialTheme.typography.bodyLarge)
         }
 
@@ -271,19 +304,22 @@ private fun DetailBody(
         }
 
         if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.event_contact_and_tickets), style = MaterialTheme.typography.titleMedium)
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LuxurySectionHeading(title = stringResource(R.string.event_contact_and_tickets))
                 if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
                 if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
                 l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
                 l.contactPhone?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
                 l.contactWhatsApp?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
+                }
             }
         }
 
         // External links (EventEU never sells tickets; links lead to the organiser's services).
         if (l.websiteUrl != null || l.registrationUrl != null || l.ticketUrl != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LuxuryPanel {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 l.websiteUrl?.let { url ->
                     Button(onClick = { openUrl(ctx, url) }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.link_organizer_website)); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
@@ -291,18 +327,14 @@ private fun DetailBody(
                 }
                 l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
                 l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
+                }
             }
         }
 
         if (l.latitude != null && l.longitude != null) {
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            LuxuryPanel(padding = 12.dp) {
                 Row(
-                    Modifier.padding(12.dp),
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(onClick = { openDirections(ctx, l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
@@ -321,7 +353,7 @@ private fun DetailBody(
             TextButton(onClick = { share(ctx, l) }) {
                 Icon(Icons.Outlined.Share, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_share))
             }
-            TextButton(onClick = { reportOpen = true }) {
+            TextButton(onClick = { onReport(l.id) }) {
                 Icon(Icons.Outlined.Flag, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_report))
             }
         }
@@ -338,22 +370,6 @@ private fun DetailBody(
         Spacer(Modifier.height(16.dp))
     }
 
-    if (reportOpen) {
-        ReportDialog(onDismiss = { reportOpen = false }) { reason, text ->
-            reportOpen = false
-            scope.launch {
-                val r = vm.report(reason, text)
-                val e = r.exceptionOrNull() as? ApiException
-                snackbar.showSnackbar(
-                    when {
-                        r.isSuccess -> thanks
-                        e?.status == 409 -> duplicate
-                        else -> genericError
-                    },
-                )
-            }
-        }
-    }
     if (translationReportOpen) {
         TranslationReportDialog(onDismiss = { translationReportOpen = false }) { note ->
             translationReportOpen = false
@@ -412,34 +428,6 @@ private fun LinkButton(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Text(label); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
     }
-}
-
-@Composable
-private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Unit) {
-    var reason by remember { mutableStateOf<String?>(null) }
-    var text by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                REPORT_REASONS.forEach { r ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = reason == r, role = Role.RadioButton) { reason = r },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = reason == r, onClick = null)
-                        Text(stringResource(reportReasonLabel(r)), Modifier.padding(start = 8.dp))
-                    }
-                }
-                OutlinedTextField(text, { text = it.take(2000) }, label = { Text(stringResource(R.string.report_explanation)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = reason != null, onClick = { onSubmit(reason!!, text) }) { Text(stringResource(R.string.report_submit)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable

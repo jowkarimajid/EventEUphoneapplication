@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -14,12 +15,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
@@ -44,6 +49,7 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.api.PrivateProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
@@ -53,6 +59,9 @@ import online.eventeu.app.ui.publish.DraftValidator
 import online.eventeu.app.ui.publish.Dropdown
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
+import online.eventeu.app.ui.components.LuxuryEyebrow
+import online.eventeu.app.ui.components.LuxuryPanel
+import online.eventeu.app.ui.components.LuxurySectionHeading
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -111,18 +120,47 @@ fun AccountScreen() {
     var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pickScope by remember { mutableStateOf(false) }
+    var languagePickerOpen by remember { mutableStateOf(false) }
+    var languageSearch by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf(false) }
+    var pendingDeleteAcknowledged by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
     var websiteUrl by remember { mutableStateOf("") }
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var phoneE164 by remember { mutableStateOf("") }
+    var phoneVerified by remember { mutableStateOf(false) }
+    var privateProfileLoading by remember { mutableStateOf(false) }
+    var privateProfileError by remember { mutableStateOf<String?>(null) }
+    var savingPrivateProfile by remember { mutableStateOf(false) }
     var profileExists by remember { mutableStateOf(false) }
     var profileLoading by remember { mutableStateOf(false) }
     var profileLoadError by remember { mutableStateOf<String?>(null) }
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
+    val privateSaved = stringResource(R.string.private_profile_saved)
     val generic = stringResource(R.string.error_generic)
     val unavailable = stringResource(R.string.ad_unavailable)
+
+    suspend fun loadPrivateProfile() {
+        privateProfileLoading = true
+        privateProfileError = null
+        try {
+            resultOf { c.auth.privateProfile() }.fold(
+                onSuccess = { profile ->
+                    firstName = profile.firstName
+                    lastName = profile.lastName
+                    phoneE164 = profile.phoneE164
+                    phoneVerified = profile.phoneVerified
+                },
+                onFailure = { privateProfileError = it.message ?: generic },
+            )
+        } finally {
+            privateProfileLoading = false
+        }
+    }
 
     suspend fun loadProfile(fallbackDisplayName: String) {
         profileLoading = true
@@ -155,16 +193,33 @@ fun AccountScreen() {
             displayName = ""
             bio = ""
             websiteUrl = ""
+            firstName = ""
+            lastName = ""
+            phoneE164 = ""
+            phoneVerified = false
+            privateProfileError = null
         } else {
             loadProfile(current.displayName)
+            loadPrivateProfile()
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        LuxurySectionHeading(
+            title = stringResource(R.string.nav_account),
+            eyebrow = "EVENTEU  /  ACCOUNT",
+            supporting = stringResource(R.string.account_settings_supporting),
+        )
         val s = session
         if (s == null) {
-            SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
+            LuxuryPanel {
+                SignInPrompt(stringResource(R.string.sign_in_benefits), Modifier.fillMaxWidth())
+            }
         } else {
+            LuxuryPanel {
             Text(stringResource(R.string.signed_in_as, s.email), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.public_profile), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.public_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -209,6 +264,76 @@ fun AccountScreen() {
                 }
             }) { Text(stringResource(R.string.save)) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+            LuxuryPanel {
+                Text(stringResource(R.string.account_private_contact), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.account_private_contact_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (privateProfileLoading) {
+                    Text(stringResource(R.string.profile_loading), style = MaterialTheme.typography.bodySmall)
+                }
+                privateProfileError?.let {
+                    Text(stringResource(R.string.profile_load_failed) + ": " + it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(enabled = !privateProfileLoading, onClick = {
+                        scope.launch { loadPrivateProfile() }
+                    }) { Text(stringResource(R.string.profile_retry)) }
+                }
+                OutlinedTextField(
+                    firstName,
+                    { firstName = it.take(80) },
+                    label = { Text(stringResource(R.string.field_first_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    lastName,
+                    { lastName = it.take(80) },
+                    label = { Text(stringResource(R.string.field_last_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    phoneE164,
+                    { phoneE164 = it.filter { ch -> ch.isDigit() || ch == '+' }.take(16) },
+                    label = { Text(stringResource(R.string.field_phone_e164)) },
+                    supportingText = { Text(stringResource(R.string.field_phone_e164_hint)) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    stringResource(if (phoneVerified) R.string.phone_verified else R.string.phone_not_verified),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (phoneVerified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    enabled = !savingPrivateProfile && !privateProfileLoading && privateProfileError == null,
+                    onClick = {
+                        scope.launch {
+                            savingPrivateProfile = true
+                            try {
+                                message = resultOf {
+                                    c.auth.updatePrivateProfile(PrivateProfileInputDto(firstName.trim(), lastName.trim(), phoneE164.trim()))
+                                }.fold(
+                                    { profile ->
+                                        firstName = profile.firstName
+                                        lastName = profile.lastName
+                                        phoneE164 = profile.phoneE164
+                                        phoneVerified = profile.phoneVerified
+                                        stringResource(R.string.private_profile_saved)
+                                    },
+                                    { it.message ?: generic },
+                                )
+                            } finally {
+                                savingPrivateProfile = false
+                            }
+                        }
+                    },
+                ) { Text(stringResource(R.string.save)) }
+            }
         }
 
         HorizontalDivider()
@@ -220,10 +345,56 @@ fun AccountScreen() {
         OutlinedButton(onClick = { SyncWorker.syncNow(ctx) }) { Text(stringResource(R.string.sync_now)) }
 
         HorizontalDivider()
-        val current = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
-        Dropdown(stringResource(R.string.language), Languages.UI, Languages.UI.firstOrNull { it == current } ?: "", { tag ->
-            if (tag.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(tag)
-        }) { tag -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        LuxuryPanel {
+            Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
+            val activeLocales = AppCompatDelegate.getApplicationLocales()
+            val activeTag = activeLocales.toLanguageTags().substringBefore('-')
+            val current = Languages.normalize(activeTag)
+            val selectedLanguage = Languages.UI.firstOrNull { it == current } ?: ""
+            OutlinedButton(onClick = { languageSearch = ""; languagePickerOpen = true }) {
+                Text(if (selectedLanguage.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(selectedLanguage))
+            }
+        }
+        if (languagePickerOpen) {
+            val systemLanguage = stringResource(R.string.language_system)
+            val filteredLanguages = Languages.UI.filter { tag ->
+                val label = if (tag.isBlank()) systemLanguage else Languages.nativeName(tag)
+                languageSearch.isBlank() || label.contains(languageSearch, ignoreCase = true) ||
+                    tag.contains(languageSearch, ignoreCase = true)
+            }
+            AlertDialog(
+                onDismissRequest = { languagePickerOpen = false },
+                title = { Text(stringResource(R.string.language)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            languageSearch,
+                            { languageSearch = it },
+                            label = { Text(stringResource(R.string.language_search)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                            items(filteredLanguages, key = { it.ifBlank { "system" } }) { tag ->
+                                TextButton(
+                                    onClick = {
+                                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                        languagePickerOpen = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        if (tag.isBlank()) stringResource(R.string.language_system) else Languages.nativeName(tag),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { languagePickerOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.auto_translate))
@@ -269,7 +440,7 @@ fun AccountScreen() {
         TextButton(onClick = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") }) { Text(stringResource(R.string.terms)) }
         if (session != null) {
             OutlinedButton(onClick = { scope.launch { c.auth.signOut(ctx) } }) { Text(stringResource(R.string.sign_out)) }
-            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = { pendingDeleteAcknowledged = false; confirmDelete = true }) { Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) }
         }
         Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -287,14 +458,21 @@ fun AccountScreen() {
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_account)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.delete_account_text))
+                    Text(stringResource(R.string.account_delete_consequences), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = pendingDeleteAcknowledged, onCheckedChange = { pendingDeleteAcknowledged = it })
+                        Text(stringResource(R.string.delete_account_acknowledge), style = MaterialTheme.typography.bodySmall)
+                    }
                     OutlinedTextField(typed, { typed = it }, label = { Text(stringResource(R.string.delete_account_type, word)) }, singleLine = true)
                 }
+                // The acknowledgement is intentionally part of the confirmation gate.
             },
             confirmButton = {
-                TextButton(enabled = typed.trim().equals(word, ignoreCase = true), onClick = {
+                TextButton(enabled = pendingDeleteAcknowledged && typed.trim().equals(word, ignoreCase = true), onClick = {
                     confirmDelete = false
+                    pendingDeleteAcknowledged = false
                     scope.launch { message = resultOf { c.auth.deleteAccount(ctx) }.exceptionOrNull()?.message }
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
