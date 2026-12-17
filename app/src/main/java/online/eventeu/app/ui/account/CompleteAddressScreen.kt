@@ -98,6 +98,7 @@ fun CompleteAddressScreen(
     var savingContact by remember { mutableStateOf(false) }
     var contactError by remember { mutableStateOf<String?>(null) }
     var contactMessage by remember { mutableStateOf<String?>(null) }
+    var contactMessageIsError by remember { mutableStateOf(false) }
 
     LaunchedEffect(session?.userId) {
         if (session == null) {
@@ -411,12 +412,13 @@ fun CompleteAddressScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = if (phoneVerified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                contactMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                contactMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (contactMessageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
                 Button(
                     onClick = {
                         scope.launch {
                             savingContact = true
                             contactMessage = null
+                            contactMessageIsError = false
                             contactError = null
                             resultOf {
                                 container.auth.updatePrivateContact(
@@ -429,8 +431,12 @@ fun CompleteAddressScreen(
                                     phone = saved.phoneE164
                                     phoneVerified = saved.phoneVerified
                                     contactMessage = "Private contact details saved."
+                                    contactMessageIsError = false
                                 },
-                                onFailure = { contactError = it.message ?: "Could not save private contact details." },
+                                onFailure = {
+                                    contactMessage = it.message ?: "Could not save private contact details."
+                                    contactMessageIsError = true
+                                },
                             )
                             savingContact = false
                         }
