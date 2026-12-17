@@ -57,6 +57,7 @@ fun AccountSignedInScreen(
     autoTranslate: Boolean,
     profileLoading: Boolean,
     profileLoadError: String?,
+    onRetryProfile: () -> Unit,
     savingProfile: Boolean,
     message: String?,
     adsAllowed: Boolean,
@@ -166,6 +167,7 @@ fun AccountSignedInScreen(
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
+                        OutlinedButton(onClick = onRetryProfile, enabled = !profileLoading) { Text("Retry") }
                     }
                     AccountProfileField(
                         "Display name",
