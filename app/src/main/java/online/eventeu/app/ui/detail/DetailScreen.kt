@@ -164,100 +164,135 @@ private fun DetailBody(
     val description = if (shown != null && !showOriginal) shown.description else l.description
 
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Final design: a listing without an image shows no placeholder box at all.
-        if (l.imageUrl != null) {
-            ListingImage(l.imageUrl, l.listingType, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } })
-            val imageCaption = l.imageCaption.ifBlank { l.remoteImageCaption }
-            if (imageCaption.isNotBlank()) Text(imageCaption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Publisher identity and admission state are populated from the selected backend listing.
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier.weight(1f).clip(MaterialTheme.shapes.large).semantics { contentDescription = l.publisherName },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .35f)),
+                ) {
+                    Text(
+                        l.publisherName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "E",
+                        Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(l.publisherName, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(
+                        listOfNotNull(l.cityName, l.countryName.takeIf { it.isNotBlank() }).joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            StatusBadge(
+                stringResource(admissionLabel(l.admissionType)),
+                if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL,
+            )
+        }
+
+        // Two-page media/programme pager. The first page uses the real listing image;
+        // the second page is composed from the listing's actual date and venue fields.
+        val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { 2 })
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+            ) { page ->
+                if (page == 0) {
+                    if (l.imageUrl != null) {
+                        ListingImage(
+                            l.imageUrl,
+                            l.listingType,
+                            Modifier.fillMaxSize().clip(MaterialTheme.shapes.large)
+                                .semantics { contentDescription = l.imageAltText.ifBlank { l.remoteImageAltText.ifBlank { l.title } } },
+                        )
+                    } else {
+                        Surface(
+                            Modifier.fillMaxSize(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(24.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Icon(Icons.Outlined.Place, null, tint = MaterialTheme.colorScheme.primary)
+                                Text(l.categoryName, style = MaterialTheme.typography.titleMedium)
+                                Text(l.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                } else {
+                    Surface(
+                        Modifier.fillMaxSize(),
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(24.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text("PROGRAMME & VENUE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(l.locationName.ifBlank { l.cityName.orEmpty() }, style = MaterialTheme.typography.headlineSmall)
+                                Text(
+                                    Dates.range(l.startAt, l.endAt, l.timezone)
+                                        ?: l.address.ifBlank { l.countryName },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                l.doorTime?.let {
+                                    Text(
+                                        stringResource(R.string.field_door_time) + ": " +
+                                            runCatching { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.of(l.timezone)).toLocalTime().toString() }.getOrDefault(""),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            Text("Swipe to view event media", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text(
+                    "${pagerState.currentPage + 1} / 2",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    stringResource(listingTypeLabel(l.listingType)) + " · " +
-                        listOfNotNull(l.categoryName, l.subcategoryName ?: l.customSubcategoryName).joinToString(" · "),
+                    listOfNotNull(stringResource(listingTypeLabel(l.listingType)), l.categoryName, l.subcategoryName ?: l.customSubcategoryName)
+                        .filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 if (Dates.isToday(l.startAt, l.endAt, l.timezone)) StatusBadge(stringResource(R.string.chip_today), BadgeTone.WARM)
                 if (l.isAdminPublished) StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
-                StatusBadge(stringResource(admissionLabel(l.admissionType)), if (l.admissionType == "free") BadgeTone.WARM else BadgeTone.NEUTRAL)
             }
             EditorialPageHeader(title = title)
-        }
-
-        // Key facts card: when, where, who.
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val dates = Dates.range(l.startAt, l.endAt, l.timezone)
-                if (dates != null) {
-                    FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
-                } else if (l.expiresAt != null) {
-                    FactRow(Icons.Outlined.CalendarMonth, stringResource(R.string.expires_on, Dates.day(l.expiresAt)))
-                }
-                val venue = l.locationName.ifBlank { null }
-                val address = listOf(l.address, l.cityName.orEmpty(), l.countryName).filter { it.isNotBlank() }.joinToString(", ")
-                if (venue != null || address.isNotBlank()) {
-                    FactRow(Icons.Outlined.Place, venue ?: address, if (venue != null) address.ifBlank { null } else null)
-                }
-                FactRow(Icons.Outlined.Groups, stringResource(attendanceLabel(l.attendanceType)))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                if (l.isAdminPublished) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Outlined.Verified, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(R.string.published_by_eventeu), style = MaterialTheme.typography.bodyMedium)
-                    }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            stringResource(R.string.detail_published_by, l.publisherName),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        // The profile link sits beside "Published by", never beside the organiser (design v5).
-                        val pid = l.publisherId
-                        if (pid != null) {
-                            TextButton(onClick = { onOpenPublisher(pid) }) { Text(stringResource(R.string.profile_link)) }
-                        }
-                    }
-                }
-                l.organizerName?.ifBlank { null }?.let {
-                    Text(
-                        stringResource(R.string.detail_organizer, it),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        if (l.eventFormat.isNotBlank() || l.minimumAge != null || l.ageRestrictionNote.isNotBlank() ||
-            l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
-            l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                EditorialSectionHeader(title = stringResource(R.string.event_details))
-                if (l.eventFormat.isNotBlank()) Text(stringResource(R.string.field_event_format) + ": " + l.eventFormat)
-                if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
-                if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
-                if (l.doorTime != null) Text(stringResource(R.string.field_door_time) + ": " + runCatching { java.time.Instant.ofEpochMilli(l.doorTime).atZone(java.time.ZoneId.of(l.timezone)).toLocalTime().toString() }.getOrDefault(""))
-                if (l.indoorOutdoor != "unknown") Text(stringResource(R.string.field_indoor_outdoor) + ": " + l.indoorOutdoor)
-                l.parkingAvailable?.let { Text(stringResource(R.string.field_parking) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
-                l.wheelchairAccessible?.let { Text(stringResource(R.string.field_wheelchair) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
-                if (l.publicTransportInfo.isNotBlank()) Text(l.publicTransportInfo)
-                if (l.venueFacilities.isNotBlank()) Text(stringResource(R.string.field_venue_facilities) + ": " + l.venueFacilities)
-            }
         }
 
         TranslationRow(translation, showOriginal, vm::translateNow, vm::toggleOriginal) { translationReportOpen = true }
@@ -267,78 +302,113 @@ private fun DetailBody(
             Text(description, style = MaterialTheme.typography.bodyLarge)
         }
 
-        if (l.tags.isNotBlank()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                l.tags.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { StatusBadge("#$it", BadgeTone.NEUTRAL) }
-            }
-        }
-
-        if (l.salesStatus != "unknown" || l.refundPolicy.isNotBlank() || !l.contactEmail.isNullOrBlank() || !l.contactPhone.isNullOrBlank() || !l.contactWhatsApp.isNullOrBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                EditorialSectionHeader(title = stringResource(R.string.event_contact_and_tickets))
-                if (l.salesStatus != "unknown") Text(stringResource(R.string.field_sales_status) + ": " + l.salesStatus)
-                if (l.refundPolicy.isNotBlank()) Text(stringResource(R.string.field_refund_policy) + ": " + l.refundPolicy)
-                l.contactEmail?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_email) + ": " + it) }
-                l.contactPhone?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_phone) + ": " + it) }
-                l.contactWhatsApp?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.field_contact_whatsapp) + ": " + it) }
-            }
-        }
-
-        // External links (EventEU never sells tickets; links lead to the organiser's services).
-        if (l.websiteUrl != null || l.registrationUrl != null || l.ticketUrl != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                l.websiteUrl?.let { url ->
-                    Button(onClick = { openUrl(ctx, url) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.link_organizer_website)); Spacer(Modifier.width(6.dp)); Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                EditorialSectionHeader(title = stringResource(R.string.event_details))
+                val dates = Dates.range(l.startAt, l.endAt, l.timezone)
+                if (dates != null) FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
+                val venue = l.locationName.ifBlank { null }
+                val address = listOf(l.address, l.cityName.orEmpty(), l.countryName).filter { it.isNotBlank() }.joinToString(", ")
+                if (venue != null || address.isNotBlank()) FactRow(Icons.Outlined.Place, venue ?: address, if (venue != null) address.ifBlank { null } else null)
+                if (l.attendanceType.isNotBlank()) FactRow(Icons.Outlined.Groups, stringResource(attendanceLabel(l.attendanceType)))
+                if (l.latitude != null && l.longitude != null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { onOpenMap(l.latitude, l.longitude) }, Modifier.weight(1f)) {
+                            Icon(Icons.Outlined.Map, null); Spacer(Modifier.width(5.dp)); Text(stringResource(R.string.action_show_on_map))
+                        }
+                        Button(onClick = { openDirections(ctx, l.latitude, l.longitude) }, Modifier.weight(1f)) {
+                            Icon(Icons.Outlined.Directions, null); Spacer(Modifier.width(5.dp)); Text(stringResource(R.string.action_directions))
+                        }
                     }
                 }
-                l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
-                l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
             }
         }
 
-        if (l.latitude != null && l.longitude != null) {
+        if (l.eventFormat.isNotBlank() || l.minimumAge != null || l.ageRestrictionNote.isNotBlank() ||
+            l.indoorOutdoor != "unknown" || l.parkingAvailable != null || l.wheelchairAccessible != null ||
+            l.publicTransportInfo.isNotBlank() || l.venueFacilities.isNotBlank() || l.doorTime != null
+        ) {
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(
-                    Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(onClick = { openDirections(ctx, l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Outlined.Directions, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_directions))
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Venue & Accessibility", style = MaterialTheme.typography.titleMedium)
+                        StatusBadge("Future API", BadgeTone.NEUTRAL)
                     }
-                    OutlinedButton(onClick = { onOpenMap(l.latitude, l.longitude) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Outlined.Map, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_show_on_map))
-                    }
+                    if (l.eventFormat.isNotBlank()) Text(l.eventFormat)
+                    if (l.doorTime != null) Text(stringResource(R.string.field_door_time) + ": " + runCatching { java.time.Instant.ofEpochMilli(l.doorTime).atZone(java.time.ZoneId.of(l.timezone)).toLocalTime().toString() }.getOrDefault(""))
+                    if (l.indoorOutdoor != "unknown") Text(l.indoorOutdoor)
+                    l.wheelchairAccessible?.let { Text(stringResource(R.string.field_wheelchair) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
+                    l.parkingAvailable?.let { Text(stringResource(R.string.field_parking) + ": " + stringResource(if (it) R.string.yes else R.string.no)) }
+                    if (l.publicTransportInfo.isNotBlank()) Text(l.publicTransportInfo)
+                    if (l.venueFacilities.isNotBlank()) Text(l.venueFacilities)
+                    if (l.minimumAge != null) Text(stringResource(R.string.field_minimum_age) + ": " + l.minimumAge + "+")
+                    if (l.ageRestrictionNote.isNotBlank()) Text(l.ageRestrictionNote)
                 }
             }
         }
 
-        if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
-        HorizontalDivider()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { share(ctx, l) }) {
-                Icon(Icons.Outlined.Share, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_share))
-            }
-            TextButton(onClick = { reportOpen = true }) {
-                Icon(Icons.Outlined.Flag, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_report))
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (l.isAdminPublished) stringResource(R.string.published_by_eventeu) else "Publisher · Organizer",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(l.organizerName?.takeIf { it.isNotBlank() } ?: l.publisherName, style = MaterialTheme.typography.titleMedium)
+                }
+                l.publisherId?.let { pid ->
+                    OutlinedButton(onClick = { onOpenPublisher(pid) }) { Text(stringResource(R.string.profile_link)) }
+                }
             }
         }
+
+        if (l.websiteUrl != null || l.registrationUrl != null || l.ticketUrl != null) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("External organiser links", style = MaterialTheme.typography.titleMedium)
+                    Text("EventEU links directly to the organiser's services and does not sell tickets.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    l.ticketUrl?.let { LinkButton(stringResource(R.string.link_tickets)) { openUrl(ctx, it) } }
+                    l.registrationUrl?.let { LinkButton(stringResource(R.string.link_registration)) { openUrl(ctx, it) } }
+                    l.websiteUrl?.let { LinkButton(stringResource(R.string.link_organizer_website)) { openUrl(ctx, it) } }
+                }
+            }
+        }
+
         if (l.isAdminPublished) {
-            Column {
-                TextButton(onClick = { onUpdateReport(l.id) }) {
-                    Icon(Icons.Outlined.EditCalendar, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_update_report))
-                }
-                if (session == null) {
-                    Text(stringResource(R.string.update_report_sign_in_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            OutlinedButton(onClick = { onUpdateReport(l.id) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.EditCalendar, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_update_report))
             }
         }
-        Spacer(Modifier.height(16.dp))
+
+        if (adsAllowed) BannerAd(Modifier.padding(vertical = 4.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        TextButton(onClick = { reportOpen = true }, Modifier.fillMaxWidth()) {
+            Icon(Icons.Outlined.Flag, null, tint = MaterialTheme.colorScheme.error)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.action_report), color = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.height(20.dp))
     }
 
     if (reportOpen) {
