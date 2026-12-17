@@ -30,7 +30,7 @@ import online.eventeu.app.ui.onlineFlow
 import java.time.ZoneId
 
 /** Quick filters on the Discover screen (spec §21.5). */
-enum class QuickFilter { ALL, TODAY, WEEKEND, FREE, GATHERINGS, ANNOUNCEMENTS }
+enum class QuickFilter { ALL, TODAY, TOMORROW, WEEKEND, NEXT_7_DAYS, NEXT_30_DAYS, FREE, GATHERINGS, ANNOUNCEMENTS }
 
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
@@ -100,7 +100,10 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         freeOnly = quick == QuickFilter.FREE && admissionType == null,
         window = when (quick) {
             QuickFilter.TODAY -> DateWindow.TODAY
+            QuickFilter.TOMORROW -> DateWindow.TOMORROW
             QuickFilter.WEEKEND -> DateWindow.WEEKEND
+            QuickFilter.NEXT_7_DAYS -> DateWindow.WEEK
+            QuickFilter.NEXT_30_DAYS -> DateWindow.MONTH
             else -> null
         },
         text = text.ifBlank { null },
@@ -132,7 +135,10 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     free = (ui.quick == QuickFilter.FREE && ui.admissionType == null) || ui.admissionType == "free",
                     `when` = when (ui.quick) {
                         QuickFilter.TODAY -> "today"
+                        QuickFilter.TOMORROW -> "tomorrow"
                         QuickFilter.WEEKEND -> "weekend"
+                        QuickFilter.NEXT_7_DAYS -> "week"
+                        QuickFilter.NEXT_30_DAYS -> "month"
                         else -> null
                     },
                     sort = if (ui.sort == SortOrder.NEWEST) "newest" else "upcoming",
