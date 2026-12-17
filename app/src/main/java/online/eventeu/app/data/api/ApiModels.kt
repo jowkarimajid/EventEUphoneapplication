@@ -141,6 +141,9 @@ data class CityDto(
 )
 
 @Serializable
+data class CityCreateInputDto(val name: String)
+
+@Serializable
 data class ImageInfoDto(
     val id: String,
     val url: String,
