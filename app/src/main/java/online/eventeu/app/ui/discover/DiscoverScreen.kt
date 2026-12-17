@@ -122,7 +122,13 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
             onDismiss = { pickScope = false },
             onPicked = { country, city ->
                 pickScope = false
+                vm.setCustomCityQuery(null)
                 scope.launch { container.changeScope(country, city) }
+            },
+            onCustomCity = { country, cityName ->
+                pickScope = false
+                vm.setCustomCityQuery(cityName)
+                scope.launch { container.changeScope(country, null) }
             },
         )
     }
@@ -198,7 +204,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                     onClick = { pickScope = true },
                                     label = {
                                         Text(
-                                            listOfNotNull(currentSettings?.cityName, currentSettings?.countryName)
+                                            listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
                                                 .joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
                                             maxLines = 1,
                                         )
@@ -214,7 +220,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                 )
                                 AssistChip(
                                     onClick = { pickScope = true },
-                                    label = { Text(currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
+                                    label = { Text(ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
                                 )
                             }
 
