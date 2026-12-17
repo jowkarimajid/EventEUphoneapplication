@@ -81,6 +81,7 @@ fun MyListingsScreen(
     var reload by remember { mutableIntStateOf(0) }
     var pendingDelete by remember { mutableStateOf<ListingDto?>(null) }
     var deletingId by remember { mutableStateOf<String?>(null) }
+    var deleteFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     if (session == null) {
@@ -122,6 +123,16 @@ fun MyListingsScreen(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (error && listings != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(R.string.error_network), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = { reload++ }) { Text(stringResource(R.string.retry)) }
+            }
+        }
 
         PullToRefreshBox(
             isRefreshing = loading && listings != null,
@@ -153,7 +164,7 @@ fun MyListingsScreen(
                                 resolveImage = c.listings::absoluteUrl,
                                 onOpen = { onOpen(listing.id) },
                                 onEdit = { onEdit(listing.id) },
-                                onDelete = { pendingDelete = listing },
+                                onDelete = { deleteFailed = false; pendingDelete = listing },
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
