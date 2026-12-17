@@ -33,6 +33,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.menuAnchor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -71,6 +73,7 @@ private val scheduleHours = (0..23).map { it.toString().padStart(2, '0') }
 private val scheduleMinutes = (0..11).map { (it * 5).toString().padStart(2, '0') }
 
 /** Third step of the real publishing flow; edits the same Draft that is submitted to the Go API. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PublishScheduleStep(
     ui: PublishUi,
@@ -83,10 +86,14 @@ fun PublishScheduleStep(
     val validZone = remember(draft.timezone) {
         runCatching { ZoneId.of(draft.timezone) }.getOrDefault(ZoneId.systemDefault())
     }
-    val displayStartDate = draft.startDate ?: LocalDate.now(validZone)
-    val displayEndDate = draft.endDate ?: displayStartDate
-    val displayStartTime = draft.startTime ?: LocalTime.now(validZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
-    val displayEndTime = draft.endTime ?: displayStartTime.plusHours(2)
+    val defaultStart = remember(validZone) {
+        java.time.ZonedDateTime.now(validZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
+    }
+    val defaultEnd = remember(defaultStart) { defaultStart.plusHours(2) }
+    val displayStartDate = draft.startDate ?: defaultStart.toLocalDate()
+    val displayEndDate = draft.endDate ?: defaultEnd.toLocalDate()
+    val displayStartTime = draft.startTime ?: defaultStart.toLocalTime()
+    val displayEndTime = draft.endTime ?: defaultEnd.toLocalTime()
     val years = remember(displayStartDate.year, displayEndDate.year) {
         val first = minOf(LocalDate.now(validZone).year, displayStartDate.year, displayEndDate.year)
         (first..maxOf(first + 1, displayStartDate.year, displayEndDate.year)).map(Int::toString)
@@ -107,14 +114,13 @@ fun PublishScheduleStep(
     LaunchedEffect(draft.hasDates, draft.startDate, draft.startTime, draft.endDate, draft.endTime, draft.expiryDays) {
         if (draft.hasDates && (draft.startDate == null || draft.startTime == null || draft.endDate == null || draft.endTime == null)) {
             vm.edit { current ->
-                val now = LocalDate.now(validZone)
-                val startDate = current.startDate ?: now
-                val startTime = current.startTime ?: LocalTime.now(validZone).plusHours(1).withMinute(0).withSecond(0).withNano(0)
+                val startDate = current.startDate ?: defaultStart.toLocalDate()
+                val startTime = current.startTime ?: defaultStart.toLocalTime()
                 current.copy(
                     startDate = startDate,
                     startTime = startTime,
-                    endDate = current.endDate ?: startDate,
-                    endTime = current.endTime ?: startTime.plusHours(2),
+                    endDate = current.endDate ?: defaultEnd.toLocalDate(),
+                    endTime = current.endTime ?: defaultEnd.toLocalTime(),
                 )
             }
         } else if (!draft.hasDates && draft.expiryDays == null) {
