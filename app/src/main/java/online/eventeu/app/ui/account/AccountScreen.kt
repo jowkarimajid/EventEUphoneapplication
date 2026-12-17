@@ -74,6 +74,8 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.sign_in_failed)
+    val invalidProfileName = stringResource(R.string.error_display_name)
+    val invalidProfileUrl = stringResource(R.string.error_url)
     Column(
         modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -256,7 +258,7 @@ fun AccountScreen() {
                     colorTheme = ColorTheme.fromId(settings?.colorTheme),
                     darkMode = DarkMode.fromId(settings?.darkMode),
                     onColorTheme = { theme -> scope.launch { c.settings.setColorTheme(theme.id) } },
-                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) },
+                    onDarkMode = { mode -> scope.launch { c.settings.setDarkMode(mode.id) } },
                 )
             },
             onDisplayNameChange = { displayName = it.take(80) },
@@ -280,7 +282,7 @@ fun AccountScreen() {
                         }
                     }
                 } else {
-                    message = if (!nameValid) stringResource(R.string.error_display_name) else stringResource(R.string.error_url)
+                    message = if (!nameValid) invalidProfileName else invalidProfileUrl
                 }
             },
             onPreviewProfile = { previewProfile = true },
@@ -336,7 +338,7 @@ fun AccountScreen() {
                     if (bio.isBlank() && websiteUrl.isBlank()) Text(stringResource(R.string.public_profile_hint))
                 }
             },
-            confirmButton = { TextButton(onClick = { previewProfile = false }) { Text(stringResource(R.string.close)) } },
+            confirmButton = { TextButton(onClick = { previewProfile = false }) { Text("Close") } },
         )
     }
     if (offlineGalleryOpen) {
