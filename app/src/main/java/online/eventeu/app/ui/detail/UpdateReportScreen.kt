@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -62,7 +63,8 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
-import online.eventeu.app.ui.account.SignInPrompt
+import online.eventeu.app.ads.findActivity
+import online.eventeu.app.data.SignInCancelled
 
 private data class ChangeTypeOption(val value: String, val label: String)
 
@@ -85,7 +87,9 @@ private val changeTypeOptions = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
-    val c = (androidx.compose.ui.platform.LocalContext.current.applicationContext as EventEuApp).container
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val c = (context.applicationContext as EventEuApp).container
+    val activity = context.findActivity()
     val session by c.auth.session.collectAsStateWithLifecycle()
     var email by remember(session) { mutableStateOf(session?.email.orEmpty()) }
     var phone by remember { mutableStateOf("") }
@@ -99,6 +103,8 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
+    var authBusy by remember { mutableStateOf(false) }
+    var authFailure by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val adsAllowed = rememberAdsAllowed()
     val required = androidx.compose.ui.res.stringResource(R.string.error_required)
@@ -158,7 +164,28 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        SignInPrompt("Sign in with Google to submit an event update report")
+                        Button(
+                            enabled = !authBusy && activity != null,
+                            onClick = {
+                                val signInActivity = activity ?: return@Button
+                                authBusy = true
+                                authFailure = null
+                                scope.launch {
+                                    try {
+                                        c.auth.signIn(signInActivity).onFailure { error ->
+                                            if (error !is SignInCancelled) authFailure = error.message ?: "Google sign-in failed"
+                                        }
+                                    } catch (error: Exception) {
+                                        authFailure = error.message ?: "Google sign-in failed"
+                                    } finally {
+                                        authBusy = false
+                                    }
+                                }
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) { Text(if (authBusy) "Signing in..." else "Sign in with Google") }
+                        authFailure?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     }
                 }
             }
