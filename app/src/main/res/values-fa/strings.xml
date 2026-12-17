@@ -1,3 +1,9 @@
+    <string name="brand_tagline">رویدادهای سراسر اروپا را کشف کنید</string>
+    <string name="theme_teal_desc">ظریف، گرم و معتبر</string>
+    <string name="theme_ocean_desc">مدرن، فناورانه و پرانرژی</string>
+    <string name="theme_violet_desc">آرام، طبیعی و ویراسته</string>
+    <string name="theme_sunset_desc">بیانگر، گرم و جوان‌پسند</string>
+    <string name="theme_berry_desc">کلاسیک، متمایز و باشکوه</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_discover">کشف</string>
