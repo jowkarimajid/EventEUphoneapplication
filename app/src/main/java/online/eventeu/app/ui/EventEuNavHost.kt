@@ -226,7 +226,8 @@ fun EventEuNavHost(
             }
             composable(Tab.PUBLISH.route) {
                 PublishScreen(
-                    onDone = { id -> nav.navigate("detail/$id") },
+                    onViewMyListings = { nav.switchTab(Tab.MINE.route) },
+                    onBackToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
                     onCancel = { nav.switchTab(Tab.DISCOVER.route) },
                 )
             }
@@ -273,10 +274,11 @@ fun EventEuNavHost(
             composable("edit/{id}") { e ->
                 PublishScreen(
                     editId = e.arguments?.getString("id"),
-                    onDone = { id ->
+                    onViewMyListings = {
                         nav.popBackStack()
-                        nav.navigate("detail/$id")
+                        nav.switchTab(Tab.MINE.route)
                     },
+                    onBackToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
                     onCancel = { nav.popBackStack() },
                 )
             }
