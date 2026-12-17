@@ -156,6 +156,8 @@ private fun DetailBody(
     val session by vm.signedIn.collectAsStateWithLifecycle()
     var translationReportOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val thanks = stringResource(R.string.report_thanks)
+    val genericError = stringResource(R.string.error_generic)
 
     val shown = translation as? TranslationUi.Shown
     val title = if (shown != null && !showOriginal) shown.title else l.title
