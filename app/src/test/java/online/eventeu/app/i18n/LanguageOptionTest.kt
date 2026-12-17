@@ -32,6 +32,12 @@ class LanguageOptionTest {
     }
 
     @Test
+    fun simplifiedAndTraditionalChineseUseDistinctLocaleTags() {
+        assertTrue(SUPPORTED_LANGUAGES.any { it.name == "Chinese (Simplified)" && it.localeTag == "zh-CN" })
+        assertTrue(SUPPORTED_LANGUAGES.any { it.name == "Chinese (Traditional)" && it.localeTag == "zh-TW" })
+    }
+
+    @Test
     fun systemDefaultIsSeparateFromThe59LanguageOptions() {
         assertEquals("", SYSTEM_DEFAULT_LANGUAGE.localeTag)
         assertEquals(60, ALL_LANGUAGE_OPTIONS.size)
