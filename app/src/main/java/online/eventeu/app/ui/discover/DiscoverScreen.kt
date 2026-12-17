@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,10 +21,13 @@ import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TravelExplore
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +59,12 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.ui.components.Dates
+import online.eventeu.app.ui.components.EditorialPageHeader
+import online.eventeu.app.ui.components.admissionLabel
+import online.eventeu.app.ui.components.attendanceLabel
+import online.eventeu.app.ui.components.listingTypeLabel
+import online.eventeu.app.i18n.Languages
+import online.eventeu.app.ui.publish.Dropdown
 import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
@@ -75,6 +86,7 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val canShowAds = rememberAdsAllowed()
     var pickScope by remember { mutableStateOf(false) }
+    var filtersOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     if (pickScope) {
@@ -82,6 +94,20 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
             pickScope = false
             scope.launch { container.changeScope(country, city) }
         })
+    }
+    if (filtersOpen) {
+        DiscoverFiltersDialog(
+            ui = ui,
+            onDismiss = { filtersOpen = false },
+            onApply = { type, admission, attendance, language ->
+                vm.applyAdvancedFilters(type, admission, attendance, language)
+                filtersOpen = false
+            },
+            onClear = {
+                vm.clearAdvancedFilters()
+                filtersOpen = false
+            },
+        )
     }
 
     val s = settings
@@ -119,15 +145,24 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
                                 label = { Text(s?.cityName?.ifBlank { null } ?: stringResource(R.string.choose_city), maxLines = 1) },
                             )
                         }
-                        OutlinedTextField(
-                            value = ui.text,
-                            onValueChange = vm::setText,
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = CircleShape,
-                            leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                            placeholder = { Text(stringResource(R.string.discover_search_hint)) },
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = ui.text,
+                                onValueChange = vm::setText,
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                shape = CircleShape,
+                                leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                                placeholder = { Text(stringResource(R.string.discover_search_hint)) },
+                            )
+                            IconButton(onClick = { filtersOpen = true }) {
+                                Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
+                            }
+                        }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(QuickFilter.entries.toList()) { q ->
                                 FilterChip(selected = ui.quick == q, onClick = { vm.setQuick(q) }, label = { Text(stringResource(q.label())) })
@@ -220,4 +255,79 @@ private fun QuickFilter.label() = when (this) {
     QuickFilter.FREE -> R.string.chip_free
     QuickFilter.GATHERINGS -> R.string.chip_gatherings
     QuickFilter.ANNOUNCEMENTS -> R.string.chip_announcements
+}
+
+
+@Composable
+private fun DiscoverFiltersDialog(
+    ui: DiscoverUi,
+    onDismiss: () -> Unit,
+    onApply: (listingType: String?, admission: String?, attendance: String?, language: String?) -> Unit,
+    onClear: () -> Unit,
+) {
+    var listingType by remember(ui.listingType) { mutableStateOf(ui.listingType.orEmpty()) }
+    var admission by remember(ui.admissionType) { mutableStateOf(ui.admissionType.orEmpty()) }
+    var attendance by remember(ui.attendanceType) { mutableStateOf(ui.attendanceType.orEmpty()) }
+    var language by remember(ui.languageCode) { mutableStateOf(ui.languageCode.orEmpty()) }
+    val listingTypes = listOf("", "event", "announcement", "gathering", "call_for_participation")
+    val admissions = listOf("", "free", "paid", "donation", "invitation_only", "not_applicable")
+    val attendances = listOf("", "in_person", "online", "hybrid", "not_applicable")
+    val languages = remember { listOf("") + Languages.CONTENT.sortedBy { Languages.nativeName(it) } }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            EditorialPageHeader(
+                title = stringResource(R.string.search_filters_title),
+                subtitle = stringResource(R.string.search_filters_hint),
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Dropdown(
+                    label = stringResource(R.string.field_listing_type),
+                    options = listingTypes,
+                    selected = listingType,
+                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(listingTypeLabel(value)) },
+                ) { listingType = it }
+                Dropdown(
+                    label = stringResource(R.string.field_admission),
+                    options = admissions,
+                    selected = admission,
+                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(admissionLabel(value)) },
+                ) { admission = it }
+                Dropdown(
+                    label = stringResource(R.string.field_attendance),
+                    options = attendances,
+                    selected = attendance,
+                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else stringResource(attendanceLabel(value)) },
+                ) { attendance = it }
+                Dropdown(
+                    label = stringResource(R.string.field_language),
+                    options = languages,
+                    selected = language,
+                    text = { value -> if (value.isBlank()) stringResource(R.string.filter_any) else Languages.nativeName(value) },
+                ) { language = it }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onApply(
+                    listingType.ifBlank { null },
+                    admission.ifBlank { null },
+                    attendance.ifBlank { null },
+                    language.ifBlank { null },
+                )
+            }) { Text(stringResource(R.string.apply)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onClear) { Text(stringResource(R.string.clear)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
 }
