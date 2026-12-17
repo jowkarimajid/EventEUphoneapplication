@@ -41,6 +41,8 @@ data class DiscoverUi(
     val languageCode: String? = null,
     val sort: SortOrder = SortOrder.UPCOMING,
     val text: String = "",
+    /** Free-text city refinement when the city is not in the reference catalogue. */
+    val customCityQuery: String? = null,
 )
 
 data class SyncUi(val running: Boolean = false, val failed: Boolean = false, val lastSyncedAt: Long = 0)
@@ -106,7 +108,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             QuickFilter.NEXT_30_DAYS -> DateWindow.MONTH
             else -> null
         },
-        text = text.ifBlank { null },
+        text = listOfNotNull(customCityQuery, text.trim().takeIf { it.isNotBlank() }).joinToString(" ").ifBlank { null },
         sort = sort,
     )
 
@@ -153,6 +155,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
+    fun setCustomCityQuery(city: String?) = _ui.update { it.copy(customCityQuery = city?.trim()?.takeIf(String::isNotBlank)) }
 
     fun applyAdvancedFilters(
         listingType: String?,
