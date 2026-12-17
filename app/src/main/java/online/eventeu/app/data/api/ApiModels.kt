@@ -259,6 +259,7 @@ data class ListingInputDto(
     @SerialName("language_code") val languageCode: String,
     @SerialName("image_id") val imageId: String? = null,
     @SerialName("remove_image") val removeImage: Boolean? = null,
+    @SerialName("event_details_present") val eventDetailsPresent: Boolean = false,
     val tags: List<String>? = null,
 )
 
