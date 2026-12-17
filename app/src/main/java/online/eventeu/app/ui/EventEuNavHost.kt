@@ -2,6 +2,7 @@ package online.eventeu.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -11,7 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -122,7 +121,13 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                         titleContentColor = MaterialTheme.colorScheme.onBackground,
                     ),
                 )
-                else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
+                else -> CenterAlignedTopAppBar(
+                    title = { Text(stringResource(tab.label)) },
+                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
+                )
             }
         },
         bottomBar = {
@@ -132,7 +137,6 @@ fun EventEuNavHost(nav: NavHostController = rememberNavController()) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp,
-                        windowInsets = NavigationBarDefaults.windowInsets,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                     Tab.entries.forEach { t ->
