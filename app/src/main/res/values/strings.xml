@@ -31,7 +31,7 @@
     <string name="apply">Apply</string>
     <string name="chip_tomorrow">Tomorrow</string>
     <string name="chip_next_7_days">Next 7 days</string>
-    <string name="chip_next_30_days">Next 30 days</string>
+    <string name="chip_next_30_days">Next month</string>
     <string name="clear">Clear filters</string>
     <string name="scope_header_eyebrow">DISCOVERY · REGION</string>
     <string name="scope_description">Choose where listings are discovered. This does not change an event's venue address.</string>
