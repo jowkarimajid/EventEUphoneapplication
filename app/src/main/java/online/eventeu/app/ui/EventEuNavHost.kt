@@ -63,6 +63,8 @@ import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
+import online.eventeu.app.ui.account.DeleteAccountScreen
+import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.appearance.AppearanceThemesScreen
 import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
@@ -245,6 +247,7 @@ fun EventEuNavHost(
                     onOpenGeographicScope = { nav.navigate("geographic-scope") },
                     onOpenAppearance = { nav.navigate("appearance-themes") },
                     onOpenLanguage = { nav.navigate("language-selection") },
+                    onOpenDeleteAccount = { nav.navigate("delete-account") },
                 )
             }
             composable("appearance-themes") {
@@ -252,6 +255,16 @@ fun EventEuNavHost(
             }
             composable("language-selection") {
                 LanguageSelectionScreen(onBack = { nav.popBackStack() })
+            }
+            composable("delete-account") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                DeleteAccountScreen(
+                    onBack = { nav.popBackStack() },
+                    onConfirmDelete = { resultOf { container.auth.deleteAccount(context) } },
+                    onGoToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
+                    adsAllowed = rememberAdsAllowed(),
+                )
             }
             composable(
                 "detail/{id}",
