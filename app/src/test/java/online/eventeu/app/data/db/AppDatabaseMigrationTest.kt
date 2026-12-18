@@ -142,7 +142,7 @@ class AppDatabaseMigrationTest {
             database.query("PRAGMA table_info(listings)").use { cursor ->
                 while (cursor.moveToNext()) migratedColumns += cursor.getString(1)
             }
-            assertEquals(true, migratedColumns.containsAll(["regionName","districtName","neighborhood","streetName","streetType","streetNumber","buildingName","blockName","entrance","floorNumber","unitNumber","postalCode","poBox","landmark","landmarkDetails","directions","accessInstructions","addressNotes","formattedAddress","addressLanguage","plusCode","what3wordsAddress"]))
+            assertEquals(true, migratedColumns.containsAll(setOf("regionName","districtName","neighborhood","streetName","streetType","streetNumber","buildingName","blockName","entrance","floorNumber","unitNumber","postalCode","poBox","landmark","landmarkDetails","directions","accessInstructions","addressNotes","formattedAddress","addressLanguage","plusCode","what3wordsAddress")))
         } finally {
             helper.close()
             context.deleteDatabase(databaseName)
