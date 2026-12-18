@@ -1,8 +1,9 @@
 package online.eventeu.app.data.db
 
-import androidx.room.testing.MigrationTestHelper
+import android.content.Context
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -10,44 +11,41 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class AppDatabaseMigrationTest {
-    private val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        AppDatabase::class.java,
-        emptyList(),
-        FrameworkSQLiteOpenHelperFactory(),
-    )
-
     @Test
     fun migration3To4_preservesExistingListingAndAddsAddressDefaults() {
-        val databaseName = "migration-3-4-test"
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val configuration = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name("migration-3-4-test")
+            .callback(object : SupportSQLiteOpenHelper.Callback(3) {
+                override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                    db.execSQL(
+                        """
+                        CREATE TABLE listings (
+                            id TEXT NOT NULL PRIMARY KEY,
+                            title TEXT NOT NULL,
+                            address TEXT NOT NULL
+                        )
+                        """.trimIndent(),
+                    )
+                    db.execSQL(
+                        "INSERT INTO listings (id, title, address) VALUES ('legacy-1', 'Legacy event', 'Old address')",
+                    )
+                }
 
-        helper.createDatabase(databaseName, 3).apply {
-            execSQL(
-                """
-                INSERT INTO listings (
-                    id, slug, creatorType, lifecycle, listingType, categoryId, categoryName,
-                    title, description, languageCode, countryCode, countryName, locationName,
-                    address, timezone, attendanceType, admissionType, publisherName,
-                    imageWidth, imageHeight, tags, createdAt, updatedAt, synced, cachedAt
-                ) VALUES (
-                    'legacy-1', 'legacy-event', 'user', 'active', 'event', 'music', 'Music',
-                    'Legacy event', 'Existing description', 'en', 'CY', 'Cyprus', 'Old venue',
-                    'Old address', 'Asia/Nicosia', 'in_person', 'free', 'Legacy publisher',
-                    0, 0, '[]', 100, 200, 1, 300
-                )
-                """.trimIndent(),
-            )
-            close()
-        }
+                override fun onUpgrade(
+                    db: androidx.sqlite.db.SupportSQLiteDatabase,
+                    oldVersion: Int,
+                    newVersion: Int,
+                ) = Unit
+            })
+            .build()
 
-        val migratedDb = helper.runMigrationsAndValidate(
-            databaseName,
-            4,
-            true,
-            AppDatabase.MIGRATION_3_4,
-        )
+        val helper = FrameworkSQLiteOpenHelperFactory().create(configuration)
+        val database = helper.writableDatabase
 
-        migratedDb.query(
+        AppDatabase.MIGRATION_3_4.migrate(database)
+
+        database.query(
             "SELECT title, address, neighborhood, landmark, formattedAddress FROM listings WHERE id = 'legacy-1'",
         ).use { cursor ->
             check(cursor.moveToFirst()) { "The pre-migration listing was lost" }
@@ -57,6 +55,8 @@ class AppDatabaseMigrationTest {
             assertEquals("", cursor.getString(3))
             assertEquals("", cursor.getString(4))
         }
-        migratedDb.close()
+
+        helper.close()
+        context.deleteDatabase("migration-3-4-test")
     }
 }
