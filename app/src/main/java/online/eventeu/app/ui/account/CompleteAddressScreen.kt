@@ -530,7 +530,6 @@ fun CompleteAddressScreen(
                                     phone = saved.phoneE164
                                     phoneVerified = saved.phoneVerified
                                     savedAddressCountryCode = saved.addressCountryCode
-                                    savedAddressCountryCode = saved.addressCountryCode
                                     savedAddressCityId = saved.addressCityId
                                     contactMessage = "Private address and contact details saved."
                                     contactMessageIsError = false
