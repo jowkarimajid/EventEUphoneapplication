@@ -162,6 +162,18 @@ private fun DetailBody(
     val shown = translation as? TranslationUi.Shown
     val title = if (shown != null && !showOriginal) shown.title else l.title
     val description = if (shown != null && !showOriginal) shown.description else l.description
+    val streetLine = listOf(l.streetType, l.streetName, l.streetNumber)
+        .filter { it.isNotBlank() }.joinToString(" ")
+    val buildingLine = listOf(l.buildingName, l.blockName, l.entrance, l.floorNumber, l.unitNumber)
+        .filter { it.isNotBlank() }.joinToString(", ")
+    val addressLine = l.formattedAddress.takeIf { it.isNotBlank() } ?: listOf(
+        l.address, streetLine, buildingLine, l.neighborhood, l.districtName, l.regionName,
+        l.postalCode, l.cityName.orEmpty(), l.countryName,
+    ).filter { it.isNotBlank() }.distinct().joinToString(", ")
+    val hasLocationClues = listOf(
+        l.landmark, l.landmarkDetails, l.directions, l.accessInstructions,
+        l.addressNotes, l.plusCode, l.what3wordsAddress,
+    ).any { it.isNotBlank() }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -255,7 +267,7 @@ private fun DetailBody(
                                 Text(l.locationName.ifBlank { l.cityName.orEmpty() }, style = MaterialTheme.typography.headlineSmall)
                                 Text(
                                     Dates.range(l.startAt, l.endAt, l.timezone)
-                                        ?: l.address.ifBlank { l.countryName },
+                                        ?: addressLine.ifBlank { l.countryName },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -313,9 +325,20 @@ private fun DetailBody(
                 val dates = Dates.range(l.startAt, l.endAt, l.timezone)
                 if (dates != null) FactRow(Icons.Outlined.CalendarMonth, dates, stringResource(R.string.time_zone, Dates.zoneLabel(l.startAt, l.timezone)))
                 val venue = l.locationName.ifBlank { null }
-                val address = listOf(l.address, l.cityName.orEmpty(), l.countryName).filter { it.isNotBlank() }.joinToString(", ")
+                val address = addressLine
                 if (venue != null || address.isNotBlank()) FactRow(Icons.Outlined.Place, venue ?: address, if (venue != null) address.ifBlank { null } else null)
                 if (l.attendanceType.isNotBlank()) FactRow(Icons.Outlined.Groups, stringResource(attendanceLabel(l.attendanceType)))
+                if (hasLocationClues) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        l.landmark.takeIf { it.isNotBlank() }?.let { Text("Nearby landmark: $it") }
+                        l.landmarkDetails.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        l.directions.takeIf { it.isNotBlank() }?.let { Text("Directions: $it") }
+                        l.accessInstructions.takeIf { it.isNotBlank() }?.let { Text("Access: $it") }
+                        l.addressNotes.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        l.plusCode.takeIf { it.isNotBlank() }?.let { Text("Plus Code: $it") }
+                        l.what3wordsAddress.takeIf { it.isNotBlank() }?.let { Text("what3words: $it") }
+                    }
+                }
                 if (l.latitude != null && l.longitude != null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { onOpenMap(l.latitude, l.longitude) }, Modifier.weight(1f)) {
@@ -340,10 +363,7 @@ private fun DetailBody(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Venue & Accessibility", style = MaterialTheme.typography.titleMedium)
-                        StatusBadge("Future API", BadgeTone.NEUTRAL)
-                    }
+                    Text("Venue & Accessibility", style = MaterialTheme.typography.titleMedium)
                     if (l.eventFormat.isNotBlank()) Text(l.eventFormat)
                     if (l.doorTime != null) Text(stringResource(R.string.field_door_time) + ": " + runCatching { java.time.Instant.ofEpochMilli(l.doorTime).atZone(java.time.ZoneId.of(l.timezone)).toLocalTime().toString() }.getOrDefault(""))
                     if (l.indoorOutdoor != "unknown") Text(l.indoorOutdoor)
