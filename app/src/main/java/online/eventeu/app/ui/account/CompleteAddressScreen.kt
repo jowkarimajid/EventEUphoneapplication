@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
@@ -45,7 +44,6 @@ fun CompleteAddressScreen(
 ) {
     val context = LocalContext.current
     val container = (context.applicationContext as EventEuApp).container
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val session by container.auth.session.collectAsStateWithLifecycle()
     val adsAllowed = rememberAdsAllowed() && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()
     val scope = rememberCoroutineScope()
@@ -104,6 +102,9 @@ fun CompleteAddressScreen(
         phoneVerified = false
         savedAddressCountryCode = ""
         savedAddressCityId = ""
+        selectedCountry = null
+        selectedCity = null
+        cities = emptyList()
         region = ""
         district = ""
         wellKnownPlace = ""
@@ -171,26 +172,26 @@ fun CompleteAddressScreen(
     }
 
     LaunchedEffect(Unit) {
-        val savedSettings = container.settings.settings.first()
         val result = resultOf { container.reference.countries() }
         countries = result.getOrDefault(emptyList())
         loadError = result.exceptionOrNull()?.message
-        selectedCountry = countries.firstOrNull { it.code.equals(savedSettings.country, true) }
-            ?: countries.firstOrNull()
         loadingCountries = false
     }
 
-    LaunchedEffect(selectedCountry?.code, savedAddressCityId, settings?.cityId, settings?.cityName) {
-        val country = selectedCountry ?: return@LaunchedEffect
+    LaunchedEffect(selectedCountry?.code, savedAddressCityId) {
+        val country = selectedCountry
+        if (country == null) {
+            cities = emptyList()
+            selectedCity = null
+            loadingCities = false
+            return@LaunchedEffect
+        }
         loadingCities = true
         cityMessage = null
         val result = resultOf { container.reference.cities(country.code) }
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) loadError = result.exceptionOrNull()?.message
-        val savedCityId = settings?.cityId
         selectedCity = cities.firstOrNull { it.id == savedAddressCityId }
-            ?: cities.firstOrNull { it.id == savedCityId }
-            ?: cities.firstOrNull { it.name.equals(settings?.cityName, true) }
         loadingCities = false
     }
 
@@ -286,6 +287,7 @@ fun CompleteAddressScreen(
                                         if (selectedCountry?.code != country.code) {
                                             selectedCountry = country
                                             selectedCity = null
+                                            savedAddressCityId = ""
                                             citySearch = ""
                                             newCity = ""
                                         }
@@ -527,6 +529,7 @@ fun CompleteAddressScreen(
                                     lastName = saved.lastName
                                     phone = saved.phoneE164
                                     phoneVerified = saved.phoneVerified
+                                    savedAddressCountryCode = saved.addressCountryCode
                                     savedAddressCountryCode = saved.addressCountryCode
                                     savedAddressCityId = saved.addressCityId
                                     contactMessage = "Private address and contact details saved."
