@@ -43,7 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE listings ADD COLUMN regionName TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE listings ADD COLUMN districtName TEXT NOT NULL DEFAULT ''")
