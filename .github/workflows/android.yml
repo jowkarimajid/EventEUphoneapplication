@@ -20,6 +20,13 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Debug build
         run: ./gradlew assembleDebug --stacktrace
+      - name: Upload Room schema snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: eventeu-room-schemas
+          path: app/schemas/**/*.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
