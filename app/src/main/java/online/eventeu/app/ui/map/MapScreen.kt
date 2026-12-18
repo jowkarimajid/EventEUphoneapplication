@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -34,6 +35,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import online.eventeu.app.EventEuApp
+import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MapMarkerDto
@@ -65,10 +68,13 @@ private const val LAYER = "eventeu-listings-layer"
  * never drawn as precise markers.
  */
 @Composable
-fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Double? = null) {
+fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilters: () -> Unit = {}, focusLat: Double? = null, focusLng: Double? = null) {
     val c = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val markerColor = MaterialTheme.colorScheme.primary.toArgb()
+    val adsAllowed = rememberAdsAllowed()
+    var pinnedCount by remember { mutableStateOf(0) }
+    var refreshViewport by remember { mutableStateOf<(() -> Unit)?>(null) }
     var styleUrl by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
@@ -111,16 +117,18 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
                 }
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(target.first, target.second))
             }
-            map.addOnCameraIdleListener {
+            refreshViewport = {
                 queryJob?.cancel()
                 queryJob = scope.launch {
                     delay(250)
                     val (markers, cut) = loadMarkers(c, map)
                     truncated = cut
+                    pinnedCount = markers.size
                     style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(markers.map { it.toFeature() }))
                     markerCache = markers.associateBy { it.id }
                 }
             }
+            map.addOnCameraIdleListener { refreshViewport?.invoke() }
             map.addOnMapClickListener { point ->
                 val hit = map.queryRenderedFeatures(map.projection.toScreenLocation(point), LAYER).firstOrNull()
                 selected = hit?.getStringProperty("id")?.let { markerCache[it] }
@@ -131,32 +139,47 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
         Surface(
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.nav_map), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    Text(
-                        listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+            Column(Modifier.padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Map · " + (settings?.cityName ?: stringResource(R.string.choose_city)), style = MaterialTheme.typography.titleLarge)
+                        Text(settings?.countryName.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Surface(onClick = onOpenFilters, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Tune, contentDescription = null)
+                            Text("Filters", Modifier.padding(start = 5.dp), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 }
-                Icon(Icons.Outlined.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    Surface(onClick = onOpenScope, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Column(Modifier.padding(9.dp)) { Text("Country", style = MaterialTheme.typography.labelSmall); Text(settings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1, style = MaterialTheme.typography.labelLarge) }
+                    }
+                    Surface(onClick = onOpenScope, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Column(Modifier.padding(9.dp)) { Text("City", style = MaterialTheme.typography.labelSmall); Text(settings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1, style = MaterialTheme.typography.labelLarge) }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween) {
+                    Text("$pinnedCount pinned events", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Surface(onClick = { refreshViewport?.invoke() }, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text("Search area", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
             }
         }
-
         if (truncated) {
             Surface(Modifier.align(Alignment.TopCenter).padding(top = 84.dp, start = 12.dp, end = 12.dp), shape = MaterialTheme.shapes.small, tonalElevation = 3.dp) {
                 Text(stringResource(R.string.map_truncated), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
             }
         }
 
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         selected?.let { m ->
-            Card(onClick = { onOpen(m.id) }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)) {
+            Card(onClick = { onOpen(m.id) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(listingTypeLabel(m.listingType)) + " · " + m.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(m.title, style = MaterialTheme.typography.titleMedium)
@@ -165,6 +188,8 @@ fun MapScreen(onOpen: (String) -> Unit, focusLat: Double? = null, focusLng: Doub
                     Text(stringResource(R.string.open_details), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
+        }
+        if (adsAllowed) BannerAd(Modifier.fillMaxWidth())
         }
     }
 }

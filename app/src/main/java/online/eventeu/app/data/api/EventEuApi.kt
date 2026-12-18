@@ -91,6 +91,8 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     suspend fun countries(): List<CountryDto> = get(url("countries"), PageDto.serializer(CountryDto.serializer())).items
     suspend fun cities(country: String): List<CityDto> =
         get(url("countries", country, "cities"), PageDto.serializer(CityDto.serializer())).items
+    suspend fun createCity(country: String, name: String): CityDto =
+        post(url("countries", country, "cities"), CityCreateInputDto(name), CityCreateInputDto.serializer(), CityDto.serializer())
 
     // --- discovery ---
     suspend fun listings(query: ListingQuery): PageDto<ListingDto> {
@@ -123,6 +125,10 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     suspend fun me(): MeResponse = get(url("users", "me"), MeResponse.serializer())
     suspend fun updateProfile(input: ProfileInputDto): ProfileDto =
         put(url("users", "me", "profile"), input, ProfileInputDto.serializer(), ProfileDto.serializer())
+    suspend fun privateContact(): PrivateContactDto =
+        get(url("users", "me", "contact"), PrivateContactDto.serializer())
+    suspend fun updatePrivateContact(input: PrivateContactInputDto): PrivateContactDto =
+        put(url("users", "me", "contact"), input, PrivateContactInputDto.serializer(), PrivateContactDto.serializer())
     suspend fun deleteAccount() { send(Request.Builder().url(url("users", "me")).delete().build()) }
     suspend fun myListings(): List<ListingDto> =
         get(url("users", "me", "listings"), PageDto.serializer(ListingDto.serializer())).items

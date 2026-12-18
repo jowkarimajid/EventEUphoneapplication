@@ -41,6 +41,8 @@ data class DiscoverUi(
     val languageCode: String? = null,
     val sort: SortOrder = SortOrder.UPCOMING,
     val text: String = "",
+    /** Free-text city refinement when the city is not in the reference catalogue. */
+    val customCityQuery: String? = null,
 )
 
 data class SyncUi(val running: Boolean = false, val failed: Boolean = false, val lastSyncedAt: Long = 0)
@@ -77,7 +79,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { (country, _) -> if (country != null) refresh() }
         }
         viewModelScope.launch {
-            combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> ui.text.trim() to on }
+            combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> listOfNotNull(ui.customCityQuery, ui.text.trim().takeIf { it.isNotBlank() }).joinToString(" ").trim() to on }
                 .collect { (text, on) -> searchRemote(text, on) }
         }
         viewModelScope.launch {
@@ -106,13 +108,13 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             QuickFilter.NEXT_30_DAYS -> DateWindow.MONTH
             else -> null
         },
-        text = text.ifBlank { null },
+        text = listOfNotNull(customCityQuery, text.trim().takeIf { it.isNotBlank() }).joinToString(" ").ifBlank { null },
         sort = sort,
     )
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
         val ui = _ui.value
-        val hasFilters = ui.quick != QuickFilter.ALL || ui.categoryId != null ||
+        val hasFilters = ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
             ui.listingType != null || ui.admissionType != null ||
             ui.attendanceType != null || ui.languageCode != null
         if (!isOnline || (text.length < 2 && !hasFilters)) {
@@ -153,6 +155,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
+    fun setCustomCityQuery(city: String?) = _ui.update { it.copy(customCityQuery = city?.trim()?.takeIf(String::isNotBlank)) }
 
     fun applyAdvancedFilters(
         listingType: String?,

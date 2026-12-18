@@ -36,6 +36,9 @@ data class PublishUi(
     val cities: List<CityDto> = emptyList(),
     val loading: Boolean = true,
     val uploading: Boolean = false,
+    val addingCity: Boolean = false,
+    val cityAddError: String? = null,
+    val cityAddSuccess: Boolean = false,
     val imageError: String? = null,
     val submitting: Boolean = false,
     val submitError: String? = null,
@@ -94,21 +97,69 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     fun edit(transform: (Draft) -> Draft) = _ui.update { it.copy(draft = transform(it.draft), errors = emptyMap()) }
 
     fun selectCategory(cat: CategoryDto) {
-        edit { it.copy(categoryId = cat.id, categoryIsOther = cat.isOther, subcategoryId = "", subcategoryIsOther = false) }
+        edit {
+            it.copy(
+                categoryId = cat.id,
+                categoryIsOther = cat.isOther,
+                subcategoryId = "",
+                subcategoryIsOther = false,
+                customSubcategory = "",
+            )
+        }
+        _ui.update { it.copy(subcategories = emptyList()) }
         loadSubcategories(cat.id)
     }
 
     fun selectSubcategory(sub: SubcategoryDto?) =
-        edit { it.copy(subcategoryId = sub?.id.orEmpty(), subcategoryIsOther = sub?.isOther == true) }
+        edit {
+            it.copy(
+                subcategoryId = sub?.id.orEmpty(),
+                subcategoryIsOther = sub?.isOther == true,
+                customSubcategory = if (sub?.isOther == true) it.customSubcategory else "",
+            )
+        }
 
     fun selectCountry(country: CountryDto) {
         edit { it.copy(countryCode = country.code, countryName = country.name, cityId = "", cityName = "") }
+        _ui.update { it.copy(cityAddError = null, cityAddSuccess = false) }
         loadCities(country.code)
+    }
+
+    /** Adds a missing city to EventEU's shared reference catalogue for all users. */
+    fun addCity(name: String) {
+        val country = _ui.value.draft.countryCode
+        val clean = name.trim()
+        if (country.isBlank() || clean.length !in 2..80) {
+            _ui.update { it.copy(cityAddError = "Enter a city name between 2 and 80 characters.", cityAddSuccess = false) }
+            return
+        }
+        if (_ui.value.addingCity) return
+        _ui.update { it.copy(addingCity = true, cityAddError = null, cityAddSuccess = false) }
+        viewModelScope.launch {
+            try {
+                val city = c.reference.addCity(country, clean)
+                val cities = resultOf { c.reference.cities(country) }.getOrDefault(_ui.value.cities)
+                _ui.update { u ->
+                    if (u.draft.countryCode != country) u.copy(addingCity = false)
+                    else u.copy(
+                        addingCity = false,
+                        cities = (cities.filterNot { it.id == city.id } + city).sortedBy { it.name.lowercase() },
+                        draft = u.draft.copy(cityId = city.id, cityName = city.name),
+                        cityAddSuccess = true,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _ui.update { it.copy(addingCity = false, cityAddError = e.message ?: "Could not add this city.", cityAddSuccess = false) }
+            }
+        }
     }
 
     private fun loadSubcategories(categoryId: String) = viewModelScope.launch {
         val subs = resultOf { c.reference.subcategories(categoryId) }.getOrDefault(emptyList())
         _ui.update { u ->
+            if (u.draft.categoryId != categoryId) return@update u
             val sub = subs.firstOrNull { it.id == u.draft.subcategoryId }
             u.copy(subcategories = subs, draft = u.draft.copy(subcategoryIsOther = sub?.isOther == true))
         }
@@ -210,6 +261,12 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(submitting = false, submitFailed = true, serverErrors = emptyMap()) }
             }
         }
+    }
+
+    /** Discards uncommitted uploads and abandons the current publishing draft. */
+    fun abandon() {
+        pendingUploads.toList().forEach(::discard)
+        reset()
     }
 
     /** Starts a new, empty listing after a successful publish. */

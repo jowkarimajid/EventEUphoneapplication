@@ -46,6 +46,7 @@ import online.eventeu.app.ui.components.localName
 fun ScopePickerDialog(
     onDismiss: () -> Unit,
     onPicked: (country: CountryDto, city: CityDto?) -> Unit,
+    onCustomCity: (country: CountryDto, cityName: String) -> Unit = { _, _ -> },
 ) {
     val container = (LocalContext.current.applicationContext as EventEuApp).container
     val currentScope by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -92,6 +93,14 @@ fun ScopePickerDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (country != null && query.isNotBlank()) {
+                    TextButton(
+                        onClick = { onCustomCity(country!!, query.trim()) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Use ‘${query.trim()}’ as a custom city search")
+                    }
+                }
                 val q = query.trim().lowercase()
                 when {
                     error -> Text(stringResource(R.string.error_network), Modifier.padding(top = 12.dp))

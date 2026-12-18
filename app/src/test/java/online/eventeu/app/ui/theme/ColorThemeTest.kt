@@ -56,6 +56,14 @@ class ColorThemeTest {
     }
 
     @Test
+    fun brightnessModeSystemFollowsTheDeviceAndExplicitModesOverrideIt() {
+        assertTrue(DarkMode.SYSTEM.isDark(systemDark = true))
+        org.junit.Assert.assertFalse(DarkMode.SYSTEM.isDark(systemDark = false))
+        assertTrue(DarkMode.DARK.isDark(systemDark = false))
+        org.junit.Assert.assertFalse(DarkMode.LIGHT.isDark(systemDark = true))
+    }
+
+    @Test
     fun unknownIdsFallBackToDefaults() {
         assertEquals(ColorTheme.TEAL, ColorTheme.fromId(null))
         assertEquals(ColorTheme.TEAL, ColorTheme.fromId("neon"))

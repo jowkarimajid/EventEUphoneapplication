@@ -109,9 +109,9 @@ class DraftValidatorTest {
     }
 
     @Test
-    fun `event details payload is explicitly marked complete and format errors return to type step`() {
+    fun `event details payload is explicitly marked complete and format errors return to details step`() {
         assertTrue(valid.toInput().eventDetailsPresent)
-        assertEquals(Step.TYPE, DraftValidator.stepOf("event_format"))
+        assertEquals(Step.DETAILS, DraftValidator.stepOf("event_format"))
     }
 
     @Test
@@ -120,6 +120,11 @@ class DraftValidatorTest {
         val tags = d.tagList()
         assertEquals("jazz", tags.first())
         assertEquals(10, tags.size)
+    }
+
+    @Test
+    fun `tags preserve spaces within each comma separated tag`() {
+        assertEquals(listOf("chamber music", "live performance"), Draft(tags = "Chamber Music, #Live Performance").tagList())
     }
 
     @Test

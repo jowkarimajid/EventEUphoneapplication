@@ -35,6 +35,28 @@ data class Draft(
     val cityName: String = "",
     val locationName: String = "",
     val address: String = "",
+    val regionName: String = "",
+    val districtName: String = "",
+    val neighborhood: String = "",
+    val streetName: String = "",
+    val streetType: String = "",
+    val streetNumber: String = "",
+    val buildingName: String = "",
+    val blockName: String = "",
+    val entrance: String = "",
+    val floorNumber: String = "",
+    val unitNumber: String = "",
+    val postalCode: String = "",
+    val poBox: String = "",
+    val landmark: String = "",
+    val landmarkDetails: String = "",
+    val directions: String = "",
+    val accessInstructions: String = "",
+    val addressNotes: String = "",
+    val formattedAddress: String = "",
+    val addressLanguage: String = "",
+    val plusCode: String = "",
+    val what3wordsAddress: String = "",
     val latitude: Double? = null,
     val longitude: Double? = null,
     val attendanceType: String = "in_person",
@@ -76,8 +98,10 @@ data class Draft(
         return ZonedDateTime.of(d, t, zone).toInstant() // DST gaps are shifted forward by java.time
     }
 
+    /** Tags are comma-separated; preserve spaces inside a tag such as "Chamber Music". */
     fun tagList(): List<String> =
-        tags.split(",", "#", " ").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().take(10)
+        tags.split(",").map { it.trim().removePrefix("#").trim().lowercase() }
+            .filter { it.isNotEmpty() }.distinct().take(10)
 
     fun toInput(): ListingInputDto = ListingInputDto(
         listingType = listingType,
@@ -90,6 +114,28 @@ data class Draft(
         cityId = cityId.ifBlank { null },
         locationName = locationName.trim().ifBlank { null },
         address = address.trim().ifBlank { null },
+        regionName = regionName.trim(),
+        districtName = districtName.trim(),
+        neighborhood = neighborhood.trim(),
+        streetName = streetName.trim(),
+        streetType = streetType.trim(),
+        streetNumber = streetNumber.trim(),
+        buildingName = buildingName.trim(),
+        blockName = blockName.trim(),
+        entrance = entrance.trim(),
+        floorNumber = floorNumber.trim(),
+        unitNumber = unitNumber.trim(),
+        postalCode = postalCode.trim(),
+        poBox = poBox.trim(),
+        landmark = landmark.trim(),
+        landmarkDetails = landmarkDetails.trim(),
+        directions = directions.trim(),
+        accessInstructions = accessInstructions.trim(),
+        addressNotes = addressNotes.trim(),
+        formattedAddress = formattedAddress.trim(),
+        addressLanguage = addressLanguage.trim(),
+        plusCode = plusCode.trim(),
+        what3wordsAddress = what3wordsAddress.trim(),
         latitude = latitude,
         longitude = longitude,
         startAt = if (hasDates) startInstant()?.let(DateTimeFormatter.ISO_INSTANT::format) else null,
@@ -158,6 +204,28 @@ data class Draft(
                 cityName = l.cityName.orEmpty(),
                 locationName = l.locationName,
                 address = l.address,
+                regionName = l.regionName,
+                districtName = l.districtName,
+                neighborhood = l.neighborhood,
+                streetName = l.streetName,
+                streetType = l.streetType,
+                streetNumber = l.streetNumber,
+                buildingName = l.buildingName,
+                blockName = l.blockName,
+                entrance = l.entrance,
+                floorNumber = l.floorNumber,
+                unitNumber = l.unitNumber,
+                postalCode = l.postalCode,
+                poBox = l.poBox,
+                landmark = l.landmark,
+                landmarkDetails = l.landmarkDetails,
+                directions = l.directions,
+                accessInstructions = l.accessInstructions,
+                addressNotes = l.addressNotes,
+                formattedAddress = l.formattedAddress,
+                addressLanguage = l.addressLanguage,
+                plusCode = l.plusCode,
+                what3wordsAddress = l.what3wordsAddress,
                 latitude = l.latitude,
                 longitude = l.longitude,
                 attendanceType = l.attendanceType,
@@ -199,7 +267,7 @@ enum class DraftError {
     INVALID_URL, INVALID_TIMEZONE, EXPIRY_REQUIRED, INVALID_AGE,
 }
 
-enum class Step { TYPE, TEXT, DATE, PLACE, DETAILS, MAP, LINKS, IMAGE, PREVIEW }
+enum class Step { TYPE, TEXT, DATE, PLACE, MAP, LINKS, IMAGE, DETAILS, PREVIEW }
 
 object DraftValidator {
     fun validate(d: Draft, step: Step?, now: Instant, maxFutureDays: Int, expiryChoices: List<Int>): Map<String, DraftError> {
@@ -256,13 +324,13 @@ object DraftValidator {
 
     /** Which step shows a field, for jumping back to server-side validation errors. */
     fun stepOf(field: String): Step = when (field) {
-        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name", "event_format" -> Step.TYPE
+        "listing_type", "category_id", "subcategory_id", "custom_subcategory_name" -> Step.TYPE
+        "event_format", "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities", "contact_email", "contact_phone", "contact_whatsapp" -> Step.DETAILS
         "title", "description", "language_code", "tags" -> Step.TEXT
         "start_at", "end_at", "timezone", "expiry_days", "door_time" -> Step.DATE
-        "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type" -> Step.PLACE
-        "minimum_age", "age_restriction_note", "indoor_outdoor", "parking_available", "wheelchair_accessible", "public_transport_info", "venue_facilities" -> Step.DETAILS
+        "country_code", "city_id", "location_name", "address", "attendance_type", "admission_type", "region_name", "district_name", "neighborhood", "street_name", "street_type", "street_number", "building_name", "block_name", "entrance", "floor_number", "unit_number", "postal_code", "po_box", "landmark", "landmark_details", "directions", "access_instructions", "address_notes", "formatted_address", "address_language", "plus_code", "what3words_address" -> Step.PLACE
         "latitude", "longitude" -> Step.MAP
-        "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy", "contact_email", "contact_phone", "contact_whatsapp" -> Step.LINKS
+        "website_url", "registration_url", "ticket_url", "organizer_name", "sales_status", "refund_policy" -> Step.LINKS
         "image_id", "remote_image_url" -> Step.IMAGE
         else -> Step.PREVIEW
     }

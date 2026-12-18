@@ -1,9 +1,19 @@
 package online.eventeu.app.ui.discover
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +27,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Place
@@ -27,6 +39,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,19 +55,25 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -81,27 +100,27 @@ import online.eventeu.app.ui.components.localName
 private const val AD_EVERY = 6
 private const val MAX_CATEGORY_CHIPS = 8 // never show all categories at once (spec §21.5)
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()) {
+fun DiscoverScreen(
+    onOpen: (String) -> Unit,
+    onOpenScope: () -> Unit = {},
+    initialCustomCityQuery: String? = null,
+    vm: DiscoverViewModel = viewModel(),
+) {
     val container = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by vm.settings.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val items by vm.items.collectAsStateWithLifecycle()
+    val listings by vm.items.collectAsStateWithLifecycle()
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val canShowAds = rememberAdsAllowed()
-    var pickScope by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    var inspectorExpanded by remember { mutableStateOf(false) }
+    var previewState by remember { mutableStateOf("Live") }
+    LaunchedEffect(initialCustomCityQuery) { vm.setCustomCityQuery(initialCustomCityQuery) }
 
-    if (pickScope) {
-        ScopePickerDialog(onDismiss = { pickScope = false }, onPicked = { country, city ->
-            pickScope = false
-            scope.launch { container.changeScope(country, city) }
-        })
-    }
     if (filtersOpen) {
         DiscoverFiltersDialog(
             ui = ui,
@@ -124,140 +143,427 @@ fun DiscoverScreen(onOpen: (String) -> Unit, vm: DiscoverViewModel = viewModel()
         )
     }
 
-    val s = settings
-    if (s != null && s.country == null) {
+    val currentSettings = settings
+    if (currentSettings != null && currentSettings.country == null) {
         MessageState(
             title = stringResource(R.string.no_scope_title),
             body = stringResource(R.string.no_scope_hint),
             icon = Icons.Outlined.TravelExplore,
             actionLabel = stringResource(R.string.choose_location),
-            onAction = { pickScope = true },
+            onAction = onOpenScope,
         )
         return
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (!online) OfflineBanner()
-        if (sync.running) LinearProgressIndicator(Modifier.fillMaxWidth())
-
-        PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = sync.running,
+            onRefresh = vm::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item(key = "header") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // The geographic scope is shown as two distinct controls, as in screen 02.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(
-                                onClick = { pickScope = true },
-                                label = { Text(s?.countryName?.ifBlank { null } ?: stringResource(R.string.choose_country), maxLines = 1) },
-                                leadingIcon = { Icon(Icons.Outlined.Place, null) },
-                            )
-                            AssistChip(
-                                onClick = { pickScope = true },
-                                label = { Text(s?.cityName?.ifBlank { null } ?: stringResource(R.string.choose_city), maxLines = 1) },
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                stickyHeader(key = "discover-sticky-header") {
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        modifier = Modifier.fillMaxWidth(),
+                        shadowElevation = 2.dp,
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            OutlinedTextField(
-                                value = ui.text,
-                                onValueChange = vm::setText,
-                                modifier = Modifier.weight(1f),
-                                singleLine = true,
-                                shape = CircleShape,
-                                leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                                placeholder = { Text(stringResource(R.string.discover_search_hint)) },
-                            )
-                            IconButton(onClick = { filtersOpen = true }) {
-                                Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Box(
+                                        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text("E", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                                    }
+                                    Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                                }
+                                AssistChip(
+                                    onClick = onOpenScope,
+                                    label = {
+                                        Text(
+                                            listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
+                                                .joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
+                                            maxLines = 1,
+                                        )
+                                    },
+                                    leadingIcon = { Icon(Icons.Outlined.Place, contentDescription = null) },
+                                )
                             }
-                        }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(QuickFilter.entries.toList()) { q ->
-                                FilterChip(selected = ui.quick == q, onClick = { vm.setQuick(q) }, label = { Text(stringResource(q.label())) })
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AssistChip(
+                                    onClick = onOpenScope,
+                                    label = { Text(currentSettings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1) },
+                                )
+                                AssistChip(
+                                    onClick = onOpenScope,
+                                    label = { Text(ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
+                                )
                             }
-                        }
-                        if (categories.isNotEmpty()) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS), key = { it.id }) { cat ->
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedTextField(
+                                    value = ui.text,
+                                    onValueChange = vm::setText,
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true,
+                                    shape = CircleShape,
+                                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                                    placeholder = { Text(stringResource(R.string.discover_search_hint)) },
+                                )
+                                IconButton(onClick = { filtersOpen = true }) {
+                                    Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
+                                }
+                            }
+
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                item {
                                     FilterChip(
-                                        selected = ui.categoryId == cat.id,
-                                        onClick = { vm.setCategory(cat.id) },
-                                        label = { Text(cat.localName()) },
+                                        selected = ui.quick == QuickFilter.TODAY,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.TODAY) QuickFilter.ALL else QuickFilter.TODAY) },
+                                        label = { Text(stringResource(R.string.chip_today)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    FilterChip(
+                                        selected = ui.quick == QuickFilter.WEEKEND,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.WEEKEND) QuickFilter.ALL else QuickFilter.WEEKEND) },
+                                        label = { Text(stringResource(R.string.chip_weekend)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    FilterChip(
+                                        selected = ui.quick == QuickFilter.FREE,
+                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.FREE) QuickFilter.ALL else QuickFilter.FREE) },
+                                        label = { Text(stringResource(R.string.chip_free)) },
+                                        shape = CircleShape,
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        onClick = { vm.setSort(if (ui.sort == SortOrder.UPCOMING) SortOrder.NEWEST else SortOrder.UPCOMING) },
+                                        label = { Text(stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) },
                                     )
                                 }
                             }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SingleChoiceSegmentedButtonRow {
-                                SortOrder.entries.forEachIndexed { i, so ->
-                                    SegmentedButton(
-                                        selected = ui.sort == so,
-                                        onClick = { vm.setSort(so) },
-                                        shape = SegmentedButtonDefaults.itemShape(i, SortOrder.entries.size),
-                                    ) { Text(stringResource(if (so == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) }
-                                }
-                            }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) {
-                                when {
-                                    sync.failed -> Text(stringResource(R.string.sync_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                    sync.lastSyncedAt > 0 -> Text(
-                                        stringResource(R.string.last_synced, if (DateUtils.isToday(sync.lastSyncedAt)) Dates.time(sync.lastSyncedAt) else Dates.dateTime(sync.lastSyncedAt)) + " · " + stringResource(R.string.saved_offline),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            if (online) TextButton(onClick = vm::refresh, enabled = !sync.running) { Text(stringResource(R.string.sync_now)) }
                         }
                     }
                 }
 
-                if (items.isEmpty() && !sync.running) {
-                    item(key = "empty") {
+                item(key = "discover-state-inspector") {
+                    StateInspectorCard(
+                        expanded = inspectorExpanded,
+                        selected = previewState,
+                        onToggle = { inspectorExpanded = !inspectorExpanded },
+                        onSelect = { previewState = it },
+                    )
+                }
+
+                if (categories.isNotEmpty()) {
+                    item(key = "discover-category-stories") {
+                        CategoryStoryStrip(
+                            categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
+                            selectedId = ui.categoryId,
+                            onSelect = vm::setCategory,
+                        )
+                    }
+                }
+
+                if (previewState == "Offline" || !online) {
+                    item(key = "discover-offline-banner") { OfflineBanner(Modifier.padding(horizontal = 16.dp)) }
+                }
+                if (previewState == "Syncing" || sync.running) {
+                    item(key = "discover-syncing") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            LinearProgressIndicator(Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Synchronizing…", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                if (previewState == "Sync Failure" || sync.failed) {
+                    item(key = "discover-sync-failure") {
+                        Surface(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "Sync failed. Check your connection.",
+                                    Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                TextButton(onClick = vm::refresh) { Text(stringResource(R.string.retry)) }
+                            }
+                        }
+                    }
+                }
+
+                when {
+                    previewState == "Loading" -> item(key = "discover-loading") { DiscoverLoadingCard() }
+                    previewState == "No Scope" -> item(key = "discover-no-scope") {
+                        MessageState(
+                            title = stringResource(R.string.no_scope_title),
+                            body = stringResource(R.string.no_scope_hint),
+                            icon = Icons.Outlined.TravelExplore,
+                            actionLabel = stringResource(R.string.choose_location),
+                            onAction = onOpenScope,
+                            modifier = Modifier.padding(top = 20.dp),
+                        )
+                    }
+                    previewState == "No Results" || (listings.isEmpty() && !sync.running) -> item(key = "discover-empty") {
                         MessageState(
                             title = stringResource(R.string.no_results),
                             body = stringResource(if (online) R.string.no_results_hint else R.string.no_results_offline),
                             icon = Icons.Outlined.EventBusy,
                             actionLabel = stringResource(R.string.retry),
                             onAction = vm::refresh,
-                            modifier = Modifier.padding(top = 24.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
                         )
                     }
-                }
-
-                if (items.isNotEmpty()) {
-                    item(key = "results-heading") {
-                        EditorialSectionHeader(
-                            title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
-                        )
-                    }
-                }
-
-                itemsIndexed(items, key = { _, it -> it.id }) { index, listing ->
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        // The first upcoming listing with an image is the featured card (final design).
-                        ListingCard(
-                            listing,
-                            onClick = { onOpen(listing.id) },
-                            featured = index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING,
-                        )
-                        if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
-                            // Native ads are preferred (spec §3.2); without a native unit a banner is used.
-                            if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) FeedNativeAd(stringResource(R.string.ad_label))
-                            else BannerAd()
+                    else -> {
+                        if (listings.isNotEmpty()) {
+                            item(key = "discover-results-heading") {
+                                EditorialSectionHeader(
+                                    title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                        itemsIndexed(listings, key = { _, listing -> listing.id }) { index, listing ->
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING) {
+                                    DiscoverFeaturedCarousel(listing, onClick = { onOpen(listing.id) })
+                                } else {
+                                    ListingCard(
+                                        listing,
+                                        onClick = { onOpen(listing.id) },
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                    )
+                                }
+                                if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
+                                    if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
+                                        FeedNativeAd(stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
+                                    } else {
+                                        BannerAd(Modifier.padding(horizontal = 16.dp))
+                                    }
+                                }
+                            }
+                        }
+                        item(key = "discover-bottom-ad") {
+                            if (canShowAds && online) BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CategoryStoryStrip(
+    categories: List<online.eventeu.app.data.api.CategoryDto>,
+    selectedId: String?,
+    onSelect: (String) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        items(categories, key = { it.id }) { category ->
+            val selected = selectedId == category.id
+            val symbol = when (category.slug.lowercase()) {
+                "music" -> "♫"
+                "art" -> "✦"
+                "cinema", "film" -> "▣"
+                "theatre" -> "◈"
+                "festivals", "festival" -> "✺"
+                "calls", "call-for-participation" -> "↗"
+                else -> category.name.take(1).uppercase()
+            }
+            Column(
+                modifier = Modifier.width(68.dp).clickable { onSelect(category.id) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier.size(58.dp)
+                        .clip(CircleShape)
+                        .border(
+                            if (selected) 2.dp else 1.dp,
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            CircleShape,
+                        )
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        symbol,
+                        fontSize = 22.sp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Text(
+                    category.localName(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StateInspectorCard(
+    expanded: Boolean,
+    selected: String,
+    onToggle: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    if (!BuildConfig.DEBUG) return
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onToggle),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Inspect Discover States", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (expanded) "−" else "+", color = MaterialTheme.colorScheme.primary)
+            }
+            if (expanded) {
+                val states = listOf("Live", "Loading", "No Scope", "No Results", "Offline", "Syncing", "Sync Failure")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(states) { state ->
+                        SuggestionChip(
+                            onClick = { onSelect(state) },
+                            label = { Text(state, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+                Text("Preview: $selected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoverLoadingCard() {
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.65f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.9f).height(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth(.45f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+        }
+    }
+}
+
+
+@Composable
+private fun DiscoverFeaturedCarousel(
+    listing: online.eventeu.app.data.db.ListingEntity,
+    onClick: () -> Unit,
+) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    Box(Modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth(),
+        ) { page ->
+            if (page == 0) {
+                ListingCard(
+                    listing,
+                    onClick = onClick,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    featured = true,
+                )
+            } else {
+                Surface(
+                    onClick = onClick,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().height(220.dp).padding(24.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "EVENTEU · FEATURED",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(listing.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                            if (listing.description.isNotBlank()) {
+                                Text(
+                                    listing.description,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 3,
+                                )
+                            }
+                        }
+                        Text(
+                            online.eventeu.app.ui.components.listingMetaLine(listing),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        Surface(
+            Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 28.dp),
+            color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = .88f),
+            shape = CircleShape,
+        ) {
+            Text(
+                "${pagerState.currentPage + 1} / 2",
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }

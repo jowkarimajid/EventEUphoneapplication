@@ -35,9 +35,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +63,13 @@ import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.ui.account.AccountScreen
+import online.eventeu.app.ui.account.CompleteAddressScreen
+import online.eventeu.app.ui.account.DeleteAccountScreen
+import online.eventeu.app.ui.account.LanguageSelectionScreen
+import online.eventeu.app.ui.account.OfflineAndErrorStatesScreen
+import online.eventeu.app.data.resultOf
+import online.eventeu.app.data.sync.SyncWorker
+import online.eventeu.app.ui.appearance.AppearanceThemesScreen
 import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
@@ -68,12 +78,14 @@ import online.eventeu.app.ui.mylistings.MyListingsScreen
 import online.eventeu.app.ui.onboarding.OnboardingLanguageScreen
 import online.eventeu.app.ui.publish.PublishScreen
 import online.eventeu.app.ui.publisher.PublisherScreen
+import online.eventeu.app.ui.scope.GeographicScopeScreen
+import online.eventeu.app.ui.report.ReportListingScreen
 
 /** The five primary destinations (spec §21.4). */
 enum class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
-    DISCOVER("discover", R.string.nav_discover, Icons.Outlined.Explore),
+    PUBLISH("publish", R.string.nav_share_events, Icons.Outlined.AddCircleOutline),
     MAP("map", R.string.nav_map, Icons.Outlined.Map),
-    PUBLISH("publish", R.string.nav_publish, Icons.Outlined.AddCircleOutline),
+    DISCOVER("discover", R.string.nav_discover, Icons.Outlined.Explore),
     MINE("mine", R.string.nav_my_listings, Icons.AutoMirrored.Outlined.ListAlt),
     ACCOUNT("account", R.string.nav_account, Icons.Outlined.AccountCircle),
 }
@@ -92,23 +104,12 @@ fun EventEuNavHost(
     Scaffold(
         topBar = {
             when (tab) {
-                null, Tab.MAP -> Unit
-                // The Discover content owns its location-first header; avoid duplicating it here.
-                Tab.DISCOVER -> TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                )
+                null, Tab.MAP, Tab.DISCOVER, Tab.PUBLISH, Tab.MINE, Tab.ACCOUNT -> Unit
                 else -> CenterAlignedTopAppBar(title = { Text(stringResource(tab.label)) })
             }
         },
         bottomBar = {
-            if (tab != null) {
+            if (tab != null && tab != Tab.PUBLISH) {
                 // Floating five-destination dock from the Luxury Universal handoff.
                 Surface(
                     modifier = Modifier
@@ -190,7 +191,31 @@ fun EventEuNavHost(
                     },
                 )
             }
-            composable(Tab.DISCOVER.route) { DiscoverScreen(onOpen = { nav.navigate("detail/$it") }) }
+            composable(Tab.DISCOVER.route) {
+                val customCity by nav.currentBackStackEntry!!.savedStateHandle
+                    .getStateFlow<String?>("discover_custom_city", null)
+                    .collectAsStateWithLifecycle()
+                DiscoverScreen(
+                    onOpen = { nav.navigate("detail/$it") },
+                    onOpenScope = { nav.navigate("geographic-scope") },
+                    initialCustomCityQuery = customCity,
+                )
+            }
+            composable("geographic-scope") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                val scope = rememberCoroutineScope()
+                GeographicScopeScreen(
+                    onBack = { nav.popBackStack() },
+                    onApply = { country, city, customCity ->
+                        nav.previousBackStackEntry?.savedStateHandle?.set("discover_custom_city", customCity)
+                        scope.launch {
+                            container.changeScope(country, city)
+                            nav.popBackStack()
+                        }
+                    },
+                )
+            }
             composable(
                 "map?lat={lat}&lng={lng}",
                 arguments = listOf(
@@ -200,11 +225,19 @@ fun EventEuNavHost(
             ) { e ->
                 MapScreen(
                     onOpen = { nav.navigate("detail/$it") },
+                    onOpenScope = { nav.navigate("geographic-scope") },
+                    onOpenFilters = { nav.switchTab(Tab.DISCOVER.route) },
                     focusLat = e.arguments?.getString("lat")?.toDoubleOrNull(),
                     focusLng = e.arguments?.getString("lng")?.toDoubleOrNull(),
                 )
             }
-            composable(Tab.PUBLISH.route) { PublishScreen(onDone = { id -> nav.navigate("detail/$id") }) }
+            composable(Tab.PUBLISH.route) {
+                PublishScreen(
+                    onViewMyListings = { nav.switchTab(Tab.MINE.route) },
+                    onBackToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
+                    onCancel = { nav.switchTab(Tab.DISCOVER.route) },
+                )
+            }
             composable(Tab.MINE.route) {
                 MyListingsScreen(
                     onOpen = { nav.navigate("detail/$it") },
@@ -212,7 +245,57 @@ fun EventEuNavHost(
                     onPublish = { nav.switchTab(Tab.PUBLISH.route) },
                 )
             }
-            composable(Tab.ACCOUNT.route) { AccountScreen() }
+            composable(Tab.ACCOUNT.route) {
+                AccountScreen(
+                    onOpenGeographicScope = { nav.navigate("geographic-scope") },
+                    onOpenAppearance = { nav.navigate("appearance-themes") },
+                    onOpenLanguage = { nav.navigate("language-selection") },
+                    onOpenDeleteAccount = { nav.navigate("delete-account") },
+                    onOpenOfflineErrors = { nav.navigate("offline-error-states") },
+                    onOpenFutureAddress = { nav.navigate("complete-address") },
+                )
+            }
+            composable("appearance-themes") {
+                AppearanceThemesScreen(onBack = { nav.popBackStack() })
+            }
+            composable("language-selection") {
+                LanguageSelectionScreen(onBack = { nav.popBackStack() })
+            }
+            composable("complete-address") {
+                CompleteAddressScreen(onBack = { nav.popBackStack() })
+            }
+            composable("delete-account") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                DeleteAccountScreen(
+                    onBack = { nav.popBackStack() },
+                    onConfirmDelete = { resultOf { container.auth.deleteAccount(context) } },
+                    onGoToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
+                    adsAllowed = rememberAdsAllowed(),
+                )
+            }
+            composable("offline-error-states") {
+                val context = LocalContext.current
+                val container = (context.applicationContext as EventEuApp).container
+                val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+                val scopeLabel = listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifBlank { "your selected area" }
+                OfflineAndErrorStatesScreen(
+                    onBack = { nav.popBackStack() },
+                    onRetryInternet = { SyncWorker.syncNow(context) },
+                    onRetrySync = { SyncWorker.syncNow(context) },
+                    onRetryImageUpload = { nav.switchTab(Tab.PUBLISH.route) },
+                    onOpenSettings = {
+                        context.startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:${context.packageName}"),
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    },
+                    selectedScopeLabel = scopeLabel,
+                    adsAllowed = rememberAdsAllowed(),
+                )
+            }
             composable(
                 "detail/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
@@ -226,6 +309,7 @@ fun EventEuNavHost(
                     onUpdateReport = { nav.navigate("update-report/$it") },
                     onOpenMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
                     onOpenPublisher = { nav.navigate("publisher/$it") },
+                    onReportListing = { nav.navigate("report/$it") },
                 )
             }
             composable(
@@ -235,14 +319,25 @@ fun EventEuNavHost(
             ) {
                 PublisherScreen(onBack = { if (!nav.popBackStack()) nav.switchTab(Tab.DISCOVER.route) }, onOpen = { nav.navigate("detail/$it") })
             }
+            composable(
+                "report/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType }),
+            ) {
+                ReportListingScreen(onClose = { nav.popBackStack() })
+            }
             composable("update-report/{id}") { e ->
                 UpdateReportScreen(listingId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
             composable("edit/{id}") { e ->
-                PublishScreen(editId = e.arguments?.getString("id"), onDone = { id ->
-                    nav.popBackStack()
-                    nav.navigate("detail/$id")
-                })
+                PublishScreen(
+                    editId = e.arguments?.getString("id"),
+                    onViewMyListings = {
+                        nav.popBackStack()
+                        nav.switchTab(Tab.MINE.route)
+                    },
+                    onBackToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
+                    onCancel = { nav.popBackStack() },
+                )
             }
         }
     }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -50,7 +49,6 @@ import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.EditorialStepProgress
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.ListingImage
-import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
 import online.eventeu.app.ui.components.listingTypeLabel
@@ -68,7 +66,9 @@ private val ADMISSION = listOf("free", "paid", "donation", "invitation_only", "n
 @Composable
 fun PublishScreen(
     editId: String? = null,
-    onDone: (listingId: String) -> Unit,
+    onViewMyListings: () -> Unit,
+    onBackToDiscover: () -> Unit,
+    onCancel: () -> Unit,
     vm: PublishViewModel = viewModel(key = "publish-${editId ?: "new"}"),
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
@@ -83,19 +83,91 @@ fun PublishScreen(
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator() }
         return
     }
-    ui.publishedId?.let { id ->
-        MessageState(
-            title = stringResource(if (editId != null) R.string.updated_success else R.string.published_success),
-            icon = Icons.Outlined.CheckCircle,
-            actionLabel = stringResource(R.string.view_listing),
-            onAction = { vm.reset(); onDone(id) },
+    val cancelPublishing = {
+        vm.abandon()
+        onCancel()
+    }
+    BackHandler {
+        if (!vm.back()) cancelPublishing()
+    }
+    val err = errorTexts(ui)
+    val d = ui.draft
+
+    if (ui.step == Step.TYPE) {
+        PublishTypeCategoryStep(
+            ui = ui,
+            vm = vm,
+            onCancel = cancelPublishing,
+            errors = err,
+        )
+        return
+    }
+    if (ui.step == Step.TEXT) {
+        PublishContentStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+    if (ui.step == Step.DATE) {
+        PublishScheduleStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+    if (ui.step == Step.PLACE) {
+        PublishLocationStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+    if (ui.step == Step.MAP) {
+        PublishMapLocationStep(
+            ui = ui,
+            vm = vm,
+        )
+        return
+    }
+    if (ui.step == Step.LINKS) {
+        PublishOrganiserLinksStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+    if (ui.step == Step.IMAGE) {
+        PublishImageStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
         )
         return
     }
 
-    BackHandler(enabled = ui.step.ordinal > 0) { vm.back() }
-    val err = errorTexts(ui)
-    val d = ui.draft
+    if (ui.step == Step.DETAILS) {
+        PublishAdditionalInfoStep(
+            ui = ui,
+            vm = vm,
+            errors = err,
+        )
+        return
+    }
+
+    if (ui.step == Step.PREVIEW) {
+        PublishPreviewConfirmScreen(
+            ui = ui,
+            vm = vm,
+            onViewMyListings = { vm.reset(); onViewMyListings() },
+            onBackToDiscover = { vm.reset(); onBackToDiscover() },
+        )
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         EditorialStepProgress(
@@ -128,7 +200,6 @@ fun PublishScreen(
                     if (d.categoryIsOther || d.subcategoryIsOther) {
                         Field(d.customSubcategory, { v -> vm.edit { it.copy(customSubcategory = v) } }, stringResource(R.string.field_custom_subcategory), err["custom_subcategory_name"], 80)
                     }
-                    Dropdown(stringResource(R.string.field_event_format), listOf("", "concert", "festival", "conference", "workshop", "exhibition", "sports", "theatre", "market", "screening", "other"), d.eventFormat, { if (it.isBlank()) "—" else it.replaceFirstChar { ch -> ch.uppercase() } }) { v -> vm.edit { it.copy(eventFormat = v) } }
                 }
                 Step.TEXT -> {
                     Field(d.title, { v -> vm.edit { it.copy(title = v) } }, stringResource(R.string.field_title), err["title"], 160)
@@ -176,15 +247,7 @@ fun PublishScreen(
                     Field(d.address, { v -> vm.edit { it.copy(address = v) } }, stringResource(R.string.field_address), err["address"], 300)
                     Dropdown(stringResource(R.string.field_admission), ADMISSION, d.admissionType, { stringResource(admissionLabel(it)) }) { v -> vm.edit { it.copy(admissionType = v) } }
                 }
-                Step.DETAILS -> {
-                    Field(d.minimumAge, { v -> vm.edit { it.copy(minimumAge = v) } }, stringResource(R.string.field_minimum_age), err["minimum_age"], 3, keyboard = KeyboardType.Number)
-                    Field(d.ageRestrictionNote, { v -> vm.edit { it.copy(ageRestrictionNote = v) } }, stringResource(R.string.field_age_note), maxLength = 1000)
-                    Dropdown(stringResource(R.string.field_indoor_outdoor), listOf("unknown", "indoor", "outdoor", "both"), d.indoorOutdoor, { it }) { v -> vm.edit { it.copy(indoorOutdoor = v) } }
-                    Dropdown(stringResource(R.string.field_parking), listOf("unknown", "true", "false"), d.parkingAvailable.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(parkingAvailable = if (v == "unknown") "" else v) } }
-                    Dropdown(stringResource(R.string.field_wheelchair), listOf("unknown", "true", "false"), d.wheelchairAccessible.ifBlank { "unknown" }, { if (it == "true") stringResource(R.string.yes) else if (it == "false") stringResource(R.string.no) else stringResource(R.string.unknown) }) { v -> vm.edit { it.copy(wheelchairAccessible = if (v == "unknown") "" else v) } }
-                    Field(d.publicTransportInfo, { v -> vm.edit { it.copy(publicTransportInfo = v) } }, stringResource(R.string.field_public_transport), maxLength = 2000, minLines = 2)
-                    Field(d.venueFacilities, { v -> vm.edit { it.copy(venueFacilities = v) } }, stringResource(R.string.field_venue_facilities), maxLength = 1500)
-                }
+                Step.DETAILS -> Unit
                 Step.MAP -> MapStep(ui, vm)
                 Step.LINKS -> {
                     Field(d.organizerName, { v -> vm.edit { it.copy(organizerName = v) } }, stringResource(R.string.field_organizer), err["organizer_name"], 200)
