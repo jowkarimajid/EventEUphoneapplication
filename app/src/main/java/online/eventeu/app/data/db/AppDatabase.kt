@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ListingEntity::class, SyncStateEntity::class, TranslationEntity::class, ReferenceEntity::class],
-    version = 3, // 3: additive cached event detail fields
+    version = 4, // 4: cache structured venue address fields
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,9 +43,36 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE listings ADD COLUMN regionName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN districtName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN neighborhood TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN streetName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN streetType TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN streetNumber TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN buildingName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN blockName TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN entrance TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN floorNumber TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN unitNumber TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN postalCode TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN poBox TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN landmark TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN landmarkDetails TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN directions TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN accessInstructions TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN addressNotes TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN formattedAddress TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN addressLanguage TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN plusCode TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN what3wordsAddress TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "eventeu.db")
-                .addMigrations(MIGRATION_2_3)
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
     }
