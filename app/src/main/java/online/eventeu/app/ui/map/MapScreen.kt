@@ -183,7 +183,7 @@ fun MapScreen(
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(center, 5.5))
             }
         } else if (focusLat == null || focusLng == null) {
-            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 2.7))
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 2.2))
         }
     }
 
@@ -224,7 +224,7 @@ fun MapScreen(
             scope.launch {
                 val target = when {
                     focusLat != null && focusLng != null -> LatLng(focusLat, focusLng) to 14.0
-                    else -> LatLng(50.0, 10.0) to 2.7
+                    else -> LatLng(50.0, 10.0) to 2.2
                 }
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(target.first, target.second))
             }
