@@ -9,6 +9,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      EVENTEU_DEBUG_KEYSTORE_BASE64: ${{ secrets.EVENTEU_DEBUG_KEYSTORE_BASE64 }}
+      EVENTEU_DEBUG_STORE_PASSWORD: ${{ secrets.EVENTEU_DEBUG_STORE_PASSWORD }}
+      EVENTEU_DEBUG_KEY_ALIAS: ${{ secrets.EVENTEU_DEBUG_KEY_ALIAS }}
+      EVENTEU_DEBUG_KEY_PASSWORD: ${{ secrets.EVENTEU_DEBUG_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,10 +21,27 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Validate and restore stable debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in EVENTEU_DEBUG_KEYSTORE_BASE64 EVENTEU_DEBUG_STORE_PASSWORD EVENTEU_DEBUG_KEY_ALIAS EVENTEU_DEBUG_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required repository Actions secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$EVENTEU_DEBUG_KEYSTORE_BASE64" | base64 --decode > eventeu-debug.keystore
+          test -s eventeu-debug.keystore
+          keytool -list -v -keystore eventeu-debug.keystore -storepass "$EVENTEU_DEBUG_STORE_PASSWORD" -alias "$EVENTEU_DEBUG_KEY_ALIAS" | grep -E 'SHA1:|SHA256:'
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Debug build
         run: ./gradlew assembleDebug --stacktrace
+      - name: Verify APK signing certificate
+        run: |
+          set -euo pipefail
+          apksigner verify --print-certs app/build/outputs/apk/debug/*.apk
       - name: Upload Room schema snapshots
         uses: actions/upload-artifact@v4
         with:
@@ -34,3 +56,6 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Remove signing key from runner
+        if: always()
+        run: rm -f eventeu-debug.keystore
