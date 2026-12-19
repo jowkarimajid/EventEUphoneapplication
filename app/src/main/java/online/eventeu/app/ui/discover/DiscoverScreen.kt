@@ -159,9 +159,11 @@ fun DiscoverScreen(
         PullToRefreshBox(
             isRefreshing = sync.running,
             onRefresh = vm::refresh,
-            modifier = Modifier.fillMaxSize(),
+            // Measure the refresh container against the remaining screen height.
+            modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
             LazyColumn(
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
