@@ -39,9 +39,20 @@ jobs:
       - name: Debug build
         run: ./gradlew assembleDebug --stacktrace
       - name: Verify APK signing certificate
+        shell: bash
         run: |
           set -euo pipefail
-          apksigner verify --print-certs app/build/outputs/apk/debug/*.apk
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" || ! -d "$SDK_ROOT/build-tools" ]]; then
+            echo "::error::Android SDK build-tools directory was not found"
+            exit 1
+          fi
+          APK_SIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner -perm -u+x | sort -V | tail -n 1)"
+          if [[ -z "$APK_SIGNER" ]]; then
+            echo "::error::apksigner was not found under $SDK_ROOT/build-tools"
+            exit 1
+          fi
+          "$APK_SIGNER" verify --print-certs app/build/outputs/apk/debug/*.apk
       - name: Upload Room schema snapshots
         uses: actions/upload-artifact@v4
         with:
