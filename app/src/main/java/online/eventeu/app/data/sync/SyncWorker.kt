@@ -21,6 +21,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val container = (applicationContext as EventEuApp).container
         val country = container.settings.settings.first().country ?: return Result.success()
+        if (country == "*") return Result.success()
         return try {
             container.syncEngine.sync(country)
             Result.success()
