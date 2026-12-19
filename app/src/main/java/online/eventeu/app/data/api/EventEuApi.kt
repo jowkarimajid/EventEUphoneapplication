@@ -108,7 +108,7 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
     suspend fun publisher(id: String): PublisherDto = get(url("publishers", id), PublisherDto.serializer())
 
     suspend fun mapListings(query: ListingQuery, bbox: DoubleArray): MapResponse {
-        val b = url("map", "listings").newBuilder().also(query.copy(limit = 500)::applyTo)
+        val b = url("map", "listings").newBuilder().also(query.copy(limit = 1000)::applyTo)
         b.addQueryParameter("bbox", bbox.joinToString(","))
         return get(b.build(), MapResponse.serializer())
     }
