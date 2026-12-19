@@ -298,7 +298,10 @@ private fun MapStep(ui: PublishUi, vm: PublishViewModel) {
         Text("%.5f, %.5f".format(java.util.Locale.ROOT, d.latitude, d.longitude), style = MaterialTheme.typography.bodySmall)
     }
     val styleUrl = ui.meta?.map?.styleUrl.orEmpty()
-    if (styleUrl.isBlank()) {
+    val tileUrl = ui.meta?.map?.tileUrl.orEmpty()
+    val attribution = ui.meta?.map?.attribution.orEmpty()
+    val mapAvailable = styleUrl.isNotBlank() || tileUrl.isNotBlank()
+    if (!mapAvailable) {
         Text(stringResource(R.string.map_unavailable), color = MaterialTheme.colorScheme.error)
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -310,6 +313,8 @@ private fun MapStep(ui: PublishUi, vm: PublishViewModel) {
         val city = ui.cities.firstOrNull { it.id == d.cityId }
         LocationPickerDialog(
             styleUrl = styleUrl,
+            tileUrl = tileUrl,
+            attribution = attribution,
             initial = if (d.latitude != null && d.longitude != null) LatLng(d.latitude, d.longitude) else null,
             fallbackCenter = if (city?.latitude != null && city.longitude != null) LatLng(city.latitude, city.longitude) else null,
             onDismiss = { open = false },
