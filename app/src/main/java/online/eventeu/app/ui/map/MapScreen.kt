@@ -1,17 +1,20 @@
 package online.eventeu.app.ui.map
 
 import android.graphics.Color
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,22 +25,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import online.eventeu.app.EventEuApp
+import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
-import online.eventeu.app.R
+import online.eventeu.app.data.api.CityDto
+import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MapMarkerDto
 import online.eventeu.app.data.db.DiscoverFilter
@@ -47,6 +54,7 @@ import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.listingTypeLabel
+import online.eventeu.app.ui.components.localName
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -56,23 +64,85 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 
 private const val SOURCE = "eventeu-listings"
 private const val LAYER = "eventeu-listings-layer"
 
+private enum class MapDateFilter(val label: String) {
+    ALL("Any time"),
+    TODAY("Today"),
+    THIS_WEEK("This week"),
+    THIS_WEEKEND("This weekend"),
+    THIS_MONTH("This month"),
+    THIS_SEASON("This season"),
+    THIS_YEAR("This year"),
+    NEXT_YEAR("Next year"),
+}
+
+private fun MapDateFilter.range(zone: ZoneId, now: Instant = Instant.now()): Pair<String?, String?> {
+    if (this == MapDateFilter.ALL) return null to null
+    val today = now.atZone(zone).toLocalDate()
+    fun start(day: LocalDate) = day.atStartOfDay(zone).toInstant()
+    val (from, until) = when (this) {
+        MapDateFilter.ALL -> return null to null
+        MapDateFilter.TODAY -> today to today.plusDays(1)
+        MapDateFilter.THIS_WEEK -> {
+            val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            monday to monday.plusWeeks(1)
+        }
+        MapDateFilter.THIS_WEEKEND -> {
+            val friday = when (today.dayOfWeek) {
+                DayOfWeek.SATURDAY, DayOfWeek.SUNDAY -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY))
+                else -> today.with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY))
+            }
+            val weekendStart = friday.atTime(18, 0).atZone(zone).toInstant()
+            val effectiveStart = if (weekendStart.isBefore(now)) now else weekendStart
+            return effectiveStart.toString() to start(friday.plusDays(3)).toString()
+        }
+        MapDateFilter.THIS_MONTH -> {
+            val month = YearMonth.from(today)
+            month.atDay(1) to month.plusMonths(1).atDay(1)
+        }
+        MapDateFilter.THIS_SEASON -> {
+            val firstMonth = ((today.monthValue - 1) / 3) * 3 + 1
+            val quarter = YearMonth.of(today.year, firstMonth)
+            quarter.atDay(1) to quarter.plusMonths(3).atDay(1)
+        }
+        MapDateFilter.THIS_YEAR -> LocalDate.of(today.year, 1, 1) to LocalDate.of(today.year + 1, 1, 1)
+        MapDateFilter.NEXT_YEAR -> LocalDate.of(today.year + 1, 1, 1) to LocalDate.of(today.year + 2, 1, 1)
+    }
+    return start(from).toString() to start(until).toString()
+}
+
 /**
- * Discovery map (spec §12.3): viewport-bounded queries, marker selection and a summary card.
- * Offline it shows synced listings that have coordinates. Listings without coordinates are
- * never drawn as precise markers.
+ * Europe-wide discovery map. Country, city and time filters are independent and are applied
+ * to the viewport query; with both location filters set to All, markers from every country
+ * in the visible map area are returned.
  */
 @Composable
-fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilters: () -> Unit = {}, focusLat: Double? = null, focusLng: Double? = null) {
+fun MapScreen(
+    onOpen: (String) -> Unit,
+    onOpenScope: () -> Unit = {},
+    onOpenFilters: () -> Unit = {},
+    focusLat: Double? = null,
+    focusLng: Double? = null,
+) {
     val c = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val markerColor = MaterialTheme.colorScheme.primary.toArgb()
     val adsAllowed = rememberAdsAllowed()
+
+    var countries by remember { mutableStateOf<List<CountryDto>>(emptyList()) }
+    var cities by remember { mutableStateOf<List<CityDto>>(emptyList()) }
+    var selectedCountryCode by remember { mutableStateOf<String?>(null) }
+    var selectedCityId by remember { mutableStateOf<String?>(null) }
+    var selectedWhen by remember { mutableStateOf(MapDateFilter.ALL) }
     var pinnedCount by remember { mutableStateOf(0) }
     var refreshViewport by remember { mutableStateOf<(() -> Unit)?>(null) }
     var styleUrl by remember { mutableStateOf<String?>(null) }
@@ -81,6 +151,7 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
     var loaded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
     var truncated by remember { mutableStateOf(false) }
+    var activeMap by remember { mutableStateOf<MapLibreMap?>(null) }
     val scope = rememberCoroutineScope()
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
@@ -89,8 +160,41 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
         styleUrl = config?.styleUrl.orEmpty()
         tileUrl = config?.tileUrl.orEmpty()
         mapAttribution = config?.attribution.orEmpty()
+        countries = resultOf { c.reference.countries() }.getOrDefault(emptyList())
         loaded = true
     }
+
+    LaunchedEffect(selectedCountryCode) {
+        selectedCityId = null
+        cities = if (selectedCountryCode == null) emptyList() else {
+            resultOf { c.reference.cities(selectedCountryCode!!) }.getOrDefault(emptyList())
+        }
+    }
+
+    LaunchedEffect(selectedCountryCode, selectedCityId, cities) {
+        val map = activeMap ?: return@LaunchedEffect
+        val city = cities.firstOrNull { it.id == selectedCityId }
+        if (city?.latitude != null && city.longitude != null) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(city.latitude, city.longitude), 11.0))
+        } else if (selectedCountryCode != null) {
+            val located = cities.mapNotNull { item ->
+                if (item.latitude != null && item.longitude != null) LatLng(item.latitude, item.longitude) else null
+            }
+            if (located.isNotEmpty()) {
+                val center = LatLng(located.map { it.latitude }.average(), located.map { it.longitude }.average())
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(center, 5.5))
+            }
+        } else if (focusLat == null || focusLng == null) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
+        }
+    }
+
+    val currentCountry by rememberUpdatedState(selectedCountryCode)
+    val currentCity by rememberUpdatedState(selectedCityId)
+    val currentWhen by rememberUpdatedState(selectedWhen)
+    val dateRange = selectedWhen.range(ZoneId.systemDefault())
+    val currentFrom by rememberUpdatedState(dateRange.first)
+    val currentTo by rememberUpdatedState(dateRange.second)
 
     val url = styleUrl
     val tiles = tileUrl
@@ -100,6 +204,9 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
         return
     }
 
+    val countryLabel = countries.firstOrNull { it.code == selectedCountryCode }?.localName() ?: "All countries"
+    val cityLabel = cities.firstOrNull { it.id == selectedCityId }?.name ?: "All cities"
+
     Box(Modifier.fillMaxSize()) {
         MapLibreView(
             styleUrl = url,
@@ -107,6 +214,7 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
             attribution = mapAttribution,
             modifier = Modifier.fillMaxSize(),
         ) { map, style ->
+            activeMap = map
             style.addSource(GeoJsonSource(SOURCE, FeatureCollection.fromFeatures(emptyList())))
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
@@ -117,14 +225,9 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
                 ),
             )
             scope.launch {
-                val s = c.settings.settings.first()
                 val target = when {
                     focusLat != null && focusLng != null -> LatLng(focusLat, focusLng) to 14.0
-                    else -> {
-                        val city = s.country?.let { cc -> resultOf { c.reference.cities(cc) }.getOrNull()?.firstOrNull { it.id == s.cityId } }
-                        if (city?.latitude != null && city.longitude != null) LatLng(city.latitude, city.longitude) to 11.0
-                        else LatLng(50.0, 10.0) to 3.5 // Europe
-                    }
+                    else -> LatLng(50.0, 10.0) to 3.5
                 }
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(target.first, target.second))
             }
@@ -132,10 +235,12 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
                 queryJob?.cancel()
                 queryJob = scope.launch {
                     delay(250)
-                    val (markers, cut) = loadMarkers(c, map)
+                    val (markers, cut) = loadMarkers(c, map, currentCountry, currentCity, currentFrom, currentTo)
                     truncated = cut
                     pinnedCount = markers.size
-                    style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(markers.map { it.toFeature() }))
+                    style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(
+                        FeatureCollection.fromFeatures(markers.map { it.toFeature() }),
+                    )
                     markerCache = markers.associateBy { it.id }
                 }
             }
@@ -151,56 +256,148 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Column(Modifier.padding(14.dp)) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Map · " + (settings?.cityName ?: stringResource(R.string.choose_city)), style = MaterialTheme.typography.titleLarge)
-                        Text(settings?.countryName.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Map · EventEU", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            if (selectedCountryCode == null) "Events across all countries" else countryLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    Surface(onClick = onOpenFilters, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        onClick = onOpenFilters,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Tune, contentDescription = null)
                             Text("Filters", Modifier.padding(start = 5.dp), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                    Surface(onClick = onOpenScope, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Column(Modifier.padding(9.dp)) { Text("Country", style = MaterialTheme.typography.labelSmall); Text(settings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1, style = MaterialTheme.typography.labelLarge) }
-                    }
-                    Surface(onClick = onOpenScope, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Column(Modifier.padding(9.dp)) { Text("City", style = MaterialTheme.typography.labelSmall); Text(settings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1, style = MaterialTheme.typography.labelLarge) }
-                    }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FilterDropdown(
+                        title = "Country",
+                        selectedLabel = countryLabel,
+                        selectedValue = selectedCountryCode,
+                        options = listOf("All countries" to null) + countries.map { it.localName() to it.code },
+                        onSelect = { selectedCountryCode = it; selectedCityId = null },
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterDropdown(
+                        title = "City",
+                        selectedLabel = cityLabel,
+                        selectedValue = selectedCityId,
+                        options = listOf("All cities" to null) + cities.map { it.name to it.id },
+                        onSelect = { selectedCityId = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterDropdown(
+                        title = "Time",
+                        selectedLabel = selectedWhen.label,
+                        selectedValue = selectedWhen.name,
+                        options = MapDateFilter.entries.map { it.label to it.name },
+                        onSelect = { value -> selectedWhen = MapDateFilter.entries.firstOrNull { it.name == value } ?: MapDateFilter.ALL },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween) {
-                    Text("$pinnedCount pinned events", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Surface(onClick = { refreshViewport?.invoke() }, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("$pinnedCount events in this map area", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Surface(
+                        onClick = { refreshViewport?.invoke() },
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
                         Text("Search area", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }
         }
+
         if (truncated) {
-            Surface(Modifier.align(Alignment.TopCenter).padding(top = 84.dp, start = 12.dp, end = 12.dp), shape = MaterialTheme.shapes.small, tonalElevation = 3.dp) {
+            Surface(
+                Modifier.align(Alignment.TopCenter).padding(top = 166.dp, start = 12.dp, end = 12.dp),
+                shape = MaterialTheme.shapes.small,
+                tonalElevation = 3.dp,
+            ) {
                 Text(stringResource(R.string.map_truncated), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-        selected?.let { m ->
-            Card(onClick = { onOpen(m.id) }, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(listingTypeLabel(m.listingType)) + " · " + m.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    Text(m.title, style = MaterialTheme.typography.titleMedium)
-                    val date = parseTime(m.startAt)?.let { Dates.dateTime(it) }
-                    Text(listOfNotNull(date, m.cityName, stringResource(admissionLabel(m.admissionType))).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.open_details), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            selected?.let { marker ->
+                Card(onClick = { onOpen(marker.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(listingTypeLabel(marker.listingType)) + " · " + marker.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(marker.title, style = MaterialTheme.typography.titleMedium)
+                        val date = parseTime(marker.startAt)?.let { Dates.dateTime(it) }
+                        Text(listOfNotNull(date, marker.cityName, stringResource(admissionLabel(marker.admissionType))).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.open_details), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
+            if (adsAllowed) BannerAd(Modifier.fillMaxWidth())
         }
-        if (adsAllowed) BannerAd(Modifier.fillMaxWidth())
+    }
+
+    LaunchedEffect(selectedCountryCode, selectedCityId, selectedWhen) {
+        selected = null
+        refreshViewport?.invoke()
+    }
+}
+
+@Composable
+private fun FilterDropdown(
+    title: String,
+    selectedLabel: String,
+    selectedValue: String?,
+    options: List<Pair<String, String?>>,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Surface(
+            onClick = { expanded = true },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    selectedLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 420.dp),
+        ) {
+            options.forEach { (label, value) ->
+                DropdownMenuItem(
+                    text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = { onSelect(value); expanded = false },
+                    trailingIcon = if (value == selectedValue) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                )
+            }
         }
     }
 }
@@ -210,24 +407,53 @@ private var markerCache: Map<String, MapMarkerDto> = emptyMap()
 private fun MapMarkerDto.toFeature(): Feature =
     Feature.fromGeometry(Point.fromLngLat(longitude, latitude)).apply { addStringProperty("id", id) }
 
-/** Online: viewport query to the API. Offline or on failure: synced listings with coordinates. */
-private suspend fun loadMarkers(c: online.eventeu.app.AppContainer, map: MapLibreMap): Pair<List<MapMarkerDto>, Boolean> {
-    val b = map.projection.visibleRegion.latLngBounds
-    val bbox = doubleArrayOf(b.longitudeWest, b.latitudeSouth, b.longitudeEast, b.latitudeNorth)
+/** Online: viewport query to the API. Offline: cached listings with coordinates and matching filters. */
+private suspend fun loadMarkers(
+    c: online.eventeu.app.AppContainer,
+    map: MapLibreMap,
+    country: String?,
+    city: String?,
+    from: String?,
+    to: String?,
+): Pair<List<MapMarkerDto>, Boolean> {
+    val bounds = map.projection.visibleRegion.latLngBounds
+    val bbox = doubleArrayOf(bounds.longitudeWest, bounds.latitudeSouth, bounds.longitudeEast, bounds.latitudeNorth)
     return resultOf {
-        val r = c.api.mapListings(ListingQuery(timezone = ZoneId.systemDefault().id), bbox)
-        r.items to r.truncated
+        val query = ListingQuery(
+            country = country,
+            city = city,
+            from = from,
+            to = to,
+            timezone = ZoneId.systemDefault().id,
+            limit = 500,
+        )
+        val response = c.api.mapListings(query, bbox)
+        response.items to response.truncated
     }.getOrElse {
-        val s = c.settings.settings.first()
-        val local = c.listings.observe(DiscoverFilter(country = s.country, limit = 500)).first()
-        local.filter { l ->
-            val lat = l.latitude; val lng = l.longitude
-            lat != null && lng != null && lat in b.latitudeSouth..b.latitudeNorth && lng in b.longitudeWest..b.longitudeEast
-        }.map { l ->
+        val local = c.listings.observe(DiscoverFilter(country = country, cityId = city, limit = 500)).first()
+        val fromMillis = from?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+        val toMillis = to?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+        local.filter { listing ->
+            val lat = listing.latitude
+            val lng = listing.longitude
+            val inBounds = lat != null && lng != null &&
+                lat in bounds.latitudeSouth..bounds.latitudeNorth &&
+                lng in bounds.longitudeWest..bounds.longitudeEast
+            val inTime = (fromMillis == null || (listing.startAt != null && listing.startAt < (toMillis ?: Long.MAX_VALUE) &&
+                (listing.endAt ?: listing.startAt)!! >= fromMillis)) &&
+                (toMillis == null || (listing.startAt != null && listing.startAt < toMillis))
+            inBounds && inTime
+        }.map { listing ->
             MapMarkerDto(
-                id = l.id, title = l.title, latitude = l.latitude!!, longitude = l.longitude!!, listingType = l.listingType,
-                category = l.categoryName, startAt = l.startAt?.let { Instant.ofEpochMilli(it).toString() },
-                cityName = l.cityName, admissionType = l.admissionType,
+                id = listing.id,
+                title = listing.title,
+                latitude = listing.latitude!!,
+                longitude = listing.longitude!!,
+                listingType = listing.listingType,
+                category = listing.categoryName,
+                startAt = listing.startAt?.let { Instant.ofEpochMilli(it).toString() },
+                cityName = listing.cityName,
+                admissionType = listing.admissionType,
             )
         } to false
     }
