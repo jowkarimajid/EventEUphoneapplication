@@ -150,6 +150,7 @@ fun MapScreen(
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
     var truncated by remember { mutableStateOf(false) }
     var activeMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var mapMenuExpanded by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
@@ -241,6 +242,11 @@ fun MapScreen(
                     markerCache = markers.associateBy { it.id }
                 }
             }
+            map.addOnCameraMoveStartedListener { reason ->
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
+                    mapMenuExpanded = false
+                }
+            }
             map.addOnCameraIdleListener { refreshViewport?.invoke() }
             map.addOnMapClickListener { point ->
                 val hit = map.queryRenderedFeatures(map.projection.toScreenLocation(point), LAYER).firstOrNull()
@@ -249,86 +255,112 @@ fun MapScreen(
             }
         }
 
-        Surface(
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Map · EventEU", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            if (selectedCountryCode == null) "Events across all countries" else countryLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        if (mapMenuExpanded) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Map · EventEU", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                if (selectedCountryCode == null) "Events across all countries" else countryLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Surface(
+                            onClick = onOpenFilters,
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Tune, contentDescription = null)
+                                Text("Filters", Modifier.padding(start = 5.dp), style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                        Surface(
+                            onClick = { mapMenuExpanded = false },
+                            modifier = Modifier.padding(start = 6.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Text("−", Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FilterDropdown(
+                            title = "Country",
+                            selectedLabel = countryLabel,
+                            selectedValue = selectedCountryCode,
+                            options = listOf("All countries" to null) + countries.map { it.localName() to it.code },
+                            onSelect = {
+                                selectedCountryCode = it
+                                selectedCityId = null
+                                if (it == null) activeMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        FilterDropdown(
+                            title = "City",
+                            selectedLabel = cityLabel,
+                            selectedValue = selectedCityId,
+                            options = listOf("All cities" to null) + cities.map { (it.localizedNames[java.util.Locale.getDefault().language] ?: it.name) to it.id },
+                            onSelect = { selectedCityId = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                        FilterDropdown(
+                            title = "Time",
+                            selectedLabel = selectedWhen.label,
+                            selectedValue = selectedWhen.name,
+                            options = MapDateFilter.entries.map { it.label to it.name },
+                            onSelect = { value -> selectedWhen = MapDateFilter.entries.firstOrNull { it.name == value } ?: MapDateFilter.ALL },
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    Surface(
-                        onClick = onOpenFilters,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Tune, contentDescription = null)
-                            Text("Filters", Modifier.padding(start = 5.dp), style = MaterialTheme.typography.labelLarge)
+                        Text("$pinnedCount events in this map area", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Surface(
+                            onClick = { refreshViewport?.invoke() },
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text("Search area", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    FilterDropdown(
-                        title = "Country",
-                        selectedLabel = countryLabel,
-                        selectedValue = selectedCountryCode,
-                        options = listOf("All countries" to null) + countries.map { it.localName() to it.code },
-                        onSelect = {
-                            selectedCountryCode = it
-                            selectedCityId = null
-                            if (it == null) activeMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                    FilterDropdown(
-                        title = "City",
-                        selectedLabel = cityLabel,
-                        selectedValue = selectedCityId,
-                        options = listOf("All cities" to null) + cities.map { (it.localizedNames[java.util.Locale.getDefault().language] ?: it.name) to it.id },
-                        onSelect = { selectedCityId = it },
-                        modifier = Modifier.weight(1f),
-                    )
-                    FilterDropdown(
-                        title = "Time",
-                        selectedLabel = selectedWhen.label,
-                        selectedValue = selectedWhen.name,
-                        options = MapDateFilter.entries.map { it.label to it.name },
-                        onSelect = { value -> selectedWhen = MapDateFilter.entries.firstOrNull { it.name == value } ?: MapDateFilter.ALL },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text("$pinnedCount events in this map area", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Surface(
-                        onClick = { refreshViewport?.invoke() },
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                    ) {
-                        Text("Search area", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                }
+            }
+        } else {
+            Surface(
+                onClick = { mapMenuExpanded = true },
+                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 4.dp,
+            ) {
+                Icon(
+                    Icons.Outlined.Tune,
+                    contentDescription = "Show map controls",
+                    modifier = Modifier.padding(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
 
         if (truncated) {
             Surface(
-                Modifier.align(Alignment.TopCenter).padding(top = 166.dp, start = 12.dp, end = 12.dp),
+                Modifier.align(Alignment.TopCenter).padding(top = if (mapMenuExpanded) 166.dp else 64.dp, start = 12.dp, end = 12.dp),
                 shape = MaterialTheme.shapes.small,
                 tonalElevation = 3.dp,
             ) {
