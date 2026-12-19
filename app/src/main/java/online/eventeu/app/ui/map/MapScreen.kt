@@ -202,7 +202,7 @@ fun MapScreen(
     }
 
     val countryLabel = countries.firstOrNull { it.code == selectedCountryCode }?.localName() ?: "All countries"
-    val cityLabel = cities.firstOrNull { it.id == selectedCityId }?.name ?: "All cities"
+    val cityLabel = cities.firstOrNull { it.id == selectedCityId }?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name } ?: "All cities"
 
     Box(Modifier.fillMaxSize()) {
         MapLibreView(
@@ -296,7 +296,7 @@ fun MapScreen(
                         title = "City",
                         selectedLabel = cityLabel,
                         selectedValue = selectedCityId,
-                        options = listOf("All cities" to null) + cities.map { it.name to it.id },
+                        options = listOf("All cities" to null) + cities.map { (it.localizedNames[java.util.Locale.getDefault().language] ?: it.name) to it.id },
                         onSelect = { selectedCityId = it },
                         modifier = Modifier.weight(1f),
                     )
