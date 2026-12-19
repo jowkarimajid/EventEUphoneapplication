@@ -129,7 +129,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 ListingQuery(
                     q = text.takeIf { it.length >= 2 },
                     country = s?.country?.takeUnless { it == "*" },
-                    city = s?.cityId?.takeIf { s.country != "*" },
+                    city = s?.cityId?.takeIf { s?.country != "*" },
                     category = ui.categoryId,
                     type = filter.listingType,
                     admission = ui.admissionType,
