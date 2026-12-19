@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
 data class AppSettings(
-    /** Offline/discovery scope (spec §18.2). Null until the user chooses. */
+    /** Discovery scope (spec §18.2): ISO country code, "*" for all countries, null until chosen. */
     val country: String? = null,
     val countryName: String? = null,
     val cityId: String? = null,
