@@ -271,6 +271,7 @@ fun GeographicScopeScreen(
                 OutlinedTextField(
                     value = cityQuery,
                     onValueChange = { cityQuery = it; newCityInput = it; selectedCity = null },
+                    enabled = selectedCountry != null,
                     placeholder = { Text("Search city...") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
