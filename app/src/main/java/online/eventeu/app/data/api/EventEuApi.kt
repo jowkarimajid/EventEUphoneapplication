@@ -50,6 +50,8 @@ data class ListingQuery(
     val attendance: String? = null,
     val language: String? = null,
     val `when`: String? = null,
+    val from: String? = null,
+    val to: String? = null,
     val free: Boolean = false,
     val sort: String? = null,
     val timezone: String? = null,
@@ -62,6 +64,7 @@ data class ListingQuery(
         fun p(name: String, v: String?) { if (!v.isNullOrBlank()) b.addQueryParameter(name, v) }
         p("q", q); p("country", country); p("city", city); p("category", category); p("type", type)
         p("admission", admission); p("attendance", attendance); p("language", language); p("when", `when`)
+        p("from", from); p("to", to)
         p("sort", sort); p("tz", timezone); p("publisher", publisher)
         if (free) b.addQueryParameter("free", "1")
         b.addQueryParameter("limit", limit.toString())
