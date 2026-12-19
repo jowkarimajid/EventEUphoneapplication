@@ -11,3 +11,4 @@
 *.keystore
 keystore.properties
 secrets.properties
+/contract-test/build/
