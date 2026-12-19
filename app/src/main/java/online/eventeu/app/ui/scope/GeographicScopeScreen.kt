@@ -212,7 +212,6 @@ fun GeographicScopeScreen(
                 ) {
                     when {
                         loadingCountries -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        filteredCountries.isEmpty() -> Text("No countries found", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> LazyColumn {
                             item(key = "all-countries") {
                                 ScopeChoiceRow("All countries", selectedCountry == null) {
@@ -224,7 +223,9 @@ fun GeographicScopeScreen(
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
-                            items(filteredCountries, key = { it.code }) { country ->
+                            if (filteredCountries.isEmpty()) {
+                                item { Text("No countries found", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            } else items(filteredCountries, key = { it.code }) { country ->
                                 ScopeChoiceRow(country.localName(), selectedCountry?.code == country.code) {
                                     if (selectedCountry?.code != country.code) {
                                         selectedCountry = country
@@ -286,7 +287,6 @@ fun GeographicScopeScreen(
                     when {
                         loadingCities -> Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         selectedCountry == null -> ScopeChoiceRow("All cities", true) { selectedCity = null }
-                        filteredCities.isEmpty() -> Text("No matching city. Use Add city to search this custom name.", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> LazyColumn {
                             item(key = "all-cities") {
                                 ScopeChoiceRow("All cities", selectedCity == null && newCityInput.isBlank()) {
@@ -297,7 +297,9 @@ fun GeographicScopeScreen(
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
-                            items(filteredCities, key = { it.id }) { city ->
+                            if (filteredCities.isEmpty()) {
+                                item { Text("No matching city. Use Add city to search this custom name.", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            } else items(filteredCities, key = { it.id }) { city ->
                                 ScopeChoiceRow(
                                     city.localizedNames[java.util.Locale.getDefault().language] ?: city.name,
                                     selectedCity?.id == city.id && newCityInput.isBlank(),
