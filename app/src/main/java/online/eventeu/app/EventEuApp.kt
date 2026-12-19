@@ -74,7 +74,12 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val imageClient: OkHttpClient = baseClient
 
     /** Changes the offline scope; the previous scope's synced data is dropped. */
-    suspend fun changeScope(country: CountryDto, city: CityDto?) {
+    suspend fun changeScope(country: CountryDto?, city: CityDto?) {
+        if (country == null) {
+            // A sentinel distinguishes the explicit all-countries scope from an unset onboarding scope.
+            settings.setScope("*", "All", null, null)
+            return
+        }
         syncEngine.setScope(country.code, city?.id) // first, so a sync triggered by the setting uses the new scope
         settings.setScope(country.code, country.localName(), city?.id, city?.name)
     }

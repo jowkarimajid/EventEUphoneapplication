@@ -44,7 +44,7 @@ fun GeographicScopeScreen(
     initialCountryCode: String? = null,
     initialCityId: String? = null,
     onBack: () -> Unit,
-    onApply: (country: CountryDto, city: CityDto?, customCityQuery: String?) -> Unit,
+    onApply: (country: CountryDto?, city: CityDto?, customCityQuery: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -73,19 +73,29 @@ fun GeographicScopeScreen(
         error = result.isFailure
         loadingCountries = false
         val savedCode = initialCountryCode ?: savedSettings.country
-        selectedCountry = countries.firstOrNull { it.code == savedCode }
-            ?: countries.firstOrNull { it.code.equals("AT", true) }
-            ?: countries.firstOrNull()
+        selectedCountry = if (savedCode == "*") null else (
+            countries.firstOrNull { it.code == savedCode }
+                ?: countries.firstOrNull { it.code.equals("AT", true) }
+                ?: countries.firstOrNull()
+        )
     }
 
     LaunchedEffect(selectedCountry?.code) {
-        val country = selectedCountry ?: return@LaunchedEffect
+        val country = selectedCountry
+        if (country == null) {
+            cities = emptyList()
+            selectedCity = null
+            cityQuery = ""
+            newCityInput = ""
+            showAddCityBox = false
+            loadingCities = false
+            return@LaunchedEffect
+        }
         loadingCities = true
         val result = resultOf { container.reference.cities(country.code) }
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) error = true
         selectedCity = cities.firstOrNull { it.id == savedCityId }
-            ?: if (savedCityId == null) cities.firstOrNull { it.name.equals("Vienna", true) } ?: cities.firstOrNull() else null
         loadingCities = false
     }
 
@@ -158,7 +168,7 @@ fun GeographicScopeScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("Current scope", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            listOfNotNull(selectedCountry?.localName(), selectedCity?.name ?: newCityInput.trim().takeIf { it.isNotEmpty() }).joinToString(" · ").ifBlank { "Choose a country and city" },
+                            if (selectedCountry == null) "All countries · All cities" else listOfNotNull(selectedCountry?.localName(), selectedCity?.name ?: newCityInput.trim().takeIf { it.isNotEmpty() } ?: "All cities").joinToString(" · "),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 2,
@@ -166,10 +176,10 @@ fun GeographicScopeScreen(
                         )
                     }
                     TextButton(
-                        enabled = selectedCountry != null && !loadingCities,
+                        enabled = !loadingCountries && !loadingCities,
                         onClick = {
-                            val country = selectedCountry ?: return@TextButton
-                            val typedCity = newCityInput.trim().takeIf { it.isNotEmpty() }
+                            val country = selectedCountry
+                            val typedCity = if (country == null) null else newCityInput.trim().takeIf { it.isNotEmpty() }
                                 ?: cityQuery.trim().takeIf { it.isNotEmpty() }
                             val exactCity = typedCity?.let { query ->
                                 cities.firstOrNull { city ->
@@ -177,7 +187,7 @@ fun GeographicScopeScreen(
                                 }
                             }
                             val custom = typedCity?.takeIf { exactCity == null }
-                            onApply(country, exactCity ?: selectedCity, custom)
+                            onApply(country, if (country == null) null else exactCity ?: selectedCity, custom)
                         },
                     ) { Text("Apply", fontWeight = FontWeight.SemiBold) }
                 }
@@ -204,9 +214,20 @@ fun GeographicScopeScreen(
                 ) {
                     when {
                         loadingCountries -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        filteredCountries.isEmpty() -> Text("No countries found", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> LazyColumn {
-                            items(filteredCountries, key = { it.code }) { country ->
+                            item(key = "all-countries") {
+                                ScopeChoiceRow("All countries", selectedCountry == null) {
+                                    selectedCountry = null
+                                    selectedCity = null
+                                    cityQuery = ""
+                                    newCityInput = ""
+                                    showAddCityBox = false
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
+                            if (filteredCountries.isEmpty()) {
+                                item { Text("No countries found", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            } else items(filteredCountries, key = { it.code }) { country ->
                                 ScopeChoiceRow(country.localName(), selectedCountry?.code == country.code) {
                                     if (selectedCountry?.code != country.code) {
                                         selectedCountry = country
@@ -226,7 +247,7 @@ fun GeographicScopeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("2. City", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
-                    TextButton(onClick = { showAddCityBox = !showAddCityBox }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                    TextButton(enabled = selectedCountry != null, onClick = { showAddCityBox = !showAddCityBox }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                         Icon(Icons.Outlined.AddCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Add city")
@@ -253,6 +274,7 @@ fun GeographicScopeScreen(
                 OutlinedTextField(
                     value = cityQuery,
                     onValueChange = { cityQuery = it; newCityInput = it; selectedCity = null },
+                    enabled = selectedCountry != null,
                     placeholder = { Text("Search city...") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
@@ -266,9 +288,20 @@ fun GeographicScopeScreen(
                 ) {
                     when {
                         loadingCities -> Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        filteredCities.isEmpty() -> Text("No matching city. Use Add city to search this custom name.", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        selectedCountry == null -> ScopeChoiceRow("All cities", true) { selectedCity = null }
                         else -> LazyColumn {
-                            items(filteredCities, key = { it.id }) { city ->
+                            item(key = "all-cities") {
+                                ScopeChoiceRow("All cities", selectedCity == null && newCityInput.isBlank()) {
+                                    selectedCity = null
+                                    cityQuery = ""
+                                    newCityInput = ""
+                                    showAddCityBox = false
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
+                            if (filteredCities.isEmpty()) {
+                                item { Text("No matching city. Use Add city to search this custom name.", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            } else items(filteredCities, key = { it.id }) { city ->
                                 ScopeChoiceRow(
                                     city.localizedNames[java.util.Locale.getDefault().language] ?: city.name,
                                     selectedCity?.id == city.id && newCityInput.isBlank(),
