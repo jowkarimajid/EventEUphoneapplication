@@ -6,20 +6,26 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Release configuration comes from Gradle properties (for example ~/.gradle/gradle.properties or
-// -P flags), never from files committed to the repository. Google's public AdMob test IDs are
-// the defaults so that development builds can never serve live ads.
 fun prop(name: String, default: String): String =
     (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: default
 
-// Google's public AdMob test IDs: https://developers.google.com/admob/android/test-ads
+// The CI debug keystore is restored from GitHub Actions secrets by the workflow.
+// Never commit the keystore or its passwords to the repository.
+val ciDebugStoreFile = rootProject.file("eventeu-debug.keystore")
+val ciDebugStorePassword = System.getenv("EVENTEU_DEBUG_STORE_PASSWORD")
+val ciDebugKeyAlias = System.getenv("EVENTEU_DEBUG_KEY_ALIAS")
+val ciDebugKeyPassword = System.getenv("EVENTEU_DEBUG_KEY_PASSWORD")
+val hasCiDebugSigning = ciDebugStoreFile.isFile &&
+    !ciDebugStorePassword.isNullOrBlank() &&
+    !ciDebugKeyAlias.isNullOrBlank() &&
+    !ciDebugKeyPassword.isNullOrBlank()
+
 val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
 val TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110"
 val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
 val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
 
-/** Ad configuration for one build type. A blank native unit makes feeds use banners instead. */
 fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
     appId: String,
     banner: String,
@@ -38,17 +44,22 @@ android {
     namespace = "online.eventeu.app"
     compileSdk = 36
 
+    if (hasCiDebugSigning) {
+        signingConfigs.create("ciDebug") {
+            storeFile = ciDebugStoreFile
+            storePassword = ciDebugStorePassword
+            keyAlias = ciDebugKeyAlias
+            keyPassword = ciDebugKeyPassword
+        }
+    }
+
     defaultConfig {
         applicationId = "online.eventeu.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // Web OAuth client of the "eventeu" Google Cloud project, used as the server client ID for
-        // Google Sign-In. A client ID is public; its secret is never part of the app.
         buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${prop("eventeu.googleServerClientId", "887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com")}\"")
         buildConfigField("String", "API_BASE_URL", "\"${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\"")
 
@@ -62,23 +73,15 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            // Local backend from the Android emulator: -Peventeu.apiBaseUrl=http://10.0.2.2:8080
-            // Debug builds always use Google's public test units: AdMob forbids loading live ads
-            // on a developer's own device.
-            adUnits(
-                appId = TEST_APP_ID,
-                banner = TEST_BANNER,
-                native = TEST_NATIVE,
-                interstitial = TEST_INTERSTITIAL,
-                rewarded = TEST_REWARDED,
-            )
+            if (hasCiDebugSigning) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
+            adUnits(TEST_APP_ID, TEST_BANNER, TEST_NATIVE, TEST_INTERSTITIAL, TEST_REWARDED)
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // EventEU's own AdMob units. Unit IDs are public (they ship inside every APK), so they live
-            // here; each can still be overridden with a Gradle property.
             adUnits(
                 appId = prop("eventeu.admobAppId", "ca-app-pub-3994187681552110~6132220423"),
                 banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/7510423264"),
@@ -128,23 +131,19 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
     debugImplementation(libs.compose.ui.tooling)
-
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.work.runtime)
     implementation(libs.datastore.preferences)
-
     implementation(libs.androidx.credman)
     implementation(libs.androidx.credman.play)
     implementation(libs.googleid)
-
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
     implementation(libs.play.services.ads)
     implementation(libs.ump)
     implementation(libs.maplibre)
-
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
@@ -153,7 +152,6 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.exifinterface)
-
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation("androidx.room:room-testing:2.8.4")
