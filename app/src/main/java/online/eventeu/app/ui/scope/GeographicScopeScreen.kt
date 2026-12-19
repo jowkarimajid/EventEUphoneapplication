@@ -73,9 +73,11 @@ fun GeographicScopeScreen(
         error = result.isFailure
         loadingCountries = false
         val savedCode = initialCountryCode ?: savedSettings.country
-        selectedCountry = if (savedCode == "*") null else countries.firstOrNull { it.code == savedCode }
-            ?: countries.firstOrNull { it.code.equals("AT", true) }
-            ?: countries.firstOrNull()
+        selectedCountry = if (savedCode == "*") null else (
+            countries.firstOrNull { it.code == savedCode }
+                ?: countries.firstOrNull { it.code.equals("AT", true) }
+                ?: countries.firstOrNull()
+        )
     }
 
     LaunchedEffect(selectedCountry?.code) {
