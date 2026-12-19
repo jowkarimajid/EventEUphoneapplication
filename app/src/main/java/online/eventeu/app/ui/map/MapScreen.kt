@@ -76,6 +76,8 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
     var pinnedCount by remember { mutableStateOf(0) }
     var refreshViewport by remember { mutableStateOf<(() -> Unit)?>(null) }
     var styleUrl by remember { mutableStateOf<String?>(null) }
+    var tileUrl by remember { mutableStateOf<String?>(null) }
+    var mapAttribution by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MapMarkerDto?>(null) }
     var truncated by remember { mutableStateOf(false) }
@@ -83,19 +85,28 @@ fun MapScreen(onOpen: (String) -> Unit, onOpenScope: () -> Unit = {}, onOpenFilt
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(Unit) {
-        styleUrl = resultOf { c.reference.meta().map.styleUrl }.getOrNull().orEmpty()
+        val config = resultOf { c.reference.meta().map }.getOrNull()
+        styleUrl = config?.styleUrl.orEmpty()
+        tileUrl = config?.tileUrl.orEmpty()
+        mapAttribution = config?.attribution.orEmpty()
         loaded = true
     }
 
     val url = styleUrl
+    val tiles = tileUrl
     if (!loaded) return
-    if (url.isNullOrBlank()) {
+    if (url.isNullOrBlank() && tiles.isNullOrBlank()) {
         MessageState(stringResource(R.string.map_unavailable), stringResource(R.string.map_unavailable_hint), Icons.Outlined.Map)
         return
     }
 
     Box(Modifier.fillMaxSize()) {
-        MapLibreView(url, Modifier.fillMaxSize()) { map, style ->
+        MapLibreView(
+            styleUrl = url,
+            tileUrl = tiles,
+            attribution = mapAttribution,
+            modifier = Modifier.fillMaxSize(),
+        ) { map, style ->
             style.addSource(GeoJsonSource(SOURCE, FeatureCollection.fromFeatures(emptyList())))
             style.addLayer(
                 CircleLayer(LAYER, SOURCE).withProperties(
