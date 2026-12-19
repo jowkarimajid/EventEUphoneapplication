@@ -60,8 +60,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\${prop("eventeu.googleServerClientId", "887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com")}\\\"")
-        buildConfigField("String", "API_BASE_URL", "\"\${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\\\"")
+        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${prop("eventeu.googleServerClientId", "887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com")}\"")
+        buildConfigField("String", "API_BASE_URL", "\"${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\"")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
