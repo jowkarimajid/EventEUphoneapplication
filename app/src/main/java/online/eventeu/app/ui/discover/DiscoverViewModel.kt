@@ -76,7 +76,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
         viewModelScope.launch {
             settings.map { it?.country to it?.cityId }.distinctUntilChanged()
-                .collect { (country, _) -> if (country != null) refresh() }
+                .collect { (country, _) -> if (!country.isNullOrBlank() && country != "*") refresh() }
         }
         viewModelScope.launch {
             combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> listOfNotNull(ui.customCityQuery, ui.text.trim().takeIf { it.isNotBlank() }).joinToString(" ").trim() to on }
@@ -88,8 +88,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun DiscoverUi.toFilter(s: AppSettings?) = DiscoverFilter(
-        country = s?.country,
-        cityId = s?.cityId,
+        country = s?.country?.takeUnless { it == "*" },
+        cityId = s?.cityId?.takeIf { s.country != "*" },
         categoryId = categoryId,
         listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
@@ -114,7 +114,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
         val ui = _ui.value
-        val hasFilters = ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
+        val globalScope = settings.value?.country == "*"
+        val hasFilters = globalScope || ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
             ui.listingType != null || ui.admissionType != null ||
             ui.attendanceType != null || ui.languageCode != null
         if (!isOnline || (text.length < 2 && !hasFilters)) {
@@ -127,8 +128,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             c.listings.fetch(
                 ListingQuery(
                     q = text.takeIf { it.length >= 2 },
-                    country = s?.country,
-                    city = s?.cityId,
+                    country = s?.country?.takeUnless { it == "*" },
+                    city = s?.cityId?.takeIf { s.country != "*" },
                     category = ui.categoryId,
                     type = filter.listingType,
                     admission = ui.admissionType,
@@ -180,6 +181,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         syncJob?.cancel() // a scope change supersedes a running sync; applied batches stay consistent
         syncJob = viewModelScope.launch {
             val country = settings.value?.country ?: c.settings.settings.first().country ?: return@launch
+            if (country == "*") return@launch
             _sync.update { it.copy(running = true, failed = false) }
             val ok = try {
                 c.syncEngine.sync(country)
