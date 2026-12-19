@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -134,7 +133,6 @@ fun MapScreen(
     focusLng: Double? = null,
 ) {
     val c = (LocalContext.current.applicationContext as EventEuApp).container
-    val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val markerColor = MaterialTheme.colorScheme.primary.toArgb()
     val adsAllowed = rememberAdsAllowed()
 
@@ -191,7 +189,6 @@ fun MapScreen(
 
     val currentCountry by rememberUpdatedState(selectedCountryCode)
     val currentCity by rememberUpdatedState(selectedCityId)
-    val currentWhen by rememberUpdatedState(selectedWhen)
     val dateRange = selectedWhen.range(ZoneId.systemDefault())
     val currentFrom by rememberUpdatedState(dateRange.first)
     val currentTo by rememberUpdatedState(dateRange.second)
@@ -288,7 +285,11 @@ fun MapScreen(
                         selectedLabel = countryLabel,
                         selectedValue = selectedCountryCode,
                         options = listOf("All countries" to null) + countries.map { it.localName() to it.code },
-                        onSelect = { selectedCountryCode = it; selectedCityId = null },
+                        onSelect = {
+                            selectedCountryCode = it
+                            selectedCityId = null
+                            if (it == null) activeMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
+                        },
                         modifier = Modifier.weight(1f),
                     )
                     FilterDropdown(
