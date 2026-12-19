@@ -89,7 +89,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun DiscoverUi.toFilter(s: AppSettings?) = DiscoverFilter(
         country = s?.country?.takeUnless { it == "*" },
-        cityId = s?.cityId?.takeIf { s.country != "*" },
+        cityId = s?.cityId?.takeIf { s?.country != "*" },
         categoryId = categoryId,
         listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
