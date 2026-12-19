@@ -2,6 +2,8 @@ package online.eventeu.app.ui.map
 
 import android.content.Context
 import android.os.Bundle
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -17,12 +19,15 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
 /**
- * MapLibre Native in Compose (spec §12). The style/tile URL comes from the backend configuration
- * (GET /api/v1/meta map.style_url); tiles are loaded directly from the provider, never proxied.
+ * MapLibre Native in Compose (spec §12). Prefer the backend's hosted style URL; when it is
+ * unset, build a minimal raster style from the backend's tile URL. Tiles are loaded directly
+ * from the provider, never proxied.
  */
 @Composable
 fun MapLibreView(
-    styleUrl: String,
+    styleUrl: String?,
+    tileUrl: String? = null,
+    attribution: String = "",
     modifier: Modifier = Modifier,
     onReady: (MapLibreMap, Style) -> Unit,
 ) {
@@ -48,9 +53,15 @@ fun MapLibreView(
         }
     }
 
-    DisposableEffect(styleUrl) {
+    DisposableEffect(styleUrl, tileUrl, attribution) {
+        val styleBuilder = if (!styleUrl.isNullOrBlank()) {
+            Style.Builder().fromUri(styleUrl)
+        } else {
+            requireNotNull(tileUrl) { "A map style URL or raster tile URL is required" }
+            Style.Builder().fromJson(rasterStyleJson(tileUrl, attribution))
+        }
         mapView.getMapAsync { map ->
-            map.setStyle(Style.Builder().fromUri(styleUrl)) { style -> onReady(map, style) }
+            map.setStyle(styleBuilder) { style -> onReady(map, style) }
         }
         onDispose { }
     }
@@ -62,3 +73,30 @@ private fun createMapView(context: Context): MapView {
     MapLibre.getInstance(context)
     return MapView(context).apply { onCreate(Bundle()) }
 }
+
+/** Builds a MapLibre style for a configured XYZ raster tile template. */
+private fun rasterStyleJson(tileUrl: String, attribution: String): String =
+    JSONObject()
+        .put("version", 8)
+        .put("name", "EventEU raster map")
+        .put(
+            "sources",
+            JSONObject().put(
+                "eventeu-raster",
+                JSONObject()
+                    .put("type", "raster")
+                    .put("tiles", JSONArray().put(tileUrl))
+                    .put("tileSize", 256)
+                    .put("attribution", attribution),
+            ),
+        )
+        .put(
+            "layers",
+            JSONArray().put(
+                JSONObject()
+                    .put("id", "eventeu-raster-layer")
+                    .put("type", "raster")
+                    .put("source", "eventeu-raster"),
+            ),
+        )
+        .toString()

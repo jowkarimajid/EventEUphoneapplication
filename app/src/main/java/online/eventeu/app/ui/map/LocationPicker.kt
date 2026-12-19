@@ -38,7 +38,9 @@ import org.maplibre.geojson.Point
  */
 @Composable
 fun LocationPickerDialog(
-    styleUrl: String,
+    styleUrl: String?,
+    tileUrl: String?,
+    attribution: String,
     initial: LatLng?,
     fallbackCenter: LatLng?,
     onDismiss: () -> Unit,
@@ -49,7 +51,12 @@ fun LocationPickerDialog(
         Surface(Modifier.fillMaxSize()) {
             Column {
                 Box(Modifier.weight(1f)) {
-                    MapLibreView(styleUrl, Modifier.fillMaxSize()) { map, style ->
+                    MapLibreView(
+                        styleUrl = styleUrl,
+                        tileUrl = tileUrl,
+                        attribution = attribution,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { map, style ->
                         val source = GeoJsonSource("pick", initial?.let { Point.fromLngLat(it.longitude, it.latitude) })
                         style.addSource(source)
                         style.addLayer(

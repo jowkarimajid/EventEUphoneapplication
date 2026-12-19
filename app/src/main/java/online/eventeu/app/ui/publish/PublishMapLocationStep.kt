@@ -67,6 +67,9 @@ fun PublishMapLocationStep(
         "Not set"
     }
     val styleUrl = ui.meta?.map?.styleUrl.orEmpty()
+    val tileUrl = ui.meta?.map?.tileUrl.orEmpty()
+    val mapAttribution = ui.meta?.map?.attribution.orEmpty()
+    val mapAvailable = styleUrl.isNotBlank() || tileUrl.isNotBlank()
     val city = ui.cities.firstOrNull { it.id == draft.cityId }
 
     Scaffold(
@@ -199,7 +202,7 @@ fun PublishMapLocationStep(
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(
                             onClick = { pickerOpen = true },
-                            enabled = styleUrl.isNotBlank(),
+                            enabled = mapAvailable,
                             shape = CircleShape,
                         ) {
                             Text("Pick on Map", style = MaterialTheme.typography.labelMedium)
@@ -214,7 +217,7 @@ fun PublishMapLocationStep(
                 }
             }
 
-            if (styleUrl.isBlank()) {
+            if (!mapAvailable) {
                 Text("Map service is currently unavailable. You can continue without a pin.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             if (adsAllowed) BannerAd(Modifier.fillMaxWidth())
@@ -224,6 +227,8 @@ fun PublishMapLocationStep(
     if (pickerOpen) {
         LocationPickerDialog(
             styleUrl = styleUrl,
+            tileUrl = tileUrl,
+            attribution = mapAttribution,
             initial = if (hasPin) LatLng(draft.latitude!!, draft.longitude!!) else null,
             fallbackCenter = if (city?.latitude != null && city.longitude != null) LatLng(city.latitude, city.longitude) else null,
             onDismiss = { pickerOpen = false },
