@@ -31,6 +31,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
@@ -98,18 +99,14 @@ private fun buildNativeAdView(ctx: Context, label: String, textColor: Int, accen
     val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { marginEnd = ctx.dp(8) } }
     val headline = TextView(ctx).apply { setTextColor(textColor); textSize = 16f; tag = "headline" }
-    val image = ImageView(ctx).apply {
-        scaleType = ImageView.ScaleType.CENTER_CROP
-        adjustViewBounds = true
-        maxHeight = ctx.dp(180)
-    }
+    val media = MediaView(ctx)
     val body = TextView(ctx).apply { setTextColor(textColor); textSize = 13f; maxLines = 2; tag = "body" }
     val cta = Button(ctx).apply { isAllCaps = false; tag = "cta" }
     row.addView(icon)
     row.addView(headline, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
     column.addView(badge)
     column.addView(row)
-    column.addView(image, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(8) })
+    column.addView(media, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, ctx.dp(180)).apply { topMargin = ctx.dp(8) })
     column.addView(body)
     column.addView(cta)
     root.addView(column)
@@ -117,7 +114,7 @@ private fun buildNativeAdView(ctx: Context, label: String, textColor: Int, accen
     root.bodyView = body
     root.callToActionView = cta
     root.iconView = icon
-    root.imageView = image
+    root.mediaView = media
     return root
 }
 
@@ -128,11 +125,6 @@ private fun bind(view: NativeAdView, ad: NativeAd) {
     (view.iconView as ImageView).apply {
         setImageDrawable(ad.icon?.drawable)
         visibility = if (ad.icon == null) android.view.View.GONE else android.view.View.VISIBLE
-    }
-    (view.imageView as ImageView).apply {
-        val drawable = ad.images.firstOrNull()?.drawable
-        setImageDrawable(drawable)
-        visibility = if (drawable == null) android.view.View.GONE else android.view.View.VISIBLE
     }
     view.setNativeAd(ad)
 }
