@@ -17,8 +17,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -305,6 +307,7 @@ fun MapScreen(
                                 selectedCityId = null
                                 if (it == null) activeMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
                             },
+                            searchable = true,
                             modifier = Modifier.weight(1f),
                         )
                         FilterDropdown(
@@ -313,6 +316,7 @@ fun MapScreen(
                             selectedValue = selectedCityId,
                             options = listOf("All cities" to null) + cities.map { (it.localizedNames[java.util.Locale.getDefault().language] ?: it.name) to it.id },
                             onSelect = { selectedCityId = it },
+                            searchable = true,
                             modifier = Modifier.weight(1f),
                         )
                         FilterDropdown(
@@ -401,35 +405,73 @@ private fun FilterDropdown(
     options: List<Pair<String, String?>>,
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
+    searchable: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Surface(
-            onClick = { expanded = true },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    selectedLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    if (!searchable) {
+        Box(modifier) {
+            Surface(
+                onClick = { expanded = true },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(selectedLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+                options.forEach { (label, value) ->
+                    DropdownMenuItem(
+                        text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        onClick = { onSelect(value); expanded = false },
+                        trailingIcon = if (value == selectedValue) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                    )
+                }
             }
         }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.heightIn(max = 420.dp),
-        ) {
-            options.forEach { (label, value) ->
-                DropdownMenuItem(
-                    text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    onClick = { onSelect(value); expanded = false },
-                    trailingIcon = if (value == selectedValue) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+    } else {
+        var query by remember { mutableStateOf("") }
+        var pendingValue by remember(selectedValue) { mutableStateOf(selectedValue) }
+        var hasPending by remember(selectedValue) { mutableStateOf(false) }
+        val pendingLabel = if (hasPending) options.firstOrNull { it.second == pendingValue }?.first ?: selectedLabel else selectedLabel
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Surface(
+                onClick = { expanded = true; query = "" },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(pendingLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (hasPending) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(onClick = { onSelect(pendingValue); hasPending = false }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("Save", style = MaterialTheme.typography.labelSmall) }
+                    TextButton(onClick = { pendingValue = selectedValue; hasPending = false }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("Cancel", style = MaterialTheme.typography.labelSmall) }
+                }
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Type to search…") },
+                    singleLine = true,
+                    modifier = Modifier.padding(horizontal = 8.dp).fillMaxWidth(),
                 )
+                val matches = options.filter { query.trim().isNotEmpty() && it.first.contains(query.trim(), ignoreCase = true) }
+                if (matches.isEmpty()) {
+                    DropdownMenuItem(text = { Text(if (query.isBlank()) "Type a few letters" else "No matches") }, onClick = {}, enabled = false)
+                } else {
+                    matches.take(30).forEach { (label, value) ->
+                        DropdownMenuItem(
+                            text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            onClick = { pendingValue = value; hasPending = true; expanded = false; query = "" },
+                            trailingIcon = if (value == pendingValue) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                        )
+                    }
+                }
             }
         }
     }
