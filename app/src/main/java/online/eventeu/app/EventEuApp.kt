@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import online.eventeu.app.ads.AdsConsent
+import online.eventeu.app.ads.AppOpenAds
 import online.eventeu.app.ads.InterstitialAds
 import online.eventeu.app.ads.RewardedAds
 import online.eventeu.app.data.AuthRepository
@@ -39,7 +40,6 @@ import online.eventeu.app.ui.components.localName
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** Manual dependency container (no DI framework needed at this size). */
 class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL) {
     private val userAgent = "EventEU-Android/${BuildConfig.VERSION_NAME}"
 
@@ -69,18 +69,16 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val adsConsent = AdsConsent()
     val interstitials = InterstitialAds(context)
     val rewardedAds = RewardedAds(context)
+    val appOpenAds = AppOpenAds(context)
 
-    /** Image client without the auth interceptor: media is public. */
     val imageClient: OkHttpClient = baseClient
 
-    /** Changes the offline scope; the previous scope's synced data is dropped. */
     suspend fun changeScope(country: CountryDto?, city: CityDto?) {
         if (country == null) {
-            // A sentinel distinguishes the explicit all-countries scope from an unset onboarding scope.
             settings.setScope("*", "All", null, null)
             return
         }
-        syncEngine.setScope(country.code, city?.id) // first, so a sync triggered by the setting uses the new scope
+        syncEngine.setScope(country.code, city?.id)
         settings.setScope(country.code, country.localName(), city?.id, city?.name)
     }
 }
@@ -95,7 +93,6 @@ class EventEuApp : Application(), Configuration.Provider, SingletonImageLoader.F
         super.onCreate()
         container = AppContainer(this)
         SyncWorker.schedulePeriodic(this)
-        // Local expiry cleanup must also work offline.
         appScope.launch { resultOf { container.syncEngine.cleanupExpired() } }
     }
 

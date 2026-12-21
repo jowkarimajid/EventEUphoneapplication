@@ -8,14 +8,10 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd
-import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import online.eventeu.app.BuildConfig
 
-/**
- * Interstitials at natural transitions only (spec §3.2): when the person leaves a listing and goes
- * back to a list. [InterstitialPacer] keeps them rare. Call only on the main thread.
- */
 class InterstitialAds(
     context: Context,
     private val pacer: InterstitialPacer = InterstitialPacer(),
@@ -35,7 +31,6 @@ class InterstitialAds(
             })
     }
 
-    /** A natural transition happened; shows a preloaded interstitial if the pacing allows it. */
     fun onNaturalTransition(activity: Activity) {
         val now = clock()
         if (!pacer.onTransition(now)) return
@@ -50,18 +45,17 @@ class InterstitialAds(
     }
 }
 
-/** Rewarded interstitial: watching one to the end hides all ads for a day. Call on the main thread. */
+/** Standard rewarded video: a completed view grants the app's existing 24-hour ad-free reward. */
 class RewardedAds(context: Context) {
     private val appContext = context.applicationContext
-    private var ad: RewardedInterstitialAd? = null
+    private var ad: RewardedAd? = null
+    private var loading = false
 
-    /**
-     * Loads a rewarded interstitial if needed and shows it. [onReward] runs only when the person
-     * earns the reward, [onUnavailable] when no ad can be loaded or shown, and [onFinished] last.
-     */
     fun loadAndShow(activity: Activity, onReward: () -> Unit, onUnavailable: () -> Unit, onFinished: () -> Unit) {
-        if (BuildConfig.ADMOB_REWARDED_UNIT_ID.isBlank()) {
-            onUnavailable(); onFinished(); return
+        if (BuildConfig.ADMOB_REWARDED_UNIT_ID.isBlank() || loading) {
+            onUnavailable()
+            onFinished()
+            return
         }
         val ready = ad
         if (ready != null) {
@@ -69,12 +63,14 @@ class RewardedAds(context: Context) {
             show(activity, ready, onReward, onUnavailable, onFinished)
             return
         }
-        RewardedInterstitialAd.load(
+        loading = true
+        RewardedAd.load(
             appContext,
             BuildConfig.ADMOB_REWARDED_UNIT_ID,
             AdRequest.Builder().build(),
-            object : RewardedInterstitialAdLoadCallback() {
-                override fun onAdLoaded(loaded: RewardedInterstitialAd) {
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(loaded: RewardedAd) {
+                    loading = false
                     if (activity.isFinishing || activity.isDestroyed) {
                         ad = loaded
                         onFinished()
@@ -84,6 +80,7 @@ class RewardedAds(context: Context) {
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    loading = false
                     onUnavailable()
                     onFinished()
                 }
@@ -93,7 +90,7 @@ class RewardedAds(context: Context) {
 
     private fun show(
         activity: Activity,
-        loaded: RewardedInterstitialAd,
+        loaded: RewardedAd,
         onReward: () -> Unit,
         onUnavailable: () -> Unit,
         onFinished: () -> Unit,
@@ -105,6 +102,6 @@ class RewardedAds(context: Context) {
                 onFinished()
             }
         }
-        loaded.show(activity) { onReward() }
+        loaded.show(activity) { _ -> onReward() }
     }
 }
