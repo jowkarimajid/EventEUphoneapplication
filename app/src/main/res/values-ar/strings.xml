@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">لم تُضبط خدمة الخرائط بعد. لا يزال بإمكانك تصفح القائمة.</string>
     <string name="map_truncated">كبّر لرؤية كل الإعلانات</string>
     <string name="open_details">عرض التفاصيل</string>
-    <string name="ad_free_title">إعلانات مخفية لمدة 24 ساعة</string>
-    <string name="ad_free_hint">شاهد فيديو قصيرًا لإخفاء كل الإعلانات لمدة 24 ساعة.</string>
-    <string name="ad_free_button">شاهد الفيديو</string>
-    <string name="ad_free_active">الإعلانات مخفية حتى %1$s</string>
-    <string name="ad_unavailable">لا يتوفر فيديو الآن. حاول لاحقًا.</string>
     <string name="appearance">المظهر</string>
     <string name="color_theme">سمة الألوان</string>
     <string name="theme_teal">EventEU أزرق مخضر</string>
