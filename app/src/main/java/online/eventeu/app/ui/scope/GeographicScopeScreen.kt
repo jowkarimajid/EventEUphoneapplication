@@ -183,7 +183,7 @@ fun GeographicScopeScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onBack) { Text("Cancel") }
                     TextButton(
-                        enabled = !loadingCountries && !loadingCities && !countrySuggestionsOpen && (selectedCountry == null || countryQuery.equals(selectedCountry.localName(), ignoreCase = true)),
+                        enabled = !loadingCountries && !loadingCities && !countrySuggestionsOpen && (selectedCountry?.let { countryQuery.equals(it.localName(), ignoreCase = true) } ?: true),
                         onClick = {
                             val country = selectedCountry
                             val typedCity = if (country == null) null else newCityInput.trim().takeIf { it.isNotEmpty() }
