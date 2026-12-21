@@ -306,6 +306,7 @@ fun GeographicScopeScreen(
                                 ScopeChoiceRow("All cities", selectedCity == null && newCityInput.isBlank()) {
                                     selectedCity = null
                                     cityQuery = "All cities"
+                                    citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
                                 }
