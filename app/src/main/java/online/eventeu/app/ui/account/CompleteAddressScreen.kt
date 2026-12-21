@@ -93,6 +93,10 @@ fun CompleteAddressScreen(
     var contactMessageIsError by remember { mutableStateOf(false) }
     var savedAddressCountryCode by remember { mutableStateOf("") }
     var savedAddressCityId by remember { mutableStateOf("") }
+    var pendingCountry by remember { mutableStateOf<CountryDto?>(null) }
+    var pendingCity by remember { mutableStateOf<CityDto?>(null) }
+    var countrySuggestionsOpen by remember { mutableStateOf(false) }
+    var citySuggestionsOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(session?.userId) {
         // Clear previous account data before loading another session (or after sign-out).
@@ -104,6 +108,12 @@ fun CompleteAddressScreen(
         savedAddressCityId = ""
         selectedCountry = null
         selectedCity = null
+        pendingCountry = null
+        pendingCity = null
+        countrySearch = ""
+        citySearch = ""
+        countrySuggestionsOpen = false
+        citySuggestionsOpen = false
         cities = emptyList()
         region = ""
         district = ""
@@ -167,7 +177,11 @@ fun CompleteAddressScreen(
 
     LaunchedEffect(savedAddressCountryCode, countries) {
         if (savedAddressCountryCode.isNotBlank() && countries.isNotEmpty()) {
-            countries.firstOrNull { it.code.equals(savedAddressCountryCode, true) }?.let { selectedCountry = it }
+            countries.firstOrNull { it.code.equals(savedAddressCountryCode, true) }?.let {
+                selectedCountry = it
+                pendingCountry = it
+                countrySearch = it.name
+            }
         }
     }
 
@@ -192,6 +206,8 @@ fun CompleteAddressScreen(
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) loadError = result.exceptionOrNull()?.message
         selectedCity = cities.firstOrNull { it.id == savedAddressCityId }
+        pendingCity = selectedCity
+        citySearch = selectedCity?.name.orEmpty()
         loadingCities = false
     }
 
@@ -267,12 +283,12 @@ fun CompleteAddressScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AddressLabel("Country (European countries)")
                     OutlinedTextField(
-                        countrySearch, { countrySearch = it },
+                        countrySearch, { countrySearch = it; countrySuggestionsOpen = true },
                         placeholder = { Text("Search ${countries.size} European countries…") },
                         singleLine = true, shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Surface(
+                    if (countrySuggestionsOpen && countrySearch.trim().isNotEmpty()) Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -284,16 +300,30 @@ fun CompleteAddressScreen(
                                 filteredCountries.isEmpty() -> Text("No countries found", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 else -> filteredCountries.forEach { country ->
                                     AddressChoiceRow(country.name, selectedCountry?.code == country.code) {
-                                        if (selectedCountry?.code != country.code) {
-                                            selectedCountry = country
-                                            selectedCity = null
-                                            savedAddressCityId = ""
-                                            citySearch = ""
-                                            newCity = ""
-                                        }
+                                        pendingCountry = country
+                                        countrySearch = country.name
+                                        countrySuggestionsOpen = false
                                     }
                                 }
                             }
+                        }
+                    }
+                    if (pendingCountry != selectedCountry) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                selectedCountry = pendingCountry
+                                selectedCity = null
+                                pendingCity = null
+                                savedAddressCityId = ""
+                                citySearch = ""
+                                newCity = ""
+                                countrySuggestionsOpen = false
+                            }) { Text("Save") }
+                            TextButton(onClick = {
+                                pendingCountry = selectedCountry
+                                countrySearch = selectedCountry?.name.orEmpty()
+                                countrySuggestionsOpen = false
+                            }) { Text("Cancel") }
                         }
                     }
                     loadError?.let { Text("Reference data: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall) }
@@ -332,7 +362,10 @@ fun CompleteAddressScreen(
                                             onSuccess = { created ->
                                                 cities = (cities.filterNot { it.id == created.id } + created).sortedBy { it.name.lowercase() }
                                                 selectedCity = created
-                                                citySearch = ""
+                                                pendingCity = created
+                                                savedAddressCityId = created.id
+                                                citySearch = created.name
+                                                citySuggestionsOpen = false
                                                 newCity = ""
                                                 showAddCity = false
                                                 cityMessage = "City added to EventEU's shared city list."
@@ -346,11 +379,11 @@ fun CompleteAddressScreen(
                         }
                     }
                     OutlinedTextField(
-                        citySearch, { citySearch = it },
+                        citySearch, { citySearch = it; citySuggestionsOpen = true },
                         placeholder = { Text("Search city…") }, singleLine = true,
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth(),
                     )
-                    Surface(
+                    if (citySuggestionsOpen && citySearch.trim().isNotEmpty()) Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -361,9 +394,28 @@ fun CompleteAddressScreen(
                                 loadingCities -> LinearProgressIndicator(Modifier.fillMaxWidth())
                                 filteredCities.isEmpty() -> Text("No cities found for this country.", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 else -> filteredCities.forEach { city ->
-                                    AddressChoiceRow(city.name, selectedCity?.id == city.id) { selectedCity = city }
+                                    AddressChoiceRow(city.name, pendingCity?.id == city.id) {
+                                        pendingCity = city
+                                        citySearch = city.name
+                                        citySuggestionsOpen = false
+                                    }
                                 }
                             }
+                        }
+                    }
+                    if (pendingCity != selectedCity) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                selectedCity = pendingCity
+                                savedAddressCityId = pendingCity?.id.orEmpty()
+                                citySearch = pendingCity?.name.orEmpty()
+                                citySuggestionsOpen = false
+                            }) { Text("Save") }
+                            TextButton(onClick = {
+                                pendingCity = selectedCity
+                                citySearch = selectedCity?.name.orEmpty()
+                                citySuggestionsOpen = false
+                            }) { Text("Cancel") }
                         }
                     }
                     cityMessage?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = if (it.startsWith("City added")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error) }

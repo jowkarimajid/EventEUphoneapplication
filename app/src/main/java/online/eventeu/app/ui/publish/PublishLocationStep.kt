@@ -48,6 +48,10 @@ fun PublishLocationStep(
     var cityQuery by remember { mutableStateOf("") }
     var newCityName by remember { mutableStateOf("") }
     var showAddCity by remember { mutableStateOf(false) }
+    var pendingCountry by remember { mutableStateOf<CountryDto?>(null) }
+    var pendingCity by remember { mutableStateOf<CityDto?>(null) }
+    var countrySuggestionsOpen by remember { mutableStateOf(false) }
+    var citySuggestionsOpen by remember { mutableStateOf(false) }
     var showDetailedAddress by remember(draft.editingId) {
         mutableStateOf(listOf(draft.regionName, draft.districtName, draft.neighborhood, draft.streetName, draft.streetType, draft.streetNumber, draft.buildingName, draft.blockName, draft.entrance, draft.floorNumber, draft.unitNumber, draft.postalCode, draft.poBox, draft.landmark, draft.landmarkDetails, draft.directions, draft.accessInstructions, draft.addressNotes, draft.formattedAddress, draft.addressLanguage, draft.plusCode, draft.what3wordsAddress).any { it.isNotBlank() })
     }
@@ -73,6 +77,14 @@ fun PublishLocationStep(
         }
     }
     val selectedCountry = ui.countries.firstOrNull { it.code == draft.countryCode }
+    LaunchedEffect(draft.countryCode, ui.countries) {
+        pendingCountry = selectedCountry
+        countryQuery = selectedCountry?.localName().orEmpty()
+    }
+    LaunchedEffect(draft.cityId, ui.cities) {
+        pendingCity = ui.cities.firstOrNull { it.id == draft.cityId }
+        cityQuery = pendingCity?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name }.orEmpty()
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -145,13 +157,13 @@ fun PublishLocationStep(
                 Text(stringResource(R.string.field_country), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                 OutlinedTextField(
                     value = countryQuery,
-                    onValueChange = { countryQuery = it },
+                    onValueChange = { countryQuery = it; countrySuggestionsOpen = true },
                     placeholder = { Text(stringResource(R.string.publish_country_search_hint)) },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Surface(
+                if (countrySuggestionsOpen && countryQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 180.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -164,18 +176,33 @@ fun PublishLocationStep(
                             items(filteredCountries, key = { it.code }) { country ->
                                 LocationReferenceRow(
                                     label = country.localName(),
-                                    selected = country.code == draft.countryCode,
+                                    selected = country.code == pendingCountry?.code,
                                     onClick = {
-                                        countryQuery = ""
-                                        cityQuery = ""
-                                        newCityName = ""
-                                        showAddCity = false
-                                        vm.selectCountry(country)
+                                        pendingCountry = country
+                                        countryQuery = country.localName()
+                                        countrySuggestionsOpen = false
                                     },
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
                         }
+                    }
+                }
+                if (pendingCountry != selectedCountry) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            pendingCountry?.let { vm.selectCountry(it) }
+                            countrySuggestionsOpen = false
+                            cityQuery = ""
+                            pendingCity = null
+                            newCityName = ""
+                            showAddCity = false
+                        }) { Text("Save") }
+                        TextButton(onClick = {
+                            pendingCountry = selectedCountry
+                            countryQuery = selectedCountry?.localName().orEmpty()
+                            countrySuggestionsOpen = false
+                        }) { Text("Cancel") }
                     }
                 }
                 errors["country_code"]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -220,13 +247,14 @@ fun PublishLocationStep(
                 }
                 OutlinedTextField(
                     value = cityQuery,
-                    onValueChange = { cityQuery = it },
+                    onValueChange = { cityQuery = it; citySuggestionsOpen = true },
                     placeholder = { Text(stringResource(R.string.publish_city_search_hint)) },
+                    enabled = selectedCountry != null && pendingCountry?.code == selectedCountry.code,
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Surface(
+                if (citySuggestionsOpen && cityQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 170.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -239,17 +267,31 @@ fun PublishLocationStep(
                             items(filteredCities, key = { it.id }) { city ->
                                 LocationReferenceRow(
                                     label = city.localizedNames[java.util.Locale.getDefault().language] ?: city.name,
-                                    selected = city.id == draft.cityId,
+                                    selected = city.id == pendingCity?.id,
                                     onClick = {
-                                        cityQuery = ""
-                                        newCityName = ""
-                                        showAddCity = false
-                                        vm.edit { it.copy(cityId = city.id, cityName = city.name) }
+                                        pendingCity = city
+                                        cityQuery = city.localizedNames[java.util.Locale.getDefault().language] ?: city.name
+                                        citySuggestionsOpen = false
                                     },
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
                         }
+                    }
+                }
+                if (pendingCity?.let { it.id != draft.cityId } == true) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            pendingCity?.let { city -> vm.edit { it.copy(cityId = city.id, cityName = city.name) } }
+                            citySuggestionsOpen = false
+                            newCityName = ""
+                            showAddCity = false
+                        }) { Text("Save") }
+                        TextButton(onClick = {
+                            pendingCity = ui.cities.firstOrNull { it.id == draft.cityId }
+                            cityQuery = pendingCity?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name }.orEmpty()
+                            citySuggestionsOpen = false
+                        }) { Text("Cancel") }
                     }
                 }
                 errors["city_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

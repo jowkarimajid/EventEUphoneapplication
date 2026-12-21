@@ -64,6 +64,8 @@ fun GeographicScopeScreen(
     var loadingCities by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var savedCityId by remember { mutableStateOf(initialCityId) }
+    var countrySuggestionsOpen by remember { mutableStateOf(false) }
+    var citySuggestionsOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val savedSettings = container.settings.settings.first()
@@ -78,6 +80,7 @@ fun GeographicScopeScreen(
                 ?: countries.firstOrNull { it.code.equals("AT", true) }
                 ?: countries.firstOrNull()
         )
+        countryQuery = selectedCountry?.localName() ?: "All countries"
     }
 
     LaunchedEffect(selectedCountry?.code) {
@@ -85,7 +88,8 @@ fun GeographicScopeScreen(
         if (country == null) {
             cities = emptyList()
             selectedCity = null
-            cityQuery = ""
+            cityQuery = "All cities"
+            citySuggestionsOpen = false
             newCityInput = ""
             showAddCityBox = false
             loadingCities = false
@@ -96,6 +100,7 @@ fun GeographicScopeScreen(
         cities = result.getOrDefault(emptyList())
         if (result.isFailure) error = true
         selectedCity = cities.firstOrNull { it.id == savedCityId }
+        cityQuery = selectedCity?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name } ?: "All cities"
         loadingCities = false
     }
 
@@ -175,12 +180,14 @@ fun GeographicScopeScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onBack) { Text("Cancel") }
                     TextButton(
-                        enabled = !loadingCountries && !loadingCities,
+                        enabled = !loadingCountries && !loadingCities && !countrySuggestionsOpen && (selectedCountry?.let { countryQuery.equals(it.localName(), ignoreCase = true) } ?: true),
                         onClick = {
                             val country = selectedCountry
                             val typedCity = if (country == null) null else newCityInput.trim().takeIf { it.isNotEmpty() }
-                                ?: cityQuery.trim().takeIf { it.isNotEmpty() }
+                                ?: cityQuery.trim().takeIf { it.isNotEmpty() && !it.equals("All cities", ignoreCase = true) }
                             val exactCity = typedCity?.let { query ->
                                 cities.firstOrNull { city ->
                                     city.name.equals(query, true) || city.localizedNames.values.any { it.equals(query, true) }
@@ -189,7 +196,8 @@ fun GeographicScopeScreen(
                             val custom = typedCity?.takeIf { exactCity == null }
                             onApply(country, if (country == null) null else exactCity ?: selectedCity, custom)
                         },
-                    ) { Text("Apply", fontWeight = FontWeight.SemiBold) }
+                    ) { Text("Save", fontWeight = FontWeight.SemiBold) }
+                    }
                 }
             }
 
@@ -200,13 +208,13 @@ fun GeographicScopeScreen(
                 }
                 OutlinedTextField(
                     value = countryQuery,
-                    onValueChange = { countryQuery = it },
+                    onValueChange = { countryQuery = it; countrySuggestionsOpen = true },
                     placeholder = { Text("Search European country...") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 )
-                Surface(
+                if (countrySuggestionsOpen && countryQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 210.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -218,8 +226,11 @@ fun GeographicScopeScreen(
                             item(key = "all-countries") {
                                 ScopeChoiceRow("All countries", selectedCountry == null) {
                                     selectedCountry = null
+                                    countryQuery = "All countries"
+                                    countrySuggestionsOpen = false
                                     selectedCity = null
-                                    cityQuery = ""
+                                    cityQuery = "All cities"
+                                    citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
                                 }
@@ -229,13 +240,14 @@ fun GeographicScopeScreen(
                                 item { Text("No countries found", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             } else items(filteredCountries, key = { it.code }) { country ->
                                 ScopeChoiceRow(country.localName(), selectedCountry?.code == country.code) {
-                                    if (selectedCountry?.code != country.code) {
-                                        selectedCountry = country
-                                        selectedCity = null
-                                        cityQuery = ""
-                                        newCityInput = ""
-                                        showAddCityBox = false
-                                    }
+                                    selectedCountry = country
+                                    countryQuery = country.localName()
+                                    countrySuggestionsOpen = false
+                                    selectedCity = null
+                                    cityQuery = "All cities"
+                                    citySuggestionsOpen = false
+                                    newCityInput = ""
+                                    showAddCityBox = false
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
@@ -273,14 +285,14 @@ fun GeographicScopeScreen(
                 }
                 OutlinedTextField(
                     value = cityQuery,
-                    onValueChange = { cityQuery = it; newCityInput = it; selectedCity = null },
+                    onValueChange = { cityQuery = it; newCityInput = it; selectedCity = null; citySuggestionsOpen = true },
                     enabled = selectedCountry != null,
                     placeholder = { Text("Search city...") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 )
-                Surface(
+                if (citySuggestionsOpen && cityQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 174.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -293,7 +305,8 @@ fun GeographicScopeScreen(
                             item(key = "all-cities") {
                                 ScopeChoiceRow("All cities", selectedCity == null && newCityInput.isBlank()) {
                                     selectedCity = null
-                                    cityQuery = ""
+                                    cityQuery = "All cities"
+                                    citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
                                 }
@@ -307,7 +320,8 @@ fun GeographicScopeScreen(
                                     selectedCity?.id == city.id && newCityInput.isBlank(),
                                 ) {
                                     selectedCity = city
-                                    cityQuery = ""
+                                    cityQuery = city.localizedNames[java.util.Locale.getDefault().language] ?: city.name
+                                    citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
                                 }
