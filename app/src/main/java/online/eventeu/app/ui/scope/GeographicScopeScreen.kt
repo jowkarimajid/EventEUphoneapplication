@@ -182,7 +182,7 @@ fun GeographicScopeScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onBack) { Text("Cancel") }
                     TextButton(
-                        enabled = !loadingCountries && !loadingCities,
+                        enabled = !loadingCountries && !loadingCities && (selectedCountry == null || countryQuery.equals(selectedCountry.localName(), ignoreCase = true)),
                         onClick = {
                             val country = selectedCountry
                             val typedCity = if (country == null) null else newCityInput.trim().takeIf { it.isNotEmpty() }
@@ -225,8 +225,10 @@ fun GeographicScopeScreen(
                             item(key = "all-countries") {
                                 ScopeChoiceRow("All countries", selectedCountry == null) {
                                     selectedCountry = null
+                                    countryQuery = ""
+                                    countrySuggestionsOpen = false
                                     selectedCity = null
-                                    cityQuery = "All cities"
+                                    cityQuery = ""
                                     citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
@@ -281,7 +283,7 @@ fun GeographicScopeScreen(
                     }
                 }
                 OutlinedTextField(
-                    value = cityQuery,
+                    value = cityQuery.ifBlank { selectedCity?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name } ?: "All cities" },
                     onValueChange = { cityQuery = it; newCityInput = it; selectedCity = null; citySuggestionsOpen = true },
                     enabled = selectedCountry != null,
                     placeholder = { Text("Search city...") },
