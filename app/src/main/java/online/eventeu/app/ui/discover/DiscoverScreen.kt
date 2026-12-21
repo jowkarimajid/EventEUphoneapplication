@@ -99,7 +99,6 @@ import online.eventeu.app.ui.components.OfflineBanner
 import online.eventeu.app.ui.components.localName
 
 private const val AD_EVERY = 6
-private const val MAX_CATEGORY_CHIPS = 8 // never show all categories at once (spec §21.5)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -301,7 +300,7 @@ fun DiscoverScreen(
                 if (categories.isNotEmpty()) {
                     item(key = "discover-category-stories") {
                         CategoryStoryStrip(
-                            categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
+                            categories = categories,
                             selectedId = ui.categoryId,
                             onSelect = vm::setCategory,
                         )
