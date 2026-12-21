@@ -84,6 +84,7 @@ import online.eventeu.app.ads.FeedNativeAd
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.db.SortOrder
+import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.admissionLabel
@@ -124,27 +125,29 @@ fun DiscoverScreen(
     if (filtersOpen) {
         DiscoverFiltersDialog(
             ui = ui,
+            categories = categories,
             onDismiss = { filtersOpen = false },
-            onApply = { date, type, admission, attendance, language ->
+            onApply = { date, type, admission, attendance, language, categoryId ->
                 val datePresets = setOf(
                     QuickFilter.ALL, QuickFilter.TODAY, QuickFilter.TOMORROW,
                     QuickFilter.WEEKEND, QuickFilter.NEXT_7_DAYS, QuickFilter.NEXT_30_DAYS,
                 )
                 if (date != QuickFilter.ALL || ui.quick in datePresets) vm.setQuick(date)
                 vm.applyAdvancedFilters(type, admission, attendance, language)
+                vm.setCategoryFilter(categoryId)
                 filtersOpen = false
             },
             onClear = {
                 vm.clearAdvancedFilters()
                 vm.setQuick(QuickFilter.ALL)
-                vm.setCategory(null)
+                vm.setCategoryFilter(null)
                 filtersOpen = false
             },
         )
     }
 
     val currentSettings = settings
-    if (currentSettings != null && currentSettings.country == null) {
+    if (currentSettings != null && currentSettings.country == null && !ui.allLocations) {
         MessageState(
             title = stringResource(R.string.no_scope_title),
             body = stringResource(R.string.no_scope_hint),
@@ -192,10 +195,11 @@ fun DiscoverScreen(
                                     Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 }
                                 AssistChip(
-                                    onClick = onOpenScope,
+                                    onClick = { vm.useSavedScope(); onOpenScope() },
                                     label = {
                                         Text(
-                                            listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
+                                            if (ui.allLocations) stringResource(R.string.all_countries)
+                                            else listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
                                                 .joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
                                             maxLines = 1,
                                         )
@@ -206,12 +210,24 @@ fun DiscoverScreen(
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
-                                    onClick = onOpenScope,
-                                    label = { Text(currentSettings?.countryName ?: stringResource(R.string.choose_country), maxLines = 1) },
+                                    onClick = { vm.useSavedScope(); onOpenScope() },
+                                    label = {
+                                        Text(
+                                            if (ui.allLocations) stringResource(R.string.all_countries)
+                                            else currentSettings?.countryName ?: stringResource(R.string.choose_country),
+                                            maxLines = 1,
+                                        )
+                                    },
                                 )
                                 AssistChip(
-                                    onClick = onOpenScope,
-                                    label = { Text(ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city), maxLines = 1) },
+                                    onClick = { vm.useSavedScope(); onOpenScope() },
+                                    label = {
+                                        Text(
+                                            if (ui.allLocations) stringResource(R.string.all_cities)
+                                            else ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city),
+                                            maxLines = 1,
+                                        )
+                                    },
                                 )
                             }
 
@@ -229,6 +245,9 @@ fun DiscoverScreen(
                                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                     placeholder = { Text(stringResource(R.string.discover_search_hint)) },
                                 )
+                                TextButton(onClick = vm::resetDiscovery) {
+                                    Text(stringResource(R.string.reset_discovery))
+                                }
                                 IconButton(onClick = { filtersOpen = true }) {
                                     Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters_title))
                                 }
@@ -587,8 +606,9 @@ private fun QuickFilter.label() = when (this) {
 @Composable
 private fun DiscoverFiltersDialog(
     ui: DiscoverUi,
+    categories: List<CategoryDto>,
     onDismiss: () -> Unit,
-    onApply: (date: QuickFilter, listingType: String?, admission: String?, attendance: String?, language: String?) -> Unit,
+    onApply: (date: QuickFilter, listingType: String?, admission: String?, attendance: String?, language: String?, categoryId: String?) -> Unit,
     onClear: () -> Unit,
 ) {
     var date by remember(ui.quick) {
@@ -599,10 +619,12 @@ private fun DiscoverFiltersDialog(
         )
     }
     var listingType by remember(ui.listingType) { mutableStateOf(ui.listingType.orEmpty()) }
+    var categoryId by remember(ui.categoryId) { mutableStateOf(ui.categoryId.orEmpty()) }
     var admission by remember(ui.admissionType) { mutableStateOf(ui.admissionType.orEmpty()) }
     var attendance by remember(ui.attendanceType) { mutableStateOf(ui.attendanceType.orEmpty()) }
     var language by remember(ui.languageCode) { mutableStateOf(ui.languageCode.orEmpty()) }
     val listingTypes = listOf("", "event", "announcement", "gathering", "call_for_participation")
+    val categoryOptions = listOf("") + categories.sortedBy { it.sortOrder }.map { it.id }
     val admissions = listOf("", "free", "paid", "donation", "invitation_only", "not_applicable")
     val attendances = listOf("", "in_person", "online", "hybrid", "not_applicable")
     val languages = remember { listOf("") + Languages.CONTENT.sortedBy { Languages.nativeName(it) } }
@@ -652,6 +674,7 @@ private fun DiscoverFiltersDialog(
                                         admission.ifBlank { null },
                                         attendance.ifBlank { null },
                                         language.ifBlank { null },
+                                        categoryId.ifBlank { null },
                                     )
                                 },
                             ) { Text(stringResource(R.string.apply)) }
@@ -679,6 +702,15 @@ private fun DiscoverFiltersDialog(
                             }
                         }
                     }
+                    Dropdown(
+                        label = stringResource(R.string.field_category),
+                        options = categoryOptions,
+                        selected = categoryId,
+                        text = { value ->
+                            if (value.isBlank()) stringResource(R.string.filter_any)
+                            else categories.firstOrNull { it.id == value }?.localName() ?: value
+                        },
+                    ) { categoryId = it }
                     Dropdown(
                         label = stringResource(R.string.field_listing_type),
                         options = listingTypes,
