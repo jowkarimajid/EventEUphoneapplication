@@ -16,6 +16,8 @@
     <string name="section_upcoming">Upcoming</string>
     <string name="section_latest">Latest</string>
     <string name="choose_location">Choose country and city</string>
+    <string name="all_countries">All countries</string>
+    <string name="reset_discovery">Reset</string>
     <string name="choose_country">Choose a country</string>
     <string name="choose_city">Choose a city</string>
     <string name="all_cities">All cities</string>
