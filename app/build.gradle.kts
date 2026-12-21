@@ -9,6 +9,10 @@ plugins {
 fun prop(name: String, default: String): String =
     (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: default
 
+// CI may provide the same stable debug keystore used by the registered Google OAuth client.
+// Local builds keep using the standard Android debug keystore when these variables are absent.
+val ciDebugKeystorePath = System.getenv("EVENTEU_DEBUG_KEYSTORE_PATH")
+
 // Google's public AdMob test IDs: https://developers.google.com/admob/android/test-ads
 val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
@@ -51,8 +55,22 @@ android {
         }
     }
 
+    if (!ciDebugKeystorePath.isNullOrBlank()) {
+        signingConfigs {
+            create("ciDebug") {
+                storeFile = file(ciDebugKeystorePath)
+                storePassword = System.getenv("EVENTEU_DEBUG_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("EVENTEU_DEBUG_KEY_ALIAS") ?: "AndroidDebugKey"
+                keyPassword = System.getenv("EVENTEU_DEBUG_KEY_PASSWORD") ?: "android"
+            }
+        }
+    }
+
     buildTypes {
         debug {
+            if (!ciDebugKeystorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             adUnits(
