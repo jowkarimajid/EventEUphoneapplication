@@ -16,8 +16,31 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # Sign CI debug APKs with the registered Android OAuth certificate.
+      - name: Prepare and verify stable debug keystore
+        env:
+          EVENTEU_DEBUG_KEYSTORE_BASE64: ${{ secrets.EVENTEU_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${EVENTEU_DEBUG_KEYSTORE_BASE64}" ]]; then
+            echo "::error::Missing EVENTEU_DEBUG_KEYSTORE_BASE64 GitHub Actions secret."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/eventeu-debug.keystore"
+          printf '%s' "$EVENTEU_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          ACTUAL_SHA1="$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias AndroidDebugKey -storepass android | awk '/SHA1:/{print $2; exit}')"
+          EXPECTED_SHA1="6D:BE:3E:16:AC:2F:3E:35:22:B4:4E:1A:44:A7:DD:C2:EB:54:17:A1"
+          if [[ "$ACTUAL_SHA1" != "$EXPECTED_SHA1" ]]; then
+            echo "::error::The GitHub keystore fingerprint does not match the Google OAuth debug certificate. Update EVENTEU_DEBUG_KEYSTORE_BASE64 with ~/.android/debug.keystore."
+            exit 1
+          fi
+          echo "EVENTEU_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
       # Build and publish the debug APK before tests so a test-only failure does not hide the APK.
       - name: Debug build
+        env:
+          EVENTEU_DEBUG_KEYSTORE_PASSWORD: android
+          EVENTEU_DEBUG_KEY_PASSWORD: android
+          EVENTEU_DEBUG_KEY_ALIAS: AndroidDebugKey
         run: ./gradlew assembleDebug --stacktrace
       - name: Upload Room schema snapshots
         uses: actions/upload-artifact@v4
