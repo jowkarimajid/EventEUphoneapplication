@@ -244,7 +244,7 @@ fun GeographicScopeScreen(
                                     countryQuery = country.localName()
                                     countrySuggestionsOpen = false
                                     selectedCity = null
-                                    cityQuery = ""
+                                    cityQuery = "All cities"
                                     citySuggestionsOpen = false
                                     newCityInput = ""
                                     showAddCityBox = false
