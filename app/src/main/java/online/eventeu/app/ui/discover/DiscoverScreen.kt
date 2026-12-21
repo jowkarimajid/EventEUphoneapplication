@@ -138,7 +138,9 @@ fun DiscoverScreen(
                 filtersOpen = false
             },
             onClear = {
-                vm.resetDiscovery()
+                vm.clearAdvancedFilters()
+                vm.setQuick(QuickFilter.ALL)
+                vm.setCategoryFilter(null)
                 filtersOpen = false
             },
         )
