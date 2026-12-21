@@ -201,7 +201,6 @@
     <string name="map_unavailable_hint">سرویس نقشه هنوز پیکربندی نشده است. همچنان می‌توانید فهرست را مرور کنید.</string>
     <string name="map_truncated">برای دیدن همه آگهی‌ها بزرگ‌نمایی کنید</string>
     <string name="open_details">مشاهده جزئیات</string>
-    <string name="ad_unavailable">الان ویدیویی در دسترس نیست. بعداً دوباره امتحان کنید.</string>
     <string name="appearance">ظاهر</string>
     <string name="color_theme">تم رنگی</string>
     <string name="theme_teal">فیروزه‌ای EventEU</string>
