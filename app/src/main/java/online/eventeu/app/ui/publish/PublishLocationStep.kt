@@ -249,6 +249,7 @@ fun PublishLocationStep(
                     value = cityQuery,
                     onValueChange = { cityQuery = it; citySuggestionsOpen = true },
                     placeholder = { Text(stringResource(R.string.publish_city_search_hint)) },
+                    enabled = selectedCountry != null && pendingCountry?.code == selectedCountry.code,
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
