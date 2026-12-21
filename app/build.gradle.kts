@@ -6,9 +6,6 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Release configuration comes from Gradle properties (for example ~/.gradle/gradle.properties or
-// -P flags), never from files committed to the repository. Google's public AdMob test IDs are
-// the defaults so that development builds can never serve live ads.
 fun prop(name: String, default: String): String =
     (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: default
 
@@ -17,9 +14,8 @@ val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
 val TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110"
 val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
-val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+val TEST_REWARDED_INTERSTITIAL = "ca-app-pub-3940256099942544/5354046379"
 
-/** Ad configuration for one build type. A blank native unit makes feeds use banners instead. */
 fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
     appId: String,
     banner: String,
@@ -44,13 +40,10 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Web OAuth client of the "eventeu" Google Cloud project, used as the server client ID for
-        // Google Sign-In. A client ID is public; its secret is never part of the app.
-        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${prop("eventeu.googleServerClientId", "887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com")}\"")
-        buildConfigField("String", "API_BASE_URL", "\"${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\"")
+        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\${prop("eventeu.googleServerClientId", "887907974698-g6g6s4pvdme7tvsl1aa9q9s5g7d10ebo.apps.googleusercontent.com")}\\"")
+        buildConfigField("String", "API_BASE_URL", "\"\${prop("eventeu.apiBaseUrl", "https://eventeu.online")}\\"")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
@@ -62,29 +55,26 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            // Local backend from the Android emulator: -Peventeu.apiBaseUrl=http://10.0.2.2:8080
-            // Debug builds always use Google's public test units: AdMob forbids loading live ads
-            // on a developer's own device.
+            // Debug builds always use Google's public test units.
             adUnits(
                 appId = TEST_APP_ID,
                 banner = TEST_BANNER,
                 native = TEST_NATIVE,
                 interstitial = TEST_INTERSTITIAL,
-                rewarded = TEST_REWARDED,
+                rewarded = TEST_REWARDED_INTERSTITIAL,
             )
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // EventEU's own AdMob units. Unit IDs are public (they ship inside every APK), so they live
-            // here; each can still be overridden with a Gradle property.
+            // EventEU's live AdMob app and ad-unit IDs. They remain overridable via Gradle properties.
             adUnits(
-                appId = prop("eventeu.admobAppId", "ca-app-pub-3994187681552110~6132220423"),
-                banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/7510423264"),
+                appId = prop("eventeu.admobAppId", "ca-app-pub-3994187681552110~8857289798"),
+                banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/4918044785"),
                 native = prop("eventeu.admobNativeUnitId", ""),
-                interstitial = prop("eventeu.admobInterstitialUnitId", "ca-app-pub-3994187681552110/3666226225"),
-                rewarded = prop("eventeu.admobRewardedUnitId", "ca-app-pub-3994187681552110/8726981216"),
+                interstitial = prop("eventeu.admobInterstitialUnitId", "ca-app-pub-3994187681552110/4615305807"),
+                rewarded = prop("eventeu.admobRewardedUnitId", "ca-app-pub-3994187681552110/7401929867"),
             )
         }
     }
