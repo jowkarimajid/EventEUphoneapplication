@@ -201,10 +201,6 @@
     <string name="map_unavailable_hint">سرویس نقشه هنوز پیکربندی نشده است. همچنان می‌توانید فهرست را مرور کنید.</string>
     <string name="map_truncated">برای دیدن همه آگهی‌ها بزرگ‌نمایی کنید</string>
     <string name="open_details">مشاهده جزئیات</string>
-    <string name="ad_free_title">۲۴ ساعت بدون تبلیغ</string>
-    <string name="ad_free_hint">یک ویدیوی کوتاه ببینید تا همه تبلیغات ۲۴ ساعت پنهان شوند.</string>
-    <string name="ad_free_button">تماشای ویدیو</string>
-    <string name="ad_free_active">تبلیغات تا %1$s پنهان هستند</string>
     <string name="ad_unavailable">الان ویدیویی در دسترس نیست. بعداً دوباره امتحان کنید.</string>
     <string name="appearance">ظاهر</string>
     <string name="color_theme">تم رنگی</string>

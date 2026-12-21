@@ -1,6 +1,5 @@
 package online.eventeu.app.ui.account
 
-import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
-import online.eventeu.app.ads.AdPolicy
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ads.findActivity
@@ -136,9 +133,7 @@ fun AccountScreen(
     val session by c.auth.session.collectAsStateWithLifecycle()
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val privacyRequired by c.adsConsent.privacyOptionsRequired.collectAsStateWithLifecycle()
-    val canRequestAds by c.adsConsent.canShowAds.collectAsStateWithLifecycle()
     val adsAllowed = rememberAdsAllowed()
-    var watching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var previewProfile by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf("") }
@@ -153,7 +148,6 @@ fun AccountScreen(
     var signInError by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
-    val unavailable = stringResource(R.string.ad_unavailable)
     val failed = stringResource(R.string.sign_in_failed)
     val invalidProfileName = stringResource(R.string.error_display_name)
     val invalidProfileUrl = stringResource(R.string.error_url)
@@ -283,26 +277,6 @@ fun AccountScreen(
             onOpenOfflineErrors = onOpenOfflineErrors,
             onDeleteAccount = onOpenDeleteAccount,
             extraAccountContent = {
-                if (canRequestAds && activity != null) {
-                    AdFreeSection(
-                        adFreeUntil = settings?.adFreeUntil ?: 0L,
-                        watching = watching,
-                        onWatch = {
-                            watching = true
-                            c.rewardedAds.loadAndShow(
-                                activity,
-                                onReward = {
-                                    scope.launch {
-                                        val now = System.currentTimeMillis()
-                                        c.settings.setAdFreeUntil(AdPolicy.extendAdFree(settings?.adFreeUntil ?: 0L, now))
-                                    }
-                                },
-                                onUnavailable = { message = unavailable },
-                                onFinished = { watching = false },
-                            )
-                        },
-                    )
-                }
                 if (privacyRequired && activity != null) {
                     OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) {
                         Text(stringResource(R.string.privacy_settings))
@@ -329,20 +303,3 @@ fun AccountScreen(
 
 
 }
-
-/** Rewarded video: watching one hides all ads for 24 hours (spec §3.2, ads stay optional). */
-@Composable
-private fun AdFreeSection(adFreeUntil: Long, watching: Boolean, onWatch: () -> Unit) {
-    HorizontalDivider()
-    Text(stringResource(R.string.ad_free_title), style = MaterialTheme.typography.titleMedium)
-    val now = System.currentTimeMillis()
-    if (AdPolicy.isAdFree(adFreeUntil, now)) {
-        val until = DateUtils.formatDateTime(LocalContext.current, adFreeUntil, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
-        Text(stringResource(R.string.ad_free_active, until), style = MaterialTheme.typography.bodyMedium)
-    } else {
-        Text(stringResource(R.string.ad_free_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    OutlinedButton(enabled = !watching, onClick = onWatch) { Text(stringResource(R.string.ad_free_button)) }
-}
-
-

@@ -18,7 +18,6 @@ import okhttp3.OkHttpClient
 import online.eventeu.app.ads.AdsConsent
 import online.eventeu.app.ads.AppOpenAds
 import online.eventeu.app.ads.InterstitialAds
-import online.eventeu.app.ads.RewardedAds
 import online.eventeu.app.data.AuthRepository
 import online.eventeu.app.data.ListingRepository
 import online.eventeu.app.data.ReferenceRepository
@@ -68,7 +67,6 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val translation = TranslationService(db.translations())
     val adsConsent = AdsConsent()
     val interstitials = InterstitialAds(context)
-    val rewardedAds = RewardedAds(context)
     val appOpenAds = AppOpenAds(context)
 
     val imageClient: OkHttpClient = baseClient

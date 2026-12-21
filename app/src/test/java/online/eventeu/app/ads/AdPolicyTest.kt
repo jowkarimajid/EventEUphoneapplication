@@ -7,23 +7,6 @@ import org.junit.Test
 
 class AdPolicyTest {
     private val minute = 60_000L
-    private val day = AdPolicy.AD_FREE_MILLIS
-
-    @Test fun adFreeOnlyBeforeDeadline() {
-        assertFalse(AdPolicy.isAdFree(0L, 1_000L))
-        assertTrue(AdPolicy.isAdFree(2_000L, 1_000L))
-        assertFalse(AdPolicy.isAdFree(1_000L, 1_000L))
-    }
-
-    @Test fun rewardGivesOneDayFromNow() {
-        assertEquals(1_000L + day, AdPolicy.extendAdFree(0L, 1_000L))
-    }
-
-    @Test fun rewardWhileAdFreeExtendsButIsCapped() {
-        val now = 1_000L
-        assertEquals(now + day + day / 2, AdPolicy.extendAdFree(now + day / 2, now))
-        assertEquals(now + 2 * day, AdPolicy.extendAdFree(now + 2 * day, now))
-    }
 
     @Test fun interstitialOnEveryFourthTransitionOnly() {
         val pacer = InterstitialPacer(everyN = 4, minGapMillis = 10 * minute)

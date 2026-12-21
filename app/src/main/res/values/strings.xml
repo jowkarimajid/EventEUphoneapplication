@@ -302,10 +302,6 @@
     <string name="map_unavailable_hint">The map service is not configured yet. You can still browse the list.</string>
     <string name="map_truncated">Zoom in to see all listings</string>
     <string name="open_details">Open details</string>
-    <string name="ad_free_title">Ad-free for 24 hours</string>
-    <string name="ad_free_hint">Watch a short video to hide all ads for 24 hours.</string>
-    <string name="ad_free_button">Watch video</string>
-    <string name="ad_free_active">Ads are hidden until %1$s</string>
     <string name="ad_unavailable">No video is available right now. Please try again later.</string>
     <string name="appearance">Appearance</string>
     <string name="color_theme">Color theme</string>
