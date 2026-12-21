@@ -10,10 +10,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import online.eventeu.app.ads.AdPolicy
 import online.eventeu.app.ui.EventEuNavHost
 import online.eventeu.app.ui.theme.ColorTheme
 import online.eventeu.app.ui.theme.DarkMode
@@ -44,11 +40,6 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val container = (application as EventEuApp).container
-        lifecycleScope.launch {
-            val settings = container.settings.settings.first()
-            val adsAllowed = container.adsConsent.canShowAds.value &&
-                !AdPolicy.isAdFree(settings.adFreeUntil, System.currentTimeMillis())
-            container.appOpenAds.onForeground(this@MainActivity, adsAllowed)
-        }
+        container.appOpenAds.onForeground(this, container.adsConsent.canShowAds.value)
     }
 }
