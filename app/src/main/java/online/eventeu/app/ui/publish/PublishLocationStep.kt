@@ -279,7 +279,7 @@ fun PublishLocationStep(
                         }
                     }
                 }
-                if (pendingCity?.id != draft.cityId) {
+                if (pendingCity != null && pendingCity.id != draft.cityId) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = {
                             pendingCity?.let { city -> vm.edit { it.copy(cityId = city.id, cityName = city.name) } }
