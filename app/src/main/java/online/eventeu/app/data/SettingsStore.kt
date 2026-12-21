@@ -3,7 +3,6 @@ package online.eventeu.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -19,8 +18,6 @@ data class AppSettings(
     val cityName: String? = null,
     /** Translate listings into the UI language on the device. */
     val autoTranslate: Boolean = true,
-    /** Epoch millis until which ads are hidden (earned by watching a rewarded video). */
-    val adFreeUntil: Long = 0L,
     /** Selected color theme id (see ui.theme.ColorTheme); only colors change, never content. */
     val colorTheme: String = "teal",
     /** "system", "light" or "dark". */
@@ -36,7 +33,6 @@ class SettingsStore(private val context: Context) {
         val city = stringPreferencesKey("city")
         val cityName = stringPreferencesKey("city_name")
         val autoTranslate = booleanPreferencesKey("auto_translate")
-        val adFreeUntil = longPreferencesKey("ad_free_until")
         val colorTheme = stringPreferencesKey("color_theme")
         val darkMode = stringPreferencesKey("dark_mode")
         val onboardingComplete = booleanPreferencesKey("onboarding_complete")
@@ -49,7 +45,6 @@ class SettingsStore(private val context: Context) {
             cityId = p[Keys.city],
             cityName = p[Keys.cityName],
             autoTranslate = p[Keys.autoTranslate] ?: true,
-            adFreeUntil = p[Keys.adFreeUntil] ?: 0L,
             colorTheme = p[Keys.colorTheme] ?: "teal",
             darkMode = p[Keys.darkMode] ?: "system",
             onboardingComplete = p[Keys.onboardingComplete] ?: (p[Keys.country] != null),
@@ -72,10 +67,6 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setAutoTranslate(enabled: Boolean) {
         context.dataStore.edit { it[Keys.autoTranslate] = enabled }
-    }
-
-    suspend fun setAdFreeUntil(epochMillis: Long) {
-        context.dataStore.edit { it[Keys.adFreeUntil] = epochMillis }
     }
 
     suspend fun setColorTheme(id: String) {
