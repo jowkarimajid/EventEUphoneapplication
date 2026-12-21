@@ -53,23 +53,26 @@ fun BannerAd(modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Native ad shown between listing cards in feeds (spec §3.2, preferred format). It is clearly
- * labelled as an advertisement and disappears if no ad is available.
- */
+/** Clearly labelled native feed ad, including the available image asset. */
 @Composable
 fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
-        AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
-            .forNativeAd { ad = it }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) { ad = null }
-            })
-            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
-            .build()
-            .loadAd(AdRequest.Builder().build())
+        if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
+            AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
+                .forNativeAd { loaded -> ad?.destroy(); ad = loaded }
+                .withAdListener(object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) { ad = null }
+                })
+                .withNativeAdOptions(
+                    NativeAdOptions.Builder()
+                        .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                        .build(),
+                )
+                .build()
+                .loadAd(AdRequest.Builder().build())
+        }
     }
     DisposableEffect(Unit) { onDispose { ad?.destroy() } }
     val loaded = ad ?: return
@@ -95,12 +98,18 @@ private fun buildNativeAdView(ctx: Context, label: String, textColor: Int, accen
     val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { marginEnd = ctx.dp(8) } }
     val headline = TextView(ctx).apply { setTextColor(textColor); textSize = 16f; tag = "headline" }
+    val image = ImageView(ctx).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        adjustViewBounds = true
+        maxHeight = ctx.dp(180)
+    }
     val body = TextView(ctx).apply { setTextColor(textColor); textSize = 13f; maxLines = 2; tag = "body" }
     val cta = Button(ctx).apply { isAllCaps = false; tag = "cta" }
     row.addView(icon)
     row.addView(headline, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
     column.addView(badge)
     column.addView(row)
+    column.addView(image, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(8) })
     column.addView(body)
     column.addView(cta)
     root.addView(column)
@@ -108,6 +117,7 @@ private fun buildNativeAdView(ctx: Context, label: String, textColor: Int, accen
     root.bodyView = body
     root.callToActionView = cta
     root.iconView = icon
+    root.imageView = image
     return root
 }
 
@@ -118,6 +128,11 @@ private fun bind(view: NativeAdView, ad: NativeAd) {
     (view.iconView as ImageView).apply {
         setImageDrawable(ad.icon?.drawable)
         visibility = if (ad.icon == null) android.view.View.GONE else android.view.View.VISIBLE
+    }
+    (view.imageView as ImageView).apply {
+        val drawable = ad.images.firstOrNull()?.drawable
+        setImageDrawable(drawable)
+        visibility = if (drawable == null) android.view.View.GONE else android.view.View.VISIBLE
     }
     view.setNativeAd(ad)
 }

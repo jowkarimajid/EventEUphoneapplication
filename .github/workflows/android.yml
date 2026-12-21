@@ -16,8 +16,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+      # Build and publish the debug APK before tests so a test-only failure does not hide the APK.
       - name: Debug build
         run: ./gradlew assembleDebug --stacktrace
       - name: Upload Room schema snapshots
@@ -34,3 +33,5 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
