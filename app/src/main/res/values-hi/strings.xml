@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">मानचित्र सेवा अभी कॉन्फ़िगर नहीं हुई है। आप फिर भी सूची देख सकते हैं।</string>
     <string name="map_truncated">सभी लिस्टिंग देखने के लिए ज़ूम इन करें</string>
     <string name="open_details">विवरण खोलें</string>
-    <string name="ad_free_title">24 घंटे विज्ञापन-मुक्त</string>
-    <string name="ad_free_hint">24 घंटे के लिए सभी विज्ञापन छिपाने के लिए एक छोटा वीडियो देखें।</string>
-    <string name="ad_free_button">वीडियो देखें</string>
-    <string name="ad_free_active">विज्ञापन %1$s तक छिपे हैं</string>
-    <string name="ad_unavailable">अभी कोई वीडियो उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="appearance">रूप</string>
     <string name="color_theme">रंग थीम</string>
     <string name="theme_teal">EventEU टील</string>
