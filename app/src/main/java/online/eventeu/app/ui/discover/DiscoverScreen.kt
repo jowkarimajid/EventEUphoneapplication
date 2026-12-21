@@ -99,7 +99,6 @@ import online.eventeu.app.ui.components.OfflineBanner
 import online.eventeu.app.ui.components.localName
 
 private const val AD_EVERY = 6
-private const val MAX_CATEGORY_CHIPS = 8 // never show all categories at once (spec §21.5)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -301,7 +300,7 @@ fun DiscoverScreen(
                 if (categories.isNotEmpty()) {
                     item(key = "discover-category-stories") {
                         CategoryStoryStrip(
-                            categories = categories.filterNot { it.isOther }.take(MAX_CATEGORY_CHIPS),
+                            categories = categories.sortedBy { it.sortOrder },
                             selectedId = ui.categoryId,
                             onSelect = vm::setCategory,
                         )
@@ -407,14 +406,22 @@ fun DiscoverScreen(
 private fun CategoryStoryStrip(
     categories: List<online.eventeu.app.data.api.CategoryDto>,
     selectedId: String?,
-    onSelect: (String) -> Unit,
+    onSelect: (String?) -> Unit,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        item(key = "all-categories") {
+            CategoryStoryCircle(
+                label = stringResource(R.string.filter_any),
+                symbol = "◎",
+                selected = selectedId == null,
+                onClick = { onSelect(null) },
+            )
+        }
         items(categories, key = { it.id }) { category ->
-            val selected = selectedId == category.id
             val symbol = when (category.slug.lowercase()) {
                 "music" -> "♫"
                 "art" -> "✦"
@@ -424,40 +431,55 @@ private fun CategoryStoryStrip(
                 "calls", "call-for-participation" -> "↗"
                 else -> category.name.take(1).uppercase()
             }
-            Column(
-                modifier = Modifier.width(68.dp).clickable { onSelect(category.id) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    Modifier.size(58.dp)
-                        .clip(CircleShape)
-                        .border(
-                            if (selected) 2.dp else 1.dp,
-                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            CircleShape,
-                        )
-                        .padding(3.dp)
-                        .clip(CircleShape)
-                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        symbol,
-                        fontSize = 22.sp,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Text(
-                    category.localName(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            CategoryStoryCircle(
+                label = category.localName(),
+                symbol = symbol,
+                selected = selectedId == category.id,
+                onClick = { onSelect(category.id) },
+            )
         }
+    }
+}
+
+@Composable
+private fun CategoryStoryCircle(
+    label: String,
+    symbol: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.width(68.dp).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier.size(58.dp)
+                .clip(CircleShape)
+                .border(
+                    if (selected) 2.dp else 1.dp,
+                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    CircleShape,
+                )
+                .padding(3.dp)
+                .clip(CircleShape)
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                symbol,
+                fontSize = 22.sp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
