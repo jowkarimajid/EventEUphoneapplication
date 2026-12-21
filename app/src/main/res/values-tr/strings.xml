@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">Harita hizmeti henüz yapılandırılmadı. Listeye yine de göz atabilirsiniz.</string>
     <string name="map_truncated">Tüm ilanları görmek için yakınlaştırın</string>
     <string name="open_details">Ayrıntıları aç</string>
-    <string name="ad_free_title">24 saat reklamsız</string>
-    <string name="ad_free_hint">Tüm reklamları 24 saat gizlemek için kısa bir video izleyin.</string>
-    <string name="ad_free_button">Videoyu izle</string>
-    <string name="ad_free_active">Reklamlar %1$s tarihine kadar gizli</string>
-    <string name="ad_unavailable">Şu anda video yok. Lütfen daha sonra tekrar deneyin.</string>
     <string name="appearance">Görünüm</string>
     <string name="color_theme">Renk teması</string>
     <string name="theme_teal">EventEU Camgöbeği</string>
