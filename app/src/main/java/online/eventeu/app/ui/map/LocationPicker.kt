@@ -57,7 +57,10 @@ fun LocationPickerDialog(
                         attribution = attribution,
                         modifier = Modifier.fillMaxSize(),
                     ) { map, style ->
-                        val source = GeoJsonSource("pick", initial?.let { Point.fromLngLat(it.longitude, it.latitude) })
+                        val source = GeoJsonSource("pick")
+                        initial?.let {
+                            source.setGeoJson(Point.fromLngLat(it.longitude, it.latitude))
+                        }
                         style.addSource(source)
                         style.addLayer(
                             CircleLayer("pick-layer", "pick").withProperties(
