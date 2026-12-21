@@ -206,7 +206,7 @@ fun GeographicScopeScreen(
                     Text("${countries.size} countries", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 OutlinedTextField(
-                    value = countryQuery,
+                    value = countryQuery.ifBlank { selectedCountry?.localName() ?: "All countries" },
                     onValueChange = { countryQuery = it; countrySuggestionsOpen = true },
                     placeholder = { Text("Search European country...") },
                     singleLine = true,
