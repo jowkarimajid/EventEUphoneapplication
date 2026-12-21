@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">地图服务尚未配置。您仍可以浏览列表。</string>
     <string name="map_truncated">放大以查看所有信息</string>
     <string name="open_details">查看详情</string>
-    <string name="ad_free_title">24 小时无广告</string>
-    <string name="ad_free_hint">观看一段短视频，即可在 24 小时内隐藏所有广告。</string>
-    <string name="ad_free_button">观看视频</string>
-    <string name="ad_free_active">广告已隐藏至 %1$s</string>
-    <string name="ad_unavailable">目前没有可用的视频，请稍后再试。</string>
     <string name="appearance">外观</string>
     <string name="color_theme">颜色主题</string>
     <string name="theme_teal">EventEU 青绿</string>
