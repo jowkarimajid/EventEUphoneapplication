@@ -8,8 +8,8 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd
+import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoadCallback
 import online.eventeu.app.BuildConfig
 
 /**
@@ -50,14 +50,14 @@ class InterstitialAds(
     }
 }
 
-/** Rewarded video: watching one to the end hides all ads for a day. Call only on the main thread. */
+/** Rewarded interstitial: watching one to the end hides all ads for a day. Call on the main thread. */
 class RewardedAds(context: Context) {
     private val appContext = context.applicationContext
-    private var ad: RewardedAd? = null
+    private var ad: RewardedInterstitialAd? = null
 
     /**
-     * Loads a video if needed and shows it. [onReward] runs when the person earned the reward,
-     * [onUnavailable] when no video could be loaded or shown, and [onFinished] always runs last.
+     * Loads a rewarded interstitial if needed and shows it. [onReward] runs only when the person
+     * earns the reward, [onUnavailable] when no ad can be loaded or shown, and [onFinished] last.
      */
     fun loadAndShow(activity: Activity, onReward: () -> Unit, onUnavailable: () -> Unit, onFinished: () -> Unit) {
         if (BuildConfig.ADMOB_REWARDED_UNIT_ID.isBlank()) {
@@ -69,20 +69,41 @@ class RewardedAds(context: Context) {
             show(activity, ready, onReward, onUnavailable, onFinished)
             return
         }
-        RewardedAd.load(appContext, BuildConfig.ADMOB_REWARDED_UNIT_ID, AdRequest.Builder().build(),
-            object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(loaded: RewardedAd) {
-                    if (activity.isFinishing || activity.isDestroyed) { ad = loaded; onFinished(); return }
+        RewardedInterstitialAd.load(
+            appContext,
+            BuildConfig.ADMOB_REWARDED_UNIT_ID,
+            AdRequest.Builder().build(),
+            object : RewardedInterstitialAdLoadCallback() {
+                override fun onAdLoaded(loaded: RewardedInterstitialAd) {
+                    if (activity.isFinishing || activity.isDestroyed) {
+                        ad = loaded
+                        onFinished()
+                        return
+                    }
                     show(activity, loaded, onReward, onUnavailable, onFinished)
                 }
-                override fun onAdFailedToLoad(error: LoadAdError) { onUnavailable(); onFinished() }
-            })
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    onUnavailable()
+                    onFinished()
+                }
+            },
+        )
     }
 
-    private fun show(activity: Activity, loaded: RewardedAd, onReward: () -> Unit, onUnavailable: () -> Unit, onFinished: () -> Unit) {
+    private fun show(
+        activity: Activity,
+        loaded: RewardedInterstitialAd,
+        onReward: () -> Unit,
+        onUnavailable: () -> Unit,
+        onFinished: () -> Unit,
+    ) {
         loaded.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() = onFinished()
-            override fun onAdFailedToShowFullScreenContent(error: AdError) { onUnavailable(); onFinished() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                onUnavailable()
+                onFinished()
+            }
         }
         loaded.show(activity) { onReward() }
     }
