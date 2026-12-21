@@ -34,6 +34,7 @@ enum class QuickFilter { ALL, TODAY, TOMORROW, WEEKEND, NEXT_7_DAYS, NEXT_30_DAY
 
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
+    val allLocations: Boolean = false,
     val categoryId: String? = null,
     val listingType: String? = null,
     val admissionType: String? = null,
@@ -88,8 +89,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun DiscoverUi.toFilter(s: AppSettings?) = DiscoverFilter(
-        country = s?.country?.takeUnless { it == "*" },
-        cityId = s?.cityId?.takeIf { s?.country != "*" },
+        country = if (allLocations) null else s?.country?.takeUnless { it == "*" },
+        cityId = if (allLocations) null else s?.cityId?.takeIf { s?.country != "*" },
         categoryId = categoryId,
         listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
@@ -114,7 +115,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
         val ui = _ui.value
-        val globalScope = settings.value?.country == "*"
+        val globalScope = ui.allLocations || settings.value?.country == "*"
         val hasFilters = globalScope || ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
             ui.listingType != null || ui.admissionType != null ||
             ui.attendanceType != null || ui.languageCode != null
@@ -128,8 +129,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             c.listings.fetch(
                 ListingQuery(
                     q = text.takeIf { it.length >= 2 },
-                    country = s?.country?.takeUnless { it == "*" },
-                    city = s?.cityId?.takeIf { s?.country != "*" },
+                    country = if (ui.allLocations) null else s?.country?.takeUnless { it == "*" },
+                    city = if (ui.allLocations) null else s?.cityId?.takeIf { s?.country != "*" },
                     category = ui.categoryId,
                     type = filter.listingType,
                     admission = ui.admissionType,
@@ -154,6 +155,22 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
+    fun setCategoryFilter(id: String?) = _ui.update { it.copy(categoryId = id) }
+    fun useSavedScope() = _ui.update { it.copy(allLocations = false) }
+
+    fun resetDiscovery() = _ui.update {
+        it.copy(
+            quick = QuickFilter.ALL,
+            allLocations = true,
+            categoryId = null,
+            listingType = null,
+            admissionType = null,
+            attendanceType = null,
+            languageCode = null,
+            text = "",
+            customCityQuery = null,
+        )
+    }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
     fun setCustomCityQuery(city: String?) = _ui.update { it.copy(customCityQuery = city?.trim()?.takeIf(String::isNotBlank)) }
