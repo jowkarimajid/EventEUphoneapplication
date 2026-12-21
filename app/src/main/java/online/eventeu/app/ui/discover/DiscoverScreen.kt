@@ -195,7 +195,7 @@ fun DiscoverScreen(
                                     Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 }
                                 AssistChip(
-                                    onClick = onOpenScope,
+                                    onClick = { vm.useSavedScope(); onOpenScope() },
                                     label = {
                                         Text(
                                             if (ui.allLocations) stringResource(R.string.all_countries)
