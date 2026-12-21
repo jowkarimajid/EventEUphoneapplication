@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">Картографический сервис ещё не настроен. Список по-прежнему доступен.</string>
     <string name="map_truncated">Приблизьте карту, чтобы увидеть все объявления</string>
     <string name="open_details">Подробнее</string>
-    <string name="ad_free_title">24 часа без рекламы</string>
-    <string name="ad_free_hint">Посмотрите короткое видео, чтобы скрыть всю рекламу на 24 часа.</string>
-    <string name="ad_free_button">Смотреть видео</string>
-    <string name="ad_free_active">Реклама скрыта до %1$s</string>
-    <string name="ad_unavailable">Сейчас нет доступного видео. Попробуйте позже.</string>
     <string name="appearance">Оформление</string>
     <string name="color_theme">Цветовая тема</string>
     <string name="theme_teal">Бирюзовая EventEU</string>
