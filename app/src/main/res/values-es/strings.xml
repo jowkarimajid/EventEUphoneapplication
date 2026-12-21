@@ -201,11 +201,6 @@
     <string name="map_unavailable_hint">El servicio de mapas aún no está configurado. Puedes seguir viendo la lista.</string>
     <string name="map_truncated">Acerca el mapa para ver todos los anuncios</string>
     <string name="open_details">Ver detalles</string>
-    <string name="ad_free_title">24 horas sin anuncios</string>
-    <string name="ad_free_hint">Mira un vídeo corto para ocultar todos los anuncios durante 24 horas.</string>
-    <string name="ad_free_button">Ver vídeo</string>
-    <string name="ad_free_active">Los anuncios están ocultos hasta %1$s</string>
-    <string name="ad_unavailable">No hay ningún vídeo disponible ahora. Inténtalo más tarde.</string>
     <string name="appearance">Apariencia</string>
     <string name="color_theme">Tema de color</string>
     <string name="theme_teal">Verde azulado EventEU</string>
