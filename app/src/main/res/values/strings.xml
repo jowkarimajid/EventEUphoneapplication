@@ -302,7 +302,6 @@
     <string name="map_unavailable_hint">The map service is not configured yet. You can still browse the list.</string>
     <string name="map_truncated">Zoom in to see all listings</string>
     <string name="open_details">Open details</string>
-    <string name="ad_unavailable">No video is available right now. Please try again later.</string>
     <string name="appearance">Appearance</string>
     <string name="color_theme">Color theme</string>
     <string name="theme_teal">EventEU Teal</string>
