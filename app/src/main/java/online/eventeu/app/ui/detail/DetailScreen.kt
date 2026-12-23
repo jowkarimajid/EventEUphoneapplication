@@ -301,7 +301,6 @@ private fun DetailBody(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                if (Dates.isToday(l.startAt, l.endAt, l.timezone)) StatusBadge(stringResource(R.string.chip_today), BadgeTone.WARM)
                 if (l.isAdminPublished) StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
             }
             EditorialPageHeader(title = title)

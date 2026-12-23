@@ -74,7 +74,13 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery {
         repeat(5) { args += like }
     }
     val order = when (sort) {
-        SortOrder.UPCOMING -> "CASE WHEN startAt IS NULL THEN 1 ELSE 0 END, startAt ASC, createdAt DESC"
+        // By the real event date: events running now count as "now" (they come first, the one ending
+        // soonest first), then the others by start; undated listings last. Never by import time.
+        SortOrder.UPCOMING -> {
+            args += nowMs
+            "CASE WHEN startAt IS NULL THEN 1 ELSE 0 END, MAX(COALESCE(startAt, 0), ?), " +
+                "COALESCE(startAt, 0), COALESCE(endAt, startAt, 0), createdAt DESC"
+        }
         SortOrder.NEWEST -> "createdAt DESC"
     }
     val sql = "SELECT * FROM listings WHERE " + where.joinToString(" AND ") + " ORDER BY $order LIMIT $limit"

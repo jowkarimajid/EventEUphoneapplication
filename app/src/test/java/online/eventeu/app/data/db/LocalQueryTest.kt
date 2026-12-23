@@ -51,7 +51,7 @@ class LocalQueryTest {
         assertTrue(sql.contains("languageCode = ?"))
         assertTrue(sql.contains("ESCAPE"))
         assertFalse(sql.contains("50%_off"))
-        assertEquals(2 + 1 + 3 + 5, q.argCount) // now x2, scope + three filters, 5 LIKE args
+        assertEquals(2 + 1 + 3 + 5 + 1, q.argCount) // now x2, scope + three filters, 5 LIKE args, sort time
     }
 
     @Test
@@ -71,5 +71,12 @@ class LocalQueryTest {
     fun `newest sort orders by creation time`() {
         val q = DiscoverFilter(sort = SortOrder.NEWEST).toSql(Instant.EPOCH, zone)
         assertTrue(q.sql.contains("ORDER BY createdAt DESC"))
+    }
+
+    @Test
+    fun `upcoming sort uses the real event date, not the import time`() {
+        val q = DiscoverFilter().toSql(at("2026-12-16T10:00"), zone)
+        assertTrue(q.sql.contains("MAX(COALESCE(startAt, 0), ?)"))
+        assertFalse(q.sql.contains("startAt ASC, createdAt"))
     }
 }

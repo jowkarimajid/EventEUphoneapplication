@@ -68,11 +68,10 @@ fun StatusBadge(text: String, tone: BadgeTone, modifier: Modifier = Modifier) {
     }
 }
 
-/** The one badge a card shows: Today, then Published by EventEU, then Free / Paid. */
+/** The one badge a card shows: Published by EventEU, then Free / Paid. (No "Today" tag: it was shown on every long-running event.) */
 @Composable
 fun ListingBadge(item: ListingEntity) {
     when {
-        Dates.isToday(item.startAt, item.endAt, item.timezone) -> StatusBadge(stringResource(R.string.chip_today), BadgeTone.WARM)
         item.isAdminPublished -> StatusBadge(stringResource(R.string.published_by_eventeu), BadgeTone.OFFICIAL)
         item.admissionType == "free" -> StatusBadge(stringResource(R.string.admission_free), BadgeTone.WARM)
         item.admissionType == "paid" -> StatusBadge(stringResource(R.string.admission_paid), BadgeTone.NEUTRAL)
