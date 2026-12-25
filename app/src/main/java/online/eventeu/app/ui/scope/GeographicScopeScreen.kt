@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
+import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.resultOf
@@ -75,7 +76,7 @@ fun GeographicScopeScreen(
         error = result.isFailure
         loadingCountries = false
         val savedCode = initialCountryCode ?: savedSettings.country
-        selectedCountry = if (savedCode == "*") null else (
+        selectedCountry = if (savedCode == AppSettings.ALL_COUNTRIES) null else (
             countries.firstOrNull { it.code == savedCode }
                 ?: countries.firstOrNull { it.code.equals("AT", true) }
                 ?: countries.firstOrNull()

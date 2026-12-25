@@ -97,6 +97,7 @@ import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.OfflineBanner
 import online.eventeu.app.ui.components.localName
+import online.eventeu.app.ui.components.symbol
 
 private const val AD_EVERY = 6
 
@@ -111,7 +112,9 @@ fun DiscoverScreen(
     val container = (LocalContext.current.applicationContext as EventEuApp).container
     val settings by vm.settings.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val listings by vm.items.collectAsStateWithLifecycle()
+    val feed by vm.feed.collectAsStateWithLifecycle()
+    val listings = feed.items
+    val more by vm.more.collectAsStateWithLifecycle()
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
@@ -392,6 +395,19 @@ fun DiscoverScreen(
                                 }
                             }
                         }
+                        if (feed.hasMore) {
+                            item(key = "discover-more") {
+                                // Runs when the end of the list comes into view, again after each page.
+                                LaunchedEffect(listings.size) { vm.loadMore() }
+                                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                    if (more == MoreState.FAILED) {
+                                        TextButton(onClick = vm::loadMore) { Text(stringResource(R.string.retry)) }
+                                    } else {
+                                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                                    }
+                                }
+                            }
+                        }
                         item(key = "discover-bottom-ad") {
                             if (canShowAds && online) BannerAd(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                         }
@@ -414,15 +430,7 @@ private fun CategoryStoryStrip(
     ) {
         items(categories, key = { it.id }) { category ->
             val selected = selectedId == category.id
-            val symbol = when (category.slug.lowercase()) {
-                "music" -> "♫"
-                "art" -> "✦"
-                "cinema", "film" -> "▣"
-                "theatre" -> "◈"
-                "festivals", "festival" -> "✺"
-                "calls", "call-for-participation" -> "↗"
-                else -> category.name.take(1).uppercase()
-            }
+            val symbol = category.symbol()
             Column(
                 modifier = Modifier.width(68.dp).clickable { onSelect(category.id) },
                 horizontalAlignment = Alignment.CenterHorizontally,

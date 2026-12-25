@@ -17,6 +17,7 @@ import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.api.ListingInputDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MetaDto
+import online.eventeu.app.data.api.PageDto
 import online.eventeu.app.data.api.ProfileDto
 import online.eventeu.app.data.api.PrivateContactDto
 import online.eventeu.app.data.api.PrivateContactInputDto
@@ -87,6 +88,9 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
     }
 }
 
+/** Online results loaded so far. [nextOffset] is null when the server has no more. */
+data class SearchResults(val query: ListingQuery, val items: List<ListingEntity>, val nextOffset: Int?)
+
 class ListingRepository(private val api: EventEuApi, private val db: AppDatabase) {
     private val dao = db.listings()
 
@@ -95,11 +99,24 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
 
     fun observeListing(id: String): Flow<ListingEntity?> = dao.observeById(id)
 
-    /** Online discovery; results are cached so that they stay readable offline for a while. */
-    suspend fun fetch(query: ListingQuery): List<ListingEntity> {
+    /** First page of an online search; results are cached so that they stay readable offline for a while. */
+    suspend fun fetch(query: ListingQuery): SearchResults {
         val page = api.listings(query)
-        return cache(page.items)
+        return SearchResults(query, cache(page.items), page.nextOffset(query.offset))
     }
+
+    /** [results] with the server's next page added; unchanged when there is none. */
+    suspend fun fetchMore(results: SearchResults): SearchResults {
+        val offset = results.nextOffset ?: return results
+        val page = api.listings(results.query.copy(offset = offset))
+        // The list on the server can shift between two requests, so a listing may come twice.
+        val items = (results.items + cache(page.items)).distinctBy { it.id }
+        return SearchResults(results.query, items, page.nextOffset(offset))
+    }
+
+    /** The backend starts again from the first result beyond [MAX_OFFSET], so paging stops there. */
+    private fun PageDto<*>.nextOffset(current: Int): Int? =
+        nextCursor?.toIntOrNull()?.takeIf { it in (current + 1)..MAX_OFFSET }
 
     suspend fun refreshListing(id: String): ListingEntity? = cache(listOf(api.listing(id))).firstOrNull()
 
@@ -142,6 +159,11 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
     suspend fun updateReport(input: UpdateReportInputDto) = api.updateReport(input)
 
     fun absoluteUrl(path: String?) = api.absoluteUrl(path)
+
+    private companion object {
+        /** Deepest offset the backend serves (listings::service::MAX_OFFSET). */
+        const val MAX_OFFSET = 10_000
+    }
 }
 
 class AuthRepository(

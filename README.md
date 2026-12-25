@@ -84,8 +84,8 @@ app/src/main/java/online/eventeu/app/
   ui/...          Compose screens and view models
 ```
 
-Discover reads from Room (local first, works offline). Text search goes to the server when online
-and falls back to local matching offline. The UI never relies on client checks alone; the backend
+Discover reads from Room (local first, works offline). Text search, filters and "all countries" go to
+the server when online and fall back to local matching offline. Both lists grow while scrolling. The UI never relies on client checks alone; the backend
 validates every write.
 
 ## Tests
@@ -95,6 +95,18 @@ validates every write.
 (pagination, tombstones, cursor safety on failure, `resync_required`, city scope, expiry) and token
 refresh/rotation. Device, MapLibre, AdMob, consent and translation behaviour still need testing on
 real phones (spec §28.4).
+
+### Against the real backend
+
+`BackendContractTest` runs the app's API client against a running
+[Rust backend](https://github.com/jowkarimajid/RUST_EventEU_backend-): reference data, filters, paging,
+map, sync, publishing with an image, reports, profile, private contact and token refresh. It is
+skipped unless a **local** backend is given, and it writes and deletes data there:
+
+```bash
+psql "$EVENTEU_DATABASE_URL" -f tools/contract/sign_in.sql   # test accounts; before every run
+EVENTEU_CONTRACT_URL=http://127.0.0.1:8080 ./gradlew testDebugUnitTest --tests '*BackendContractTest'
+```
 
 ## Open items before Google Play release
 

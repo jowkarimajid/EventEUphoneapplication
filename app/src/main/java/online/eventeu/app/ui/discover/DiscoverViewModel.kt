@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.data.AppSettings
+import online.eventeu.app.data.SearchResults
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.db.DateWindow
@@ -46,6 +47,11 @@ data class DiscoverUi(
     val customCityQuery: String? = null,
 )
 
+/** What Discover lists now. [hasMore]: scrolling to the end can show more of them. */
+data class Feed(val items: List<ListingEntity> = emptyList(), val hasMore: Boolean = false)
+
+enum class MoreState { IDLE, LOADING, FAILED }
+
 data class SyncUi(val running: Boolean = false, val failed: Boolean = false, val lastSyncedAt: Long = 0)
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -65,19 +71,32 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     val sync: StateFlow<SyncUi> = _sync
 
     /** Server search results while a text query is active and the device is online. */
-    private val _remote = MutableStateFlow<List<ListingEntity>?>(null)
+    private val _remote = MutableStateFlow<SearchResults?>(null)
 
-    private val localItems = combine(settings, _ui) { s, ui -> s to ui }
-        .flatMapLatest { (s, ui) -> c.listings.observe(ui.toFilter(s)) }
+    /** How many downloaded listings are shown; grows while scrolling, starts again for other filters. */
+    private val localLimit = MutableStateFlow(LOCAL_PAGE)
 
-    val items: StateFlow<List<ListingEntity>> = combine(localItems, _remote) { local, remote -> remote ?: local }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val localFeed = combine(settings, _ui) { s, ui -> ui.toFilter(s) }
+        .distinctUntilChanged()
+        .flatMapLatest { filter ->
+            localLimit.value = LOCAL_PAGE
+            localLimit.flatMapLatest { limit ->
+                c.listings.observe(filter.copy(limit = limit)).map { Feed(it, hasMore = it.size >= limit) }
+            }
+        }
+
+    val feed: StateFlow<Feed> = combine(localFeed, _remote) { local, remote ->
+        remote?.let { Feed(it.items, hasMore = it.nextOffset != null) } ?: local
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Feed())
+
+    private val _more = MutableStateFlow(MoreState.IDLE)
+    val more: StateFlow<MoreState> = _more
 
     init {
         viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
         viewModelScope.launch {
             settings.map { it?.country to it?.cityId }.distinctUntilChanged()
-                .collect { (country, _) -> if (!country.isNullOrBlank() && country != "*") refresh() }
+                .collect { (country, _) -> if (!country.isNullOrBlank() && country != AppSettings.ALL_COUNTRIES) refresh() }
         }
         viewModelScope.launch {
             combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> listOfNotNull(ui.customCityQuery, ui.text.trim().takeIf { it.isNotBlank() }).joinToString(" ").trim() to on }
@@ -89,8 +108,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun DiscoverUi.toFilter(s: AppSettings?) = DiscoverFilter(
-        country = if (allLocations) null else s?.country?.takeUnless { it == "*" },
-        cityId = if (allLocations) null else s?.cityId?.takeIf { s?.country != "*" },
+        country = if (allLocations) null else s?.countryCode,
+        cityId = if (allLocations) null else s?.cityId?.takeIf { s.countryCode != null },
         categoryId = categoryId,
         listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
@@ -114,8 +133,9 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
+        _more.value = MoreState.IDLE
         val ui = _ui.value
-        val globalScope = ui.allLocations || settings.value?.country == "*"
+        val globalScope = ui.allLocations || settings.value?.country == AppSettings.ALL_COUNTRIES
         val hasFilters = globalScope || ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
             ui.listingType != null || ui.admissionType != null ||
             ui.attendanceType != null || ui.languageCode != null
@@ -129,8 +149,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             c.listings.fetch(
                 ListingQuery(
                     q = text.takeIf { it.length >= 2 },
-                    country = if (ui.allLocations) null else s?.country?.takeUnless { it == "*" },
-                    city = if (ui.allLocations) null else s?.cityId?.takeIf { s?.country != "*" },
+                    country = filter.country,
+                    city = filter.cityId,
                     category = ui.categoryId,
                     type = filter.listingType,
                     admission = ui.admissionType,
@@ -151,6 +171,24 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }.getOrNull() // offline or failed requests fall back to the local SQL filter
+    }
+
+    /** Adds the next page: from the server for online results, else from the downloaded listings. */
+    fun loadMore() {
+        if (_more.value == MoreState.LOADING || !feed.value.hasMore) return
+        val shown = _remote.value
+        if (shown == null) {
+            localLimit.update { it + LOCAL_PAGE }
+            return
+        }
+        _more.value = MoreState.LOADING
+        viewModelScope.launch {
+            val longer = resultOf { c.listings.fetchMore(shown) }.getOrNull()
+            // Another search may have replaced the list meanwhile; then this page belongs nowhere.
+            if (_remote.value !== shown) return@launch
+            if (longer != null) _remote.value = longer
+            _more.value = if (longer != null) MoreState.IDLE else MoreState.FAILED
+        }
     }
 
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
@@ -198,7 +236,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         syncJob?.cancel() // a scope change supersedes a running sync; applied batches stay consistent
         syncJob = viewModelScope.launch {
             val country = settings.value?.country ?: c.settings.settings.first().country ?: return@launch
-            if (country == "*") return@launch
+            if (country == AppSettings.ALL_COUNTRIES) return@launch
             _sync.update { it.copy(running = true, failed = false) }
             val ok = try {
                 c.syncEngine.sync(country)
@@ -210,5 +248,9 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             }
             _sync.update { SyncUi(running = false, failed = !ok, lastSyncedAt = if (ok) System.currentTimeMillis() else it.lastSyncedAt) }
         }
+    }
+
+    private companion object {
+        const val LOCAL_PAGE = 200
     }
 }

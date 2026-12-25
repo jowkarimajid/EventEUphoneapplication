@@ -49,7 +49,7 @@ class PublisherViewModel(app: Application, saved: SavedStateHandle) : AndroidVie
     }
 
     private companion object {
-        /** Same page size as the website profile (24 per page). */
-        const val PAGE_SIZE = 24
+        /** The most the backend returns at once. */
+        const val PAGE_SIZE = 100
     }
 }
