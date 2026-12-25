@@ -114,6 +114,9 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
         return rows.take(filter.limit) to (rows.size > filter.limit)
     }
 
+    /** True when every listing of the country has arrived on the phone. */
+    suspend fun isDownloaded(country: String): Boolean = db.syncState().get(country)?.bootstrapComplete == true
+
     /** True for a listing that the sync keeps up to date, so opening it needs no request. */
     suspend fun isSynced(id: String): Boolean = dao.byId(id)?.synced == true
 

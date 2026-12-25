@@ -73,13 +73,21 @@ abstract class AppDatabase : RoomDatabase() {
 
         /**
          * Earlier versions could hold a single city and had no search text, so the country is
-         * downloaded once more. What is there stays readable, and roughly searchable, until then.
+         * downloaded once more. What is there stays readable and searchable until then.
          */
         internal val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE listings ADD COLUMN searchText TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE listings ADD COLUMN syncRun INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("UPDATE listings SET searchText = lower(title || ' ' || COALESCE(cityName, '') || ' ' || categoryName || ' ' || COALESCE(organizerName, '') || ' ' || tags)")
+                db.query(
+                    "SELECT id, title, cityName, categoryName, subcategoryName, customSubcategoryName, organizerName, locationName, " +
+                        "tags, address, regionName, districtName, description FROM listings",
+                ).use { row ->
+                    while (row.moveToNext()) {
+                        val text = (1 until row.columnCount).mapNotNull { row.getString(it) }.joinToString("\n")
+                        db.execSQL("UPDATE listings SET searchText = ? WHERE id = ?", arrayOf<Any>(foldForSearch(text), row.getString(0)))
+                    }
+                }
                 db.execSQL("DROP TABLE sync_state")
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS sync_state (`countryCode` TEXT NOT NULL, `cursor` INTEGER, `bootstrapComplete` INTEGER NOT NULL, " +

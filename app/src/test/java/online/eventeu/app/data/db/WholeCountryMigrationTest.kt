@@ -42,7 +42,7 @@ class WholeCountryMigrationTest {
                 val name = f.getValue("columnName").jsonPrimitive.content
                 name to when {
                     f.getValue("affinity").jsonPrimitive.content != "TEXT" -> "1"
-                    name == "title" -> "'Jazz Night'"
+                    name == "title" -> "'Música Night'"
                     name == "countryCode" -> "'CY'"
                     else -> "'x'"
                 }
@@ -55,8 +55,8 @@ class WholeCountryMigrationTest {
         val db = AppDatabase.create(context)
         try {
             // Room checks the migrated tables against its entities when it opens the file.
-            val found = db.listings().query(DiscoverFilter(country = "CY", text = "JAZZ").toSql(Instant.EPOCH, ZoneOffset.UTC))
-            assertEquals(listOf("Jazz Night"), found.map { it.title })
+            val found = db.listings().query(DiscoverFilter(country = "CY", text = "MUSICA").toSql(Instant.EPOCH, ZoneOffset.UTC))
+            assertEquals(listOf("Música Night"), found.map { it.title })
             assertTrue(db.syncState().all().isEmpty())
             assertTrue(db.outbox().all().isEmpty())
         } finally {

@@ -490,8 +490,8 @@ private fun MapMarkerDto.toFeature(): Feature =
     Feature.fromGeometry(Point.fromLngLat(longitude, latitude)).apply { addStringProperty("id", id) }
 
 /**
- * The chosen country is read from the phone. Other countries, and "all countries", come from the
- * server while online; offline the map shows what the phone has of them.
+ * The chosen country is read from the phone once its download is complete. Until then it comes, like
+ * other countries and "all countries", from the server while online; offline the map shows what the phone has of them.
  */
 private suspend fun loadMarkers(
     c: online.eventeu.app.AppContainer,
@@ -503,7 +503,7 @@ private suspend fun loadMarkers(
 ): Pair<List<MapMarkerDto>, Boolean> {
     val bounds = map.projection.visibleRegion.latLngBounds
     val area = MapArea(bounds.longitudeWest, bounds.latitudeSouth, bounds.longitudeEast, bounds.latitudeNorth)
-    val onPhone = country != null && c.settings.settings.first().countryCode == country
+    val onPhone = country != null && c.settings.settings.first().countryCode == country && c.listings.isDownloaded(country)
     if (!onPhone) {
         resultOf {
             val query = ListingQuery(country = country, city = city, from = from, to = to, timezone = ZoneId.systemDefault().id)
