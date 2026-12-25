@@ -229,4 +229,9 @@
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
+    <string name="download_progress">Veranstaltungen werden geladen: %1$d von %2$d</string>
+    <string name="saved_on_phone">Auf deinem Handy gespeichert</string>
+    <string name="saved_on_phone_hint">Der Eintrag wird automatisch an EventEU gesendet, sobald eine Verbindung besteht. Bis dahin findest du ihn unter deinen Einträgen.</string>
+    <string name="listing_waiting">Wartet auf das Senden</string>
+    <string name="listing_refused">Nicht veröffentlicht: %1$s</string>
 </resources>

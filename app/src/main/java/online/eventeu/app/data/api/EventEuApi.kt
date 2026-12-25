@@ -137,8 +137,12 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
         get(url("users", "me", "listings"), PageDto.serializer(ListingDto.serializer())).items
 
     // --- publishing ---
-    suspend fun createListing(input: ListingInputDto): ListingDto =
-        post(url("listings"), input, ListingInputDto.serializer(), ListingDto.serializer())
+    /** With a [key] (a UUID) the server publishes the listing once, however often this is repeated. */
+    suspend fun createListing(input: ListingInputDto, key: String? = null): ListingDto {
+        val request = Request.Builder().url(url("listings")).post(encode(input, ListingInputDto.serializer()))
+        key?.let { request.header("Idempotency-Key", it) }
+        return call(request.build(), ListingDto.serializer())
+    }
     suspend fun updateListing(id: String, input: ListingInputDto): ListingDto =
         put(url("listings", id), input, ListingInputDto.serializer(), ListingDto.serializer())
     suspend fun deleteListing(id: String) { send(Request.Builder().url(url("listings", id)).delete().build()) }
@@ -166,10 +170,13 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
         return get(b.build(), BootstrapPageDto.serializer())
     }
 
-    suspend fun changes(country: String, cursor: Long, limit: Int = 500): ChangesDto {
+    /** [opened] lets the server count people who use the app; its other requests are rare. */
+    suspend fun changes(country: String, cursor: Long, limit: Int = 500, opened: Boolean = false): ChangesDto {
         val b = url("sync", "listings").newBuilder().addQueryParameter("country", country)
             .addQueryParameter("cursor", cursor.toString()).addQueryParameter("limit", limit.toString())
-        return get(b.build(), ChangesDto.serializer())
+        val request = Request.Builder().url(b.build()).get()
+        if (opened) request.header("X-EventEU-Open", "1")
+        return call(request.build(), ChangesDto.serializer())
     }
 
     // --- plumbing ---

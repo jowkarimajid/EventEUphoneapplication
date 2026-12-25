@@ -49,6 +49,7 @@ import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MapMarkerDto
 import online.eventeu.app.data.db.DiscoverFilter
+import online.eventeu.app.data.db.MapArea
 import online.eventeu.app.data.db.parseTime
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.Dates
@@ -74,6 +75,7 @@ import java.time.temporal.TemporalAdjusters
 
 private const val SOURCE = "eventeu-listings"
 private const val LAYER = "eventeu-listings-layer"
+private const val MAX_MARKERS = 1000
 
 private enum class MapDateFilter(val label: String) {
     ALL("Any time"),
@@ -153,6 +155,8 @@ fun MapScreen(
     var truncated by remember { mutableStateOf(false) }
     var activeMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var mapMenuExpanded by remember { mutableStateOf(true) }
+    // A map opened from a listing stays on that place until another country or city is chosen.
+    var followFilters by remember { mutableStateOf(focusLat == null || focusLng == null) }
     val scope = rememberCoroutineScope()
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
@@ -162,6 +166,7 @@ fun MapScreen(
         tileUrl = config?.tileUrl.orEmpty()
         mapAttribution = config?.attribution.orEmpty()
         countries = resultOf { c.reference.countries() }.getOrDefault(emptyList())
+        selectedCountryCode = c.settings.settings.first().countryCode
         loaded = true
     }
 
@@ -172,8 +177,9 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(selectedCountryCode, selectedCityId, cities) {
+    LaunchedEffect(activeMap, selectedCountryCode, selectedCityId, cities) {
         val map = activeMap ?: return@LaunchedEffect
+        if (!followFilters) return@LaunchedEffect
         val city = cities.firstOrNull { it.id == selectedCityId }
         if (city?.latitude != null && city.longitude != null) {
             map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(city.latitude, city.longitude), 11.0))
@@ -303,6 +309,7 @@ fun MapScreen(
                             selectedValue = selectedCountryCode,
                             options = listOf("All countries" to null) + countries.map { it.localName() to it.code },
                             onSelect = {
+                                followFilters = true
                                 selectedCountryCode = it
                                 selectedCityId = null
                                 if (it == null) activeMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(50.0, 10.0), 3.5))
@@ -315,7 +322,7 @@ fun MapScreen(
                             selectedLabel = cityLabel,
                             selectedValue = selectedCityId,
                             options = listOf("All cities" to null) + cities.map { (it.localizedNames[java.util.Locale.getDefault().language] ?: it.name) to it.id },
-                            onSelect = { selectedCityId = it },
+                            onSelect = { followFilters = true; selectedCityId = it },
                             searchable = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -482,7 +489,10 @@ private var markerCache: Map<String, MapMarkerDto> = emptyMap()
 private fun MapMarkerDto.toFeature(): Feature =
     Feature.fromGeometry(Point.fromLngLat(longitude, latitude)).apply { addStringProperty("id", id) }
 
-/** Online: viewport query to the API. Offline: cached listings with coordinates and matching filters. */
+/**
+ * The chosen country is read from the phone once its download is complete. Until then it comes, like
+ * other countries and "all countries", from the server while online; offline the map shows what the phone has of them.
+ */
 private suspend fun loadMarkers(
     c: online.eventeu.app.AppContainer,
     map: MapLibreMap,
@@ -492,44 +502,29 @@ private suspend fun loadMarkers(
     to: String?,
 ): Pair<List<MapMarkerDto>, Boolean> {
     val bounds = map.projection.visibleRegion.latLngBounds
-    val bbox = doubleArrayOf(bounds.longitudeWest, bounds.latitudeSouth, bounds.longitudeEast, bounds.latitudeNorth)
-    return resultOf {
-        val query = ListingQuery(
-            country = country,
-            city = city,
-            from = from,
-            to = to,
-            timezone = ZoneId.systemDefault().id,
-            limit = 500,
-        )
-        val response = c.api.mapListings(query, bbox)
-        response.items to response.truncated
-    }.getOrElse {
-        val local = c.listings.observe(DiscoverFilter(country = country, cityId = city, limit = 500)).first()
-        val fromMillis = from?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
-        val toMillis = to?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
-        local.filter { listing ->
-            val lat = listing.latitude
-            val lng = listing.longitude
-            val inBounds = lat != null && lng != null &&
-                lat in bounds.latitudeSouth..bounds.latitudeNorth &&
-                lng in bounds.longitudeWest..bounds.longitudeEast
-            val inTime = (fromMillis == null || (listing.startAt != null && listing.startAt < (toMillis ?: Long.MAX_VALUE) &&
-                (listing.endAt ?: listing.startAt)!! >= fromMillis)) &&
-                (toMillis == null || (listing.startAt != null && listing.startAt < toMillis))
-            inBounds && inTime
-        }.map { listing ->
-            MapMarkerDto(
-                id = listing.id,
-                title = listing.title,
-                latitude = listing.latitude!!,
-                longitude = listing.longitude!!,
-                listingType = listing.listingType,
-                category = listing.categoryName,
-                startAt = listing.startAt?.let { Instant.ofEpochMilli(it).toString() },
-                cityName = listing.cityName,
-                admissionType = listing.admissionType,
-            )
-        } to false
+    val area = MapArea(bounds.longitudeWest, bounds.latitudeSouth, bounds.longitudeEast, bounds.latitudeNorth)
+    val onPhone = country != null && c.settings.settings.first().countryCode == country && c.listings.isDownloaded(country)
+    if (!onPhone) {
+        resultOf {
+            val query = ListingQuery(country = country, city = city, from = from, to = to, timezone = ZoneId.systemDefault().id)
+            c.api.mapListings(query, doubleArrayOf(area.west, area.south, area.east, area.north))
+        }.onSuccess { return it.items to it.truncated }
     }
+    val range = if (from == null || to == null) null else Instant.parse(from).toEpochMilli() to Instant.parse(to).toEpochMilli()
+    val (rows, truncated) = c.listings.markers(
+        DiscoverFilter(country = country, cityId = city, range = range, area = area, limit = MAX_MARKERS),
+    )
+    return rows.map { row ->
+        MapMarkerDto(
+            id = row.id,
+            title = row.title,
+            latitude = row.latitude,
+            longitude = row.longitude,
+            listingType = row.listingType,
+            category = row.categoryName,
+            startAt = row.startAt?.let { Instant.ofEpochMilli(it).toString() },
+            cityName = row.cityName,
+            admissionType = row.admissionType,
+        )
+    } to truncated
 }

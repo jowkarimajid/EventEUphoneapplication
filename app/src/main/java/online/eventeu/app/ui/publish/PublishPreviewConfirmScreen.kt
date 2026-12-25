@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.res.stringResource
+import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ui.components.ListingImage
@@ -58,7 +60,7 @@ fun PublishPreviewConfirmScreen(
     onBackToDiscover: () -> Unit,
 ) {
     val draft = ui.draft
-    val published = ui.publishedId != null
+    val published = ui.publishedId != null || ui.savedOnPhone
     val adsAllowed = rememberAdsAllowed()
     val category = ui.categories.firstOrNull { it.id == draft.categoryId }?.localName().orEmpty()
     val subcategory = if (draft.subcategoryIsOther) {
@@ -165,9 +167,15 @@ fun PublishPreviewConfirmScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = successColor, modifier = Modifier.size(44.dp))
-                        Text(if (draft.editingId != null) "Listing updated" else "Listing published", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Your listing is now live in the EventEU directory" + cityCountry.takeIf { it.isNotBlank() }?.let { " for $it" }.orEmpty() + ".",
+                            when {
+                                ui.savedOnPhone -> stringResource(R.string.saved_on_phone)
+                                draft.editingId != null -> "Listing updated"
+                                else -> "Listing published"
+                            }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (ui.savedOnPhone) stringResource(R.string.saved_on_phone_hint)
+                            else "Your listing is now live in the EventEU directory" + cityCountry.takeIf { it.isNotBlank() }?.let { " for $it" }.orEmpty() + ".",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

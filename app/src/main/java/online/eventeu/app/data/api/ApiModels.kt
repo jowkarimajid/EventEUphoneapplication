@@ -343,6 +343,8 @@ data class BootstrapPageDto(
     val items: List<ListingDto> = emptyList(),
     @SerialName("next_page_token") val nextPageToken: String? = null,
     @SerialName("has_more") val hasMore: Boolean = false,
+    /** Size of the whole download; first page only, and not from older servers. */
+    val total: Int? = null,
 )
 
 @Serializable

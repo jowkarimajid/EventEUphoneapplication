@@ -254,4 +254,9 @@
     <string name="chip_next_7_days">۷ روز آینده</string>
     <string name="chip_next_30_days">ماه آینده</string>
     <string name="filter_date">بازهٔ زمانی</string>
+    <string name="download_progress">در حال دریافت رویدادها: %1$d از %2$d</string>
+    <string name="saved_on_phone">در گوشی شما ذخیره شد</string>
+    <string name="saved_on_phone_hint">به محض وصل شدن اینترنت، خودکار به EventEU فرستاده می‌شود. تا آن زمان آن را در آگهی‌های من می‌بینید.</string>
+    <string name="listing_waiting">در انتظار ارسال</string>
+    <string name="listing_refused">منتشر نشد: %1$s</string>
 </resources>

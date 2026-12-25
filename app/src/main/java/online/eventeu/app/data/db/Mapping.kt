@@ -90,4 +90,10 @@ fun ListingDto.toEntity(synced: Boolean, now: Long, resolveUrl: (String?) -> Str
     addressLanguage = addressLanguage,
     plusCode = plusCode,
     what3wordsAddress = what3wordsAddress,
+    searchText = foldForSearch(
+        listOfNotNull(
+            title, cityName, categoryName, subcategoryName, customSubcategoryName, organizerName, locationName,
+            tags.joinToString(" "), address, regionName, districtName, description,
+        ).filter { it.isNotBlank() }.joinToString("\n"),
+    ),
 )

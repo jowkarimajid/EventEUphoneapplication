@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import online.eventeu.app.EventEuApp
-import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
@@ -19,8 +19,13 @@ import online.eventeu.app.data.api.MetaDto
 import online.eventeu.app.data.api.SubcategoryDto
 import online.eventeu.app.data.image.ImagePreparer
 import online.eventeu.app.data.image.ImageTooSmallException
+import online.eventeu.app.data.outbox.OutboxWorker
+import online.eventeu.app.data.outbox.OutgoingListing
+import online.eventeu.app.data.outbox.SendResult
+import online.eventeu.app.data.outbox.toListing
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.i18n.Languages
+import java.io.File
 import java.time.Instant
 
 data class PublishUi(
@@ -45,6 +50,8 @@ data class PublishUi(
     /** Submit failed for a reason other than a server answer; the screen shows a generic error. */
     val submitFailed: Boolean = false,
     val publishedId: String? = null,
+    /** Stored on the phone; it is sent as soon as there is a connection. */
+    val savedOnPhone: Boolean = false,
 )
 
 class PublishViewModel(app: Application) : AndroidViewModel(app) {
@@ -53,8 +60,11 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     val ui: StateFlow<PublishUi> = _ui
     val session = c.auth.session
 
-    /** Images uploaded in this flow but not (yet) attached; deleted if the user abandons them. */
-    private val pendingUploads = mutableSetOf<String>()
+    /** Pictures stored for this form; those that no saved listing uses are deleted when it closes. */
+    private val formImages = mutableSetOf<File>()
+
+    /** What [loadForEdit] opened. */
+    private var editing: String? = null
 
     init {
         viewModelScope.launch {
@@ -69,25 +79,34 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 it.copy(
                     meta = meta, categories = cats, countries = countries, loading = false,
                     // A listing opened for editing may have arrived first; it keeps its own place and language.
-                    draft = if (d.editingId == null) Draft.new(s, lang)
+                    draft = if (editing == null) Draft.new(s, lang)
                     else d.copy(categoryIsOther = cats.any { c -> c.id == d.categoryId && c.isOther }),
                 )
             }
-            if (_ui.value.draft.editingId == null) s.countryCode?.let { loadCities(it) }
+            if (editing == null) s.countryCode?.let { loadCities(it) }
         }
     }
 
-    /** Opens one of the publisher's listings for editing. */
+    /** Opens one of the publisher's listings, published or still waiting on this phone. */
     fun loadForEdit(id: String) {
-        if (_ui.value.draft.editingId == id) return
+        if (editing == id) return
+        editing = id
         viewModelScope.launch {
-            resultOf { c.listings.myListing(id) }.onSuccess { l ->
-                val draft = Draft.from(l, c.listings.absoluteUrl(l.image?.url ?: l.remoteImageUrl))
+            resultOf {
+                val waiting = c.outbox.find(id)
+                val listing = waiting?.toListing() ?: c.listings.myListing(session.value?.userId.orEmpty(), id)
+                val draft = Draft.from(listing, c.listings.absoluteUrl(listing.image?.url ?: listing.remoteImageUrl))
+                if (waiting == null) draft
+                else draft.copy(editingId = waiting.listingId, outboxId = waiting.id, localImagePath = waiting.imagePath)
+            }.onSuccess { draft ->
                 val cat = _ui.value.categories.firstOrNull { it.id == draft.categoryId }
                 _ui.update { it.copy(draft = draft.copy(categoryIsOther = cat?.isOther == true), step = Step.TYPE) }
                 loadSubcategories(draft.categoryId)
                 loadCities(draft.countryCode)
-            }.onFailure { e -> _ui.update { it.copy(submitError = e.message) } }
+            }.onFailure { e ->
+                editing = null
+                _ui.update { it.copy(submitError = e.message) }
+            }
         }
     }
 
@@ -201,15 +220,12 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val bytes = ImagePreparer.prepare(getApplication<Application>().contentResolver, uri)
-                val img = c.listings.uploadImage(bytes)
-                pendingUploads += img.id
-                _ui.value.draft.imageId?.let { old -> discard(old) }
-                edit { it.copy(imageId = img.id, imageUrl = c.listings.absoluteUrl(img.url), remoteImageUrl = "", removeImage = false) }
+                val file = c.outbox.storeImage(bytes)
+                formImages += file
+                edit { it.copy(localImagePath = file.path, imageUrl = file.toURI().toString(), remoteImageUrl = "", removeImage = false) }
                 _ui.update { it.copy(uploading = false) }
             } catch (e: ImageTooSmallException) {
                 _ui.update { it.copy(uploading = false, imageError = "too_small") }
-            } catch (e: ApiException) {
-                _ui.update { it.copy(uploading = false, imageError = e.message) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -218,14 +234,8 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun removeImage() {
-        _ui.value.draft.imageId?.let(::discard)
-        edit { it.copy(imageId = null, imageUrl = null, remoteImageUrl = "", removeImage = it.editingId != null) }
-    }
-
-    private fun discard(id: String) {
-        if (pendingUploads.remove(id)) viewModelScope.launch { c.listings.discardImage(id) }
-    }
+    fun removeImage() =
+        edit { it.copy(localImagePath = null, imageUrl = null, remoteImageUrl = "", removeImage = it.editingId != null) }
 
     fun submit() {
         val errors = validate(null)
@@ -233,43 +243,60 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { it.copy(errors = errors, step = DraftValidator.stepOf(errors.keys.first())) }
             return
         }
-        val d = _ui.value.draft
+        val u = _ui.value
+        val d = u.draft
+        val userId = session.value?.userId ?: return
         _ui.update { it.copy(submitting = true, submitError = null, submitFailed = false, serverErrors = emptyMap()) }
         viewModelScope.launch {
             try {
-                val saved = if (d.editingId == null) c.listings.create(d.toInput()) else c.listings.update(d.editingId, d.toInput())
-                d.imageId?.let { pendingUploads.remove(it) }
-                _ui.update { it.copy(submitting = false, publishedId = saved.id) }
-            } catch (e: ApiException) {
-                val firstField = e.fields.keys.firstOrNull()
-                _ui.update {
-                    it.copy(
-                        submitting = false,
-                        submitError = e.message,
-                        serverErrors = e.fields,
-                        step = firstField?.let(DraftValidator::stepOf) ?: it.step,
-                    )
+                // The phone comes first: from here on the listing survives a lost connection or a closed app.
+                val entry = c.outbox.put(
+                    userId,
+                    OutgoingListing(
+                        input = d.toInput(),
+                        listingId = d.editingId,
+                        imageFile = d.localImagePath?.let(::File),
+                        countryName = d.countryName,
+                        cityName = d.cityName,
+                        categoryName = u.categories.firstOrNull { it.id == d.categoryId }?.name.orEmpty(),
+                    ),
+                    replaces = d.outboxId,
+                )
+                edit { it.copy(outboxId = entry) }
+                val result = withTimeoutOrNull(SEND_NOW_MS) { c.outbox.send(entry) } ?: SendResult.Waiting
+                when (result) {
+                    is SendResult.Sent -> _ui.update { it.copy(submitting = false, publishedId = result.listing.id) }
+                    SendResult.Waiting -> {
+                        OutboxWorker.schedule(getApplication())
+                        _ui.update { it.copy(submitting = false, savedOnPhone = true) }
+                    }
+                    is SendResult.Rejected -> _ui.update {
+                        it.copy(
+                            submitting = false,
+                            submitError = result.message,
+                            serverErrors = result.fields,
+                            step = result.fields.keys.firstOrNull()?.let(DraftValidator::stepOf) ?: it.step,
+                        )
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Anything else (for example a malformed response) must not crash the app
+                // Anything else (for example a full disk) must not crash the app
                 // or leave the Publish button stuck in "submitting".
                 _ui.update { it.copy(submitting = false, submitFailed = true, serverErrors = emptyMap()) }
             }
         }
     }
 
-    /** Discards uncommitted uploads and abandons the current publishing draft. */
-    fun abandon() {
-        pendingUploads.toList().forEach(::discard)
-        reset()
-    }
+    /** Leaves the form; a listing that was already saved on the phone stays there. */
+    fun abandon() = reset()
 
     /** Starts a new, empty listing after a successful publish. */
     fun reset() {
         val keep = _ui.value
-        pendingUploads.clear()
+        editing = null
+        discardFormImages()
         _ui.value = PublishUi(
             meta = keep.meta, categories = keep.categories, countries = keep.countries, cities = keep.cities, loading = false,
             draft = Draft(
@@ -280,12 +307,17 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    override fun onCleared() {
-        // Abandoned uploads are deleted; the backend also cleans up orphans (spec §10.4).
-        val ids = pendingUploads.toList()
-        if (ids.isNotEmpty()) {
-            val app = getApplication<EventEuApp>()
-            app.appScope.launch { ids.forEach { c.listings.discardImage(it) } }
-        }
+    override fun onCleared() = discardFormImages()
+
+    private fun discardFormImages() {
+        val files = formImages.toList()
+        formImages.clear()
+        if (files.isEmpty()) return
+        getApplication<EventEuApp>().appScope.launch { files.forEach { c.outbox.discardImage(it) } }
+    }
+
+    private companion object {
+        /** How long the form waits for the server before the listing is sent in the background. */
+        const val SEND_NOW_MS = 25_000L
     }
 }

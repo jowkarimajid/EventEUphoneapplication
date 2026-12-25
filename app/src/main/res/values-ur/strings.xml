@@ -229,4 +229,9 @@
         <item quantity="one">%1$d دن</item>
         <item quantity="other">%1$d دن</item>
     </plurals>
+    <string name="download_progress">ایونٹس ڈاؤن لوڈ ہو رہے ہیں: %2$d میں سے %1$d</string>
+    <string name="saved_on_phone">آپ کے فون پر محفوظ ہو گیا</string>
+    <string name="saved_on_phone_hint">کنکشن ملتے ہی یہ خود بخود EventEU کو بھیج دیا جائے گا۔ تب تک یہ آپ کی لسٹنگز میں نظر آئے گا۔</string>
+    <string name="listing_waiting">بھیجے جانے کا منتظر</string>
+    <string name="listing_refused">شائع نہیں ہوا: %1$s</string>
 </resources>

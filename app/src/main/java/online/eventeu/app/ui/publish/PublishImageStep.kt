@@ -232,7 +232,7 @@ fun PublishImageStep(
                                         old.copy(
                                             remoteImageUrl = candidate,
                                             imageUrl = candidate,
-                                            imageId = null,
+                                            localImagePath = null,
                                             removeImage = old.editingId != null,
                                         )
                                     }

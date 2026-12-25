@@ -88,6 +88,10 @@ data class Draft(
     val tags: String = "",
     val imageId: String? = null,
     val imageUrl: String? = null,
+    /** A new picture, prepared and stored on the phone; uploaded together with the listing. */
+    val localImagePath: String? = null,
+    /** The entry waiting on this phone that the form was opened from. */
+    val outboxId: String? = null,
     val removeImage: Boolean = false,
 ) {
     fun startInstant(): Instant? = at(startDate, startTime)

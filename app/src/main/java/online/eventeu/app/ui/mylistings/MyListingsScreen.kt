@@ -57,6 +57,7 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.toEntity
+import online.eventeu.app.data.outbox.toListing
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.ListingImage
@@ -89,10 +90,19 @@ fun MyListingsScreen(
         return
     }
 
-    LaunchedEffect(session?.userId, reload) {
+    val userId = session!!.userId
+    val outbox by remember(userId) { c.outbox.observe(userId) }.collectAsStateWithLifecycle(emptyList())
+    // What waits on this phone comes first, in place of the published version it changes.
+    val waiting = remember(outbox) { outbox.associateBy { it.toListing() } }
+    val current = listings?.let { all -> waiting.keys.toList() + all.filter { l -> outbox.none { it.listingId == l.id } } }
+        ?: waiting.keys.toList().ifEmpty { null }
+
+    // Runs again when the background has sent something.
+    LaunchedEffect(userId, reload, outbox.size) {
         loading = true
         error = false
-        resultOf { c.listings.myListings() }
+        if (listings == null) listings = c.listings.savedMyListings(userId)
+        resultOf { c.listings.myListings(userId) }
             .onSuccess { listings = it }
             .onFailure { error = true }
         loading = false
@@ -123,7 +133,7 @@ fun MyListingsScreen(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (error && listings != null) {
+        if (error && current != null) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -135,35 +145,41 @@ fun MyListingsScreen(
         }
 
         PullToRefreshBox(
-            isRefreshing = loading && listings != null,
+            isRefreshing = loading && current != null,
             onRefresh = { reload++ },
             modifier = Modifier.weight(1f),
         ) {
             when {
-                error && listings == null -> MessageState(
+                error && current == null -> MessageState(
                     title = stringResource(R.string.error_network),
                     actionLabel = stringResource(R.string.retry),
                     onAction = { reload++ },
                 )
-                listings != null && listings!!.isEmpty() -> MessageState(
+                current != null && current.isEmpty() -> MessageState(
                     title = stringResource(R.string.my_listings_empty),
                     body = stringResource(R.string.my_listings_empty_hint),
                     actionLabel = stringResource(R.string.nav_publish),
                     onAction = onPublish,
                 )
-                listings != null -> {
-                    val current = listings.orEmpty()
+                current != null -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                     ) {
-                        items(current, key = { it.id }) { listing ->
+                        items(current, key = { waiting[it]?.id ?: it.id }) { listing ->
+                            val entry = waiting[listing]
                             MyListingPost(
                                 listing = listing,
+                                status = when {
+                                    entry == null -> null
+                                    entry.rejection != null -> stringResource(R.string.listing_refused, entry.rejection)
+                                    else -> stringResource(R.string.listing_waiting)
+                                },
                                 resolveImage = c.listings::absoluteUrl,
-                                onOpen = { onOpen(listing.id) },
-                                onEdit = { onEdit(listing.id) },
+                                // Before it is published there is no page to open, only the form.
+                                onOpen = { if (entry == null) onOpen(listing.id) else onEdit(entry.id) },
+                                onEdit = { onEdit(entry?.id ?: listing.id) },
                                 onDelete = { deleteFailed = false; pendingDelete = listing },
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -211,9 +227,11 @@ fun MyListingsScreen(
                     onClick = {
                         deletingId = listing.id
                         scope.launch {
-                            resultOf { c.listings.delete(listing.id) }
+                            val entry = waiting[listing]
+                            // Not sent yet: only the version on this phone goes.
+                            resultOf { if (entry != null) c.outbox.remove(entry.id) else c.listings.delete(listing.id) }
                                 .onSuccess {
-                                    listings = listings.orEmpty().filterNot { it.id == listing.id }
+                                    if (entry == null) listings = listings.orEmpty().filterNot { it.id == listing.id }
                                     error = false
                                     pendingDelete = null
                                 }
@@ -240,6 +258,8 @@ fun MyListingsScreen(
 @Composable
 private fun MyListingPost(
     listing: ListingDto,
+    /** Shown instead of the server's status while the listing is only on this phone. */
+    status: String?,
     resolveImage: (String?) -> String?,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
@@ -263,7 +283,7 @@ private fun MyListingPost(
     }
     val cityStatus = listOfNotNull(
         listing.cityName?.takeIf { it.isNotBlank() },
-        listing.status.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() },
+        status ?: listing.status.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() },
     ).joinToString(" · ")
     val admission = when (listing.admissionType.lowercase()) {
         "free" -> stringResource(R.string.admission_free)
@@ -319,8 +339,8 @@ private fun MyListingPost(
                 Text(
                     text = cityStatus,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    color = if (status != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (status != null) 4 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

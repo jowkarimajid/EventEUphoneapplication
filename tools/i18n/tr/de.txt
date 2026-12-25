@@ -230,3 +230,8 @@ no_active_listings|Derzeit keine aktiven Einträge.
 share_profile|Profil teilen
 publisher_about|Über
 publisher_not_found|Dieses Profil ist nicht verfügbar
+download_progress|Veranstaltungen werden geladen: %1$d von %2$d
+saved_on_phone|Auf deinem Handy gespeichert
+saved_on_phone_hint|Der Eintrag wird automatisch an EventEU gesendet, sobald eine Verbindung besteht. Bis dahin findest du ihn unter deinen Einträgen.
+listing_waiting|Wartet auf das Senden
+listing_refused|Nicht veröffentlicht: %1$s

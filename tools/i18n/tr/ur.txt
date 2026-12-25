@@ -230,3 +230,8 @@ no_active_listings|اس وقت کوئی فعال اشتہار نہیں ہے۔
 share_profile|پروفائل شیئر کریں
 publisher_about|تعارف
 publisher_not_found|یہ پروفائل دستیاب نہیں ہے
+download_progress|ایونٹس ڈاؤن لوڈ ہو رہے ہیں: %2$d میں سے %1$d
+saved_on_phone|آپ کے فون پر محفوظ ہو گیا
+saved_on_phone_hint|کنکشن ملتے ہی یہ خود بخود EventEU کو بھیج دیا جائے گا۔ تب تک یہ آپ کی لسٹنگز میں نظر آئے گا۔
+listing_waiting|بھیجے جانے کا منتظر
+listing_refused|شائع نہیں ہوا: %1$s

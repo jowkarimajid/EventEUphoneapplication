@@ -229,4 +229,9 @@
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
+    <string name="download_progress">Etkinlikler indiriliyor: %1$d / %2$d</string>
+    <string name="saved_on_phone">Telefonunuza kaydedildi</string>
+    <string name="saved_on_phone_hint">Bağlantı kurulur kurulmaz EventEU\'ya otomatik olarak gönderilir. O zamana kadar ilanlarınızda görünür.</string>
+    <string name="listing_waiting">Gönderilmeyi bekliyor</string>
+    <string name="listing_refused">Yayınlanmadı: %1$s</string>
 </resources>

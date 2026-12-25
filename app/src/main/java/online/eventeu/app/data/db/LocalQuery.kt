@@ -11,7 +11,7 @@ enum class DateWindow { TODAY, TOMORROW, WEEKEND, WEEK, MONTH }
 
 enum class SortOrder { UPCOMING, NEWEST }
 
-/** Discover filters applied to the local database (and mirrored to the API when online). */
+/** Discover filters applied to the local database (and mirrored to the API for "all countries"). */
 data class DiscoverFilter(
     val country: String? = null,
     val cityId: String? = null,
@@ -25,7 +25,29 @@ data class DiscoverFilter(
     val text: String? = null,
     val sort: SortOrder = SortOrder.UPCOMING,
     val limit: Int = 200,
+    /** Events that overlap [first, second); used by the map, whose periods differ from [window]. */
+    val range: Pair<Long, Long>? = null,
+    val area: MapArea? = null,
 )
+
+data class MapArea(val west: Double, val south: Double, val east: Double, val north: Double)
+
+/** What a map marker shows; far less than the whole listing. */
+data class MarkerRow(
+    val id: String,
+    val title: String,
+    val latitude: Double,
+    val longitude: Double,
+    val listingType: String,
+    val categoryName: String,
+    val startAt: Long?,
+    val cityName: String?,
+    val admissionType: String,
+)
+
+/** Only the columns of [MarkerRow]. */
+fun DiscoverFilter.toMarkerSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery =
+    toSql(now, zone, "id, title, latitude, longitude, listingType, categoryName, startAt, cityName, admissionType")
 
 /** [start, end) of a date window in the given zone. The weekend runs Friday 18:00 to Monday 00:00. */
 fun DateWindow.range(now: Instant, zone: ZoneId): Pair<Long, Long> {
@@ -48,7 +70,7 @@ fun DateWindow.range(now: Instant, zone: ZoneId): Pair<Long, Long> {
     }
 }
 
-fun DiscoverFilter.toSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery {
+fun DiscoverFilter.toSql(now: Instant, zone: ZoneId, columns: String = "*"): SimpleSQLiteQuery {
     val where = mutableListOf<String>()
     val args = mutableListOf<Any>()
     val nowMs = now.toEpochMilli()
@@ -62,16 +84,17 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery {
     attendanceType?.let { where += "attendanceType = ?"; args += it }
     languageCode?.let { where += "languageCode = ?"; args += it }
     if (freeOnly) where += "admissionType = 'free'"
-    window?.let {
-        val (from, to) = it.range(now, zone)
+    (range ?: window?.range(now, zone))?.let { (from, to) ->
         where += "startAt IS NOT NULL AND startAt < ? AND COALESCE(endAt, startAt) >= ?"
         args += to; args += from
     }
-    text?.trim()?.takeIf { it.isNotEmpty() }?.let { t ->
-        val like = "%" + t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        where += "(title LIKE ? ESCAPE '\\' OR cityName LIKE ? ESCAPE '\\' OR categoryName LIKE ? ESCAPE '\\' " +
-            "OR organizerName LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')"
-        repeat(5) { args += like }
+    area?.let {
+        where += "latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?"
+        args += it.south; args += it.north; args += it.west; args += it.east
+    }
+    searchWords(text.orEmpty()).forEach { word ->
+        where += "searchText LIKE ? ESCAPE '\\'"
+        args += "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     }
     val order = when (sort) {
         // By the real event date: events running now count as "now" (they come first, the one ending
@@ -83,6 +106,6 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery {
         }
         SortOrder.NEWEST -> "createdAt DESC"
     }
-    val sql = "SELECT * FROM listings WHERE " + where.joinToString(" AND ") + " ORDER BY $order LIMIT $limit"
+    val sql = "SELECT $columns FROM listings WHERE " + where.joinToString(" AND ") + " ORDER BY $order LIMIT $limit"
     return SimpleSQLiteQuery(sql, args.toTypedArray())
 }

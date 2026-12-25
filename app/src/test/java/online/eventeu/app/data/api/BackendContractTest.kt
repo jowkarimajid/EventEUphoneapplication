@@ -1,5 +1,7 @@
 package online.eventeu.app.data.api
 
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import online.eventeu.app.data.auth.AuthInterceptor
@@ -9,6 +11,13 @@ import online.eventeu.app.data.auth.Session
 import online.eventeu.app.data.auth.SessionStore
 import online.eventeu.app.data.auth.TokenRefresher
 import online.eventeu.app.data.auth.parseInstantMillis
+import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.outbox.OutboxRemote
+import online.eventeu.app.data.outbox.OutboxRepository
+import online.eventeu.app.data.outbox.OutgoingListing
+import online.eventeu.app.data.outbox.SendResult
+import online.eventeu.app.data.sync.ApiSyncRemote
+import online.eventeu.app.data.sync.SyncEngine
 import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.publish.Draft
 import online.eventeu.app.ui.publish.DraftValidator
@@ -163,6 +172,58 @@ class BackendContractTest {
         assertTrue(saved.id in api.changes("CY", cursor).deletedIds)
         assertTrue(api.changes("CY", Long.MAX_VALUE).resyncRequired)
         api.deleteAccount()
+    }
+
+    @Test
+    fun `a country lives on the phone and a listing written there reaches the server once`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+            .allowMainThreadQueries().build()
+        val engine = SyncEngine(db, ApiSyncRemote(api))
+        var last = 0 to 0
+        engine.sync("CY") { done, total -> last = done to total }
+        val total = api.listings(ListingQuery(country = "CY", limit = 1)).total
+        assertEquals(total to total, last)
+        assertEquals(total, db.listings().syncedIds("CY").size)
+
+        signIn(5)
+        val user = store.current!!.userId
+        var loseAnswer = true
+        val remote = object : OutboxRemote {
+            override suspend fun uploadImage(bytes: ByteArray) = api.uploadImage(bytes)
+            override suspend fun create(input: ListingInputDto, key: String): ListingDto {
+                val saved = api.createListing(input, key)
+                if (loseAnswer) throw ApiException(0, "network", "the answer got lost")
+                return saved
+            }
+            override suspend fun update(id: String, input: ListingInputDto) = api.updateListing(id, input)
+        }
+        val dir = File.createTempFile("outbox", "").apply { delete() }
+        val outbox = OutboxRepository(db, remote, dir, { user }, {})
+        val jpeg = ByteArrayOutputStream().also {
+            android.graphics.Bitmap.createBitmap(640, 480, android.graphics.Bitmap.Config.ARGB_8888)
+                .compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it)
+        }.toByteArray()
+        fun outgoing(d: Draft) = OutgoingListing(d.toInput(), d.editingId, d.localImagePath?.let(::File), "Cyprus", "City", "Category")
+        val written = draft().copy(localImagePath = outbox.storeImage(jpeg).path, imageAltText = "Stage")
+        val entry = outbox.put(user, outgoing(written))
+        assertEquals(SendResult.Waiting, outbox.send(entry))
+        // The person changes the title before the phone learns that the first attempt arrived.
+        outbox.put(user, outgoing(written.copy(title = "Contract test evening, corrected")), replaces = entry)
+        loseAnswer = false
+        assertTrue(outbox.sendAll())
+
+        val mine = api.myListings().single()
+        assertEquals("Contract test evening, corrected", mine.title)
+        assertEquals("Stage", mine.image?.altText)
+        engine.sync("CY", opened = true)
+        assertTrue(mine.id in db.listings().syncedIds("CY"))
+
+        api.deleteListing(mine.id)
+        engine.sync("CY")
+        assertTrue(mine.id !in db.listings().syncedIds("CY"))
+        api.deleteAccount()
+        db.close()
+        assertTrue(dir.deleteRecursively())
     }
 
     @Test

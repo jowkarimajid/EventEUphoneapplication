@@ -232,3 +232,8 @@ no_active_listings|Сейчас нет активных объявлений.
 share_profile|Поделиться профилем
 publisher_about|О себе
 publisher_not_found|Этот профиль недоступен
+download_progress|Загрузка событий: %1$d из %2$d
+saved_on_phone|Сохранено на телефоне
+saved_on_phone_hint|Объявление будет автоматически отправлено в EventEU, как только появится связь. До этого оно находится в ваших объявлениях.
+listing_waiting|Ожидает отправки
+listing_refused|Не опубликовано: %1$s

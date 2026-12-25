@@ -33,7 +33,7 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
     val listing: StateFlow<ListingEntity?> = c.listings.observeListing(id).stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val signedIn = c.auth.session
 
-    /** True when the server says the listing no longer exists (deleted or expired). */
+    /** True when the listing no longer exists (deleted or expired). */
     val gone = MutableStateFlow(false)
     val loadFailed = MutableStateFlow(false)
     val translation = MutableStateFlow<TranslationUi>(TranslationUi.Idle)
@@ -41,16 +41,24 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
 
     init {
         viewModelScope.launch {
-            try {
-                c.listings.refreshListing(id)
-            } catch (e: ApiException) {
-                if (e.status == 404) {
-                    gone.value = true
-                    c.listings.forget(id)
-                } else if (listing.value == null) {
-                    loadFailed.value = true
+            if (!c.listings.isSynced(id)) {
+                try {
+                    c.listings.refreshListing(id)
+                } catch (e: ApiException) {
+                    if (e.status == 404) {
+                        gone.value = true
+                        c.listings.forget(id)
+                        return@launch
+                    }
+                    if (listing.value == null) {
+                        loadFailed.value = true
+                        return@launch
+                    }
                 }
             }
+            // A sync or the expiry clean-up can remove the listing while it is open.
+            c.listings.observeListing(id).first { it == null }
+            gone.value = true
         }
         viewModelScope.launch {
             val l = listing.filterNotNull().first()

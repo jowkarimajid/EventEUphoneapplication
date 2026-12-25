@@ -51,7 +51,7 @@ class LocalQueryTest {
         assertTrue(sql.contains("languageCode = ?"))
         assertTrue(sql.contains("ESCAPE"))
         assertFalse(sql.contains("50%_off"))
-        assertEquals(2 + 1 + 3 + 5 + 1, q.argCount) // now x2, scope + three filters, 5 LIKE args, sort time
+        assertEquals(2 + 1 + 3 + 1 + 1, q.argCount) // now x2, scope + three filters, one word, sort time
     }
 
     @Test
@@ -78,5 +78,16 @@ class LocalQueryTest {
         val q = DiscoverFilter().toSql(at("2026-12-16T10:00"), zone)
         assertTrue(q.sql.contains("MAX(COALESCE(startAt, 0), ?)"))
         assertFalse(q.sql.contains("startAt ASC, createdAt"))
+    }
+
+    @Test
+    fun `search ignores case, accents and special letters`() {
+        assertEquals("kolner strasse", foldForSearch("Kölner Straße"))
+        assertEquals("αθηνα οδοσ", foldForSearch("Αθήνα Οδός"))
+        assertEquals("lodz", foldForSearch("Łódź"))
+        assertEquals("istanbul", foldForSearch("İstanbul"))
+        assertEquals("diyarbakir", foldForSearch("Diyarbakır"))
+        assertEquals("софия", foldForSearch("СОФИЯ"))
+        assertEquals(listOf("jazz", "wien"), searchWords("  Jazz   wien JAZZ "))
     }
 }

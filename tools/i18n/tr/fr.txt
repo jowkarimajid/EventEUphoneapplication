@@ -231,3 +231,8 @@ no_active_listings|Aucune annonce active pour le moment.
 share_profile|Partager le profil
 publisher_about|À propos
 publisher_not_found|Ce profil n’est pas disponible
+download_progress|Téléchargement des événements : %1$d sur %2$d
+saved_on_phone|Enregistré sur votre téléphone
+saved_on_phone_hint|L’annonce sera envoyée automatiquement à EventEU dès qu’il y aura une connexion. D’ici là, elle se trouve dans vos annonces.
+listing_waiting|En attente d’envoi
+listing_refused|Non publié : %1$s

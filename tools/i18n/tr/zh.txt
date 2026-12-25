@@ -229,3 +229,8 @@ no_active_listings|目前没有有效信息。
 share_profile|分享主页
 publisher_about|简介
 publisher_not_found|此个人资料不可用
+download_progress|正在下载活动：%1$d / %2$d
+saved_on_phone|已保存在手机上
+saved_on_phone_hint|一旦有网络连接，就会自动发送到 EventEU。在此之前，您可以在我的发布中找到它。
+listing_waiting|等待发送
+listing_refused|未发布：%1$s
