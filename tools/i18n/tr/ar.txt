@@ -234,3 +234,8 @@ no_active_listings|لا توجد إعلانات نشطة حاليًا.
 share_profile|مشاركة الملف الشخصي
 publisher_about|نبذة
 publisher_not_found|هذا الملف الشخصي غير متاح
+download_progress|جارٍ تنزيل الفعاليات: %1$d من %2$d
+saved_on_phone|تم الحفظ على هاتفك
+saved_on_phone_hint|سيُرسل تلقائيًا إلى EventEU فور توفر الاتصال. حتى ذلك الحين تجده في إعلاناتي.
+listing_waiting|في انتظار الإرسال
+listing_refused|لم يُنشر: %1$s

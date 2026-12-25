@@ -29,8 +29,15 @@ interface ListingDao {
     @Query("DELETE FROM listings WHERE id IN (:ids)")
     suspend fun deleteIds(ids: List<String>)
 
+    @RawQuery
+    suspend fun markers(query: SupportSQLiteQuery): List<MarkerRow>
+
     @Query("SELECT id FROM listings WHERE synced = 1 AND countryCode = :country")
     suspend fun syncedIds(country: String): List<String>
+
+    /** Rows an earlier download left behind and [run] no longer delivered. */
+    @Query("DELETE FROM listings WHERE synced = 1 AND countryCode = :country AND syncRun != :run")
+    suspend fun deleteOtherRuns(country: String, run: Long)
 
     @Query("DELETE FROM listings WHERE synced = 1 AND countryCode = :country")
     suspend fun deleteSyncedCountry(country: String)
@@ -65,6 +72,33 @@ interface SyncStateDao {
 }
 
 @Dao
+interface OutboxDao {
+    @Query("SELECT * FROM outbox WHERE userId = :userId ORDER BY createdAt DESC")
+    fun observe(userId: String): Flow<List<OutboxEntity>>
+
+    @Query("SELECT * FROM outbox")
+    suspend fun all(): List<OutboxEntity>
+
+    @Query("SELECT * FROM outbox WHERE userId = :userId AND rejection IS NULL ORDER BY createdAt")
+    suspend fun waiting(userId: String): List<OutboxEntity>
+
+    @Query("SELECT * FROM outbox WHERE id = :id")
+    suspend fun byId(id: String): OutboxEntity?
+
+    @Query("SELECT * FROM outbox WHERE listingId = :listingId")
+    suspend fun byListing(listingId: String): OutboxEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(entry: OutboxEntity)
+
+    @Query("DELETE FROM outbox WHERE id = :id")
+    suspend fun delete(id: String)
+
+    @Query("DELETE FROM outbox WHERE userId = :userId AND listingId = :listingId")
+    suspend fun deleteByListing(userId: String, listingId: String)
+}
+
+@Dao
 interface TranslationDao {
     @Query("SELECT * FROM translations WHERE listingId = :listingId AND targetLanguage = :target")
     suspend fun get(listingId: String, target: String): TranslationEntity?
@@ -83,4 +117,7 @@ interface ReferenceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(e: ReferenceEntity)
+
+    @Query("DELETE FROM reference_cache WHERE `key` = :key")
+    suspend fun delete(key: String)
 }

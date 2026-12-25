@@ -83,6 +83,7 @@ import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.FeedNativeAd
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
+import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.ui.components.Dates
@@ -149,7 +150,7 @@ fun DiscoverScreen(
     }
 
     val currentSettings = settings
-    if (currentSettings != null && currentSettings.country == null && !ui.allLocations) {
+    if (currentSettings != null && currentSettings.country == null) {
         MessageState(
             title = stringResource(R.string.no_scope_title),
             body = stringResource(R.string.no_scope_hint),
@@ -197,10 +198,10 @@ fun DiscoverScreen(
                                     Text("EventEU", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 }
                                 AssistChip(
-                                    onClick = { vm.useSavedScope(); onOpenScope() },
+                                    onClick = onOpenScope,
                                     label = {
                                         Text(
-                                            if (ui.allLocations) stringResource(R.string.all_countries)
+                                            if (currentSettings?.country == AppSettings.ALL_COUNTRIES) stringResource(R.string.all_countries)
                                             else listOfNotNull(ui.customCityQuery ?: currentSettings?.cityName, currentSettings?.countryName)
                                                 .joinToString(", ").ifBlank { stringResource(R.string.choose_location) },
                                             maxLines = 1,
@@ -212,20 +213,20 @@ fun DiscoverScreen(
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
-                                    onClick = { vm.useSavedScope(); onOpenScope() },
+                                    onClick = onOpenScope,
                                     label = {
                                         Text(
-                                            if (ui.allLocations) stringResource(R.string.all_countries)
+                                            if (currentSettings?.country == AppSettings.ALL_COUNTRIES) stringResource(R.string.all_countries)
                                             else currentSettings?.countryName ?: stringResource(R.string.choose_country),
                                             maxLines = 1,
                                         )
                                     },
                                 )
                                 AssistChip(
-                                    onClick = { vm.useSavedScope(); onOpenScope() },
+                                    onClick = onOpenScope,
                                     label = {
                                         Text(
-                                            if (ui.allLocations) stringResource(R.string.all_cities)
+                                            if (currentSettings?.country == AppSettings.ALL_COUNTRIES) stringResource(R.string.all_cities)
                                             else ui.customCityQuery ?: currentSettings?.cityName ?: stringResource(R.string.choose_city),
                                             maxLines = 1,
                                         )
@@ -319,9 +320,17 @@ fun DiscoverScreen(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            LinearProgressIndicator(Modifier.weight(1f))
+                            val firstDownload = sync.running && sync.total > 0
+                            if (firstDownload) {
+                                LinearProgressIndicator(progress = { sync.downloaded.toFloat() / sync.total }, modifier = Modifier.weight(1f))
+                            } else {
+                                LinearProgressIndicator(Modifier.weight(1f))
+                            }
                             Spacer(Modifier.width(8.dp))
-                            Text("Synchronizing…", style = MaterialTheme.typography.labelSmall)
+                            Text(
+                                if (firstDownload) stringResource(R.string.download_progress, sync.downloaded, sync.total) else "Synchronizing…",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
                         }
                     }
                 }

@@ -231,4 +231,9 @@
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дня</item>
     </plurals>
+    <string name="download_progress">Загрузка событий: %1$d из %2$d</string>
+    <string name="saved_on_phone">Сохранено на телефоне</string>
+    <string name="saved_on_phone_hint">Объявление будет автоматически отправлено в EventEU, как только появится связь. До этого оно находится в ваших объявлениях.</string>
+    <string name="listing_waiting">Ожидает отправки</string>
+    <string name="listing_refused">Не опубликовано: %1$s</string>
 </resources>

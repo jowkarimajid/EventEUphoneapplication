@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val container = (application as EventEuApp).container
+        container.sync.onAppOpened()
         container.appOpenAds.onForeground(this, container.adsConsent.canShowAds.value)
     }
 }

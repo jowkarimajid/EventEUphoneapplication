@@ -230,3 +230,8 @@ no_active_listings|अभी कोई सक्रिय सूची नही
 share_profile|प्रोफ़ाइल साझा करें
 publisher_about|परिचय
 publisher_not_found|यह प्रोफ़ाइल उपलब्ध नहीं है
+download_progress|इवेंट डाउनलोड हो रहे हैं: %2$d में से %1$d
+saved_on_phone|आपके फ़ोन पर सहेजा गया
+saved_on_phone_hint|कनेक्शन मिलते ही यह अपने आप EventEU को भेज दिया जाएगा। तब तक यह आपकी लिस्टिंग में दिखेगा।
+listing_waiting|भेजे जाने की प्रतीक्षा में
+listing_refused|प्रकाशित नहीं हुआ: %1$s

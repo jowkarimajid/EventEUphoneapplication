@@ -11,6 +11,9 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.data.AppSettings
@@ -26,6 +29,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         return try {
             container.syncEngine.sync(country)
             Result.success()
+        } catch (e: CancellationException) {
+            currentCoroutineContext().ensureActive() // this job was stopped
+            Result.success() // another country was chosen meanwhile
         } catch (e: ApiException) {
             if (e.isNetwork || e.status >= 500 || e.status == 429) Result.retry() else Result.failure()
         }

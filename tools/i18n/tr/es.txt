@@ -231,3 +231,8 @@ no_active_listings|No hay anuncios activos ahora mismo.
 share_profile|Compartir perfil
 publisher_about|Acerca de
 publisher_not_found|Este perfil no está disponible
+download_progress|Descargando eventos: %1$d de %2$d
+saved_on_phone|Guardado en tu teléfono
+saved_on_phone_hint|Se enviará a EventEU automáticamente en cuanto haya conexión. Hasta entonces lo verás en tus anuncios.
+listing_waiting|Pendiente de envío
+listing_refused|No publicado: %1$s

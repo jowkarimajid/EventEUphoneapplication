@@ -41,6 +41,7 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
 
     init {
         viewModelScope.launch {
+            if (c.listings.isSynced(id)) return@launch
             try {
                 c.listings.refreshListing(id)
             } catch (e: ApiException) {

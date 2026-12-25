@@ -230,4 +230,9 @@
         <item quantity="many">%1$d giorni</item>
         <item quantity="other">%1$d giorni</item>
     </plurals>
+    <string name="download_progress">Download degli eventi: %1$d di %2$d</string>
+    <string name="saved_on_phone">Salvato sul telefono</string>
+    <string name="saved_on_phone_hint">Verrà inviato automaticamente a EventEU appena ci sarà una connessione. Fino ad allora lo trovi nei tuoi annunci.</string>
+    <string name="listing_waiting">In attesa di invio</string>
+    <string name="listing_refused">Non pubblicato: %1$s</string>
 </resources>

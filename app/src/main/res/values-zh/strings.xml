@@ -228,4 +228,9 @@
     <plurals name="days">
         <item quantity="other">%1$d 天</item>
     </plurals>
+    <string name="download_progress">正在下载活动：%1$d / %2$d</string>
+    <string name="saved_on_phone">已保存在手机上</string>
+    <string name="saved_on_phone_hint">一旦有网络连接，就会自动发送到 EventEU。在此之前，您可以在我的发布中找到它。</string>
+    <string name="listing_waiting">等待发送</string>
+    <string name="listing_refused">未发布：%1$s</string>
 </resources>

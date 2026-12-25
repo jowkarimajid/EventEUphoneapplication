@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -27,6 +26,7 @@ import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.data.resultOf
+import online.eventeu.app.data.sync.SyncUi
 import online.eventeu.app.ui.onlineFlow
 import java.time.ZoneId
 
@@ -35,7 +35,6 @@ enum class QuickFilter { ALL, TODAY, TOMORROW, WEEKEND, NEXT_7_DAYS, NEXT_30_DAY
 
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
-    val allLocations: Boolean = false,
     val categoryId: String? = null,
     val listingType: String? = null,
     val admissionType: String? = null,
@@ -52,8 +51,6 @@ data class Feed(val items: List<ListingEntity> = emptyList(), val hasMore: Boole
 
 enum class MoreState { IDLE, LOADING, FAILED }
 
-data class SyncUi(val running: Boolean = false, val failed: Boolean = false, val lastSyncedAt: Long = 0)
-
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as EventEuApp).container
@@ -67,10 +64,9 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private val _categories = MutableStateFlow<List<CategoryDto>>(emptyList())
     val categories: StateFlow<List<CategoryDto>> = _categories
 
-    private val _sync = MutableStateFlow(SyncUi())
-    val sync: StateFlow<SyncUi> = _sync
+    val sync: StateFlow<SyncUi> = c.sync.state
 
-    /** Server search results while a text query is active and the device is online. */
+    /** Server results for "all countries", the only choice that is not on the phone. */
     private val _remote = MutableStateFlow<SearchResults?>(null)
 
     /** How many downloaded listings are shown; grows while scrolling, starts again for other filters. */
@@ -78,6 +74,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private val localFeed = combine(settings, _ui) { s, ui -> ui.toFilter(s) }
         .distinctUntilChanged()
+        .debounce { if (it.text == null) 0 else TYPING_MS }
         .flatMapLatest { filter ->
             localLimit.value = LOCAL_PAGE
             localLimit.flatMapLatest { limit ->
@@ -95,21 +92,18 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
         viewModelScope.launch {
-            settings.map { it?.country to it?.cityId }.distinctUntilChanged()
-                .collect { (country, _) -> if (!country.isNullOrBlank() && country != AppSettings.ALL_COUNTRIES) refresh() }
+            // The connection came back after a sync that failed.
+            online.collect { if (it && sync.value.failed) refresh() }
         }
         viewModelScope.launch {
             combine(_ui.debounce(350).distinctUntilChanged(), online, settings) { ui, on, _ -> listOfNotNull(ui.customCityQuery, ui.text.trim().takeIf { it.isNotBlank() }).joinToString(" ").trim() to on }
                 .collect { (text, on) -> searchRemote(text, on) }
         }
-        viewModelScope.launch {
-            c.db.syncState().all().firstOrNull()?.let { s -> _sync.update { it.copy(lastSyncedAt = s.lastSyncedAt) } }
-        }
     }
 
     private fun DiscoverUi.toFilter(s: AppSettings?) = DiscoverFilter(
-        country = if (allLocations) null else s?.countryCode,
-        cityId = if (allLocations) null else s?.cityId?.takeIf { s.countryCode != null },
+        country = s?.countryCode,
+        cityId = s?.cityId?.takeIf { s.countryCode != null },
         categoryId = categoryId,
         listingType = listingType ?: when (quick) {
             QuickFilter.GATHERINGS -> "gathering"
@@ -135,15 +129,11 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
         _more.value = MoreState.IDLE
         val ui = _ui.value
-        val globalScope = ui.allLocations || settings.value?.country == AppSettings.ALL_COUNTRIES
-        val hasFilters = globalScope || ui.customCityQuery != null || ui.quick != QuickFilter.ALL || ui.categoryId != null ||
-            ui.listingType != null || ui.admissionType != null ||
-            ui.attendanceType != null || ui.languageCode != null
-        if (!isOnline || (text.length < 2 && !hasFilters)) {
+        val s = settings.value
+        if (!isOnline || s?.country != AppSettings.ALL_COUNTRIES) {
             _remote.value = null
             return
         }
-        val s = settings.value
         val filter = ui.toFilter(s)
         _remote.value = resultOf {
             c.listings.fetch(
@@ -194,20 +184,13 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
     fun setQuick(q: QuickFilter) = _ui.update { it.copy(quick = q) }
     fun setCategory(id: String?) = _ui.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     fun setCategoryFilter(id: String?) = _ui.update { it.copy(categoryId = id) }
-    fun useSavedScope() = _ui.update { it.copy(allLocations = false) }
 
-    fun resetDiscovery() = _ui.update {
-        it.copy(
-            quick = QuickFilter.ALL,
-            allLocations = true,
-            categoryId = null,
-            listingType = null,
-            admissionType = null,
-            attendanceType = null,
-            languageCode = null,
-            text = "",
-            customCityQuery = null,
-        )
+    /** Back to everything in the chosen country, which is on the phone. */
+    fun resetDiscovery() {
+        _ui.update { DiscoverUi(sort = it.sort) }
+        val s = settings.value ?: return
+        val country = s.countryCode ?: return
+        if (s.cityId != null) viewModelScope.launch { c.settings.setScope(country, s.countryName.orEmpty(), null, null) }
     }
     fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
@@ -230,27 +213,12 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearAdvancedFilters() = applyAdvancedFilters(null, null, null, null)
 
-    private var syncJob: kotlinx.coroutines.Job? = null
-
-    fun refresh() {
-        syncJob?.cancel() // a scope change supersedes a running sync; applied batches stay consistent
-        syncJob = viewModelScope.launch {
-            val country = settings.value?.country ?: c.settings.settings.first().country ?: return@launch
-            if (country == AppSettings.ALL_COUNTRIES) return@launch
-            _sync.update { it.copy(running = true, failed = false) }
-            val ok = try {
-                c.syncEngine.sync(country)
-                true
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                false
-            }
-            _sync.update { SyncUi(running = false, failed = !ok, lastSyncedAt = if (ok) System.currentTimeMillis() else it.lastSyncedAt) }
-        }
-    }
+    fun refresh() = c.sync.refresh()
 
     private companion object {
         const val LOCAL_PAGE = 200
+
+        /** Wait this long for the next letter before searching. */
+        const val TYPING_MS = 200L
     }
 }

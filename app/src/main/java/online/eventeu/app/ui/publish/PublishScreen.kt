@@ -343,8 +343,8 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
     Field(d.remoteImageUrl, { value ->
         vm.edit { old ->
             val url = value.trim()
-            old.copy(remoteImageUrl = url, imageUrl = url.ifBlank { if (old.imageId != null) old.imageUrl else null },
-                imageId = if (url.isNotBlank()) null else old.imageId,
+            old.copy(remoteImageUrl = url, imageUrl = url.ifBlank { if (old.localImagePath != null) old.imageUrl else null },
+                localImagePath = if (url.isNotBlank()) null else old.localImagePath,
                 removeImage = if (url.isNotBlank() && old.editingId != null) true else old.removeImage)
         }
     }, stringResource(R.string.field_remote_image_url), maxLength = 2048, keyboard = KeyboardType.Uri)

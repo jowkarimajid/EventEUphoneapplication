@@ -352,4 +352,9 @@
     <string name="publish_no_cities">No cities found for this country.</string>
     <string name="publish_shared_city_note">New cities are added to the shared EventEU reference list.</string>
 
+    <string name="download_progress">Downloading events: %1$d of %2$d</string>
+    <string name="saved_on_phone">Saved on your phone</string>
+    <string name="saved_on_phone_hint">It is sent to EventEU by itself as soon as there is a connection. Until then you find it in My Listings.</string>
+    <string name="listing_waiting">Waiting to be sent</string>
+    <string name="listing_refused">Not published: %1$s</string>
 </resources>

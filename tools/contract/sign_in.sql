@@ -1,13 +1,13 @@
 -- Test accounts for BackendContractTest. LOCAL THROWAWAY DATABASE ONLY.
 --
 -- Google sign-in cannot run in a unit test, so this creates accounts that already have a session.
--- Their refresh tokens are the plain texts contract-1 … contract-4. Run it again before each test
+-- Their refresh tokens are the plain texts contract-1 … contract-5. Run it again before each test
 -- run: refresh tokens work once, and the tests delete their accounts.
 BEGIN;
 DELETE FROM users WHERE email LIKE 'contract-%@example.com';
 WITH u AS (
     INSERT INTO users (email, email_verified, google_name)
-    SELECT 'contract-' || n || '@example.com', true, 'Contract Test' FROM generate_series(1, 4) n
+    SELECT 'contract-' || n || '@example.com', true, 'Contract Test' FROM generate_series(1, 5) n
     RETURNING id, email
 ), p AS (
     INSERT INTO publisher_profiles (user_id, display_name) SELECT id, 'Contract Test' FROM u

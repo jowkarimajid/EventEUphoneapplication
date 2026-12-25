@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
+import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ApiJson
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.EventEuApi
 import online.eventeu.app.data.api.ListingDto
-import online.eventeu.app.data.api.ListingInputDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MetaDto
 import online.eventeu.app.data.api.PageDto
@@ -25,7 +25,6 @@ import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.api.ReportInputDto
 import online.eventeu.app.data.api.SubcategoryDto
 import online.eventeu.app.data.api.UpdateReportInputDto
-import online.eventeu.app.data.api.UploadedImageDto
 import online.eventeu.app.data.auth.GoogleSignInClient
 import online.eventeu.app.data.auth.GoogleSignInResult
 import online.eventeu.app.data.auth.Session
@@ -35,8 +34,10 @@ import online.eventeu.app.data.auth.signInNonce
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.db.MarkerRow
 import online.eventeu.app.data.db.ReferenceEntity
 import online.eventeu.app.data.db.toEntity
+import online.eventeu.app.data.db.toMarkerSql
 import online.eventeu.app.data.db.toSql
 import java.time.Instant
 import java.time.ZoneId
@@ -77,14 +78,24 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
         return city
     }
     suspend fun categories(): List<CategoryDto> =
-        cached("categories", ListSerializer(CategoryDto.serializer()), HOUR) { api.categories() }.sortedBy { it.sortOrder }
+        cached("categories", ListSerializer(CategoryDto.serializer()), DAY) { api.categories() }.sortedBy { it.sortOrder }
     suspend fun subcategories(categoryId: String): List<SubcategoryDto> =
-        cached("subcategories:$categoryId", ListSerializer(SubcategoryDto.serializer()), HOUR) { api.subcategories(categoryId) }
+        cached("subcategories:$categoryId", ListSerializer(SubcategoryDto.serializer()), WEEK) { api.subcategories(categoryId) }
             .sortedBy { it.sortOrder }
+
+    /** Gets the lists the filters need without a connection, and those of the publishing form if [forPublishing]. */
+    suspend fun prepareOffline(country: String, forPublishing: Boolean) {
+        meta()
+        countries()
+        cities(country)
+        val categories = categories()
+        if (forPublishing) categories.forEach { subcategories(it.id) }
+    }
 
     companion object {
         private const val HOUR = 60L * 60 * 1000
         private const val DAY = 24 * HOUR
+        private const val WEEK = 7 * DAY
     }
 }
 
@@ -96,6 +107,15 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
 
     fun observe(filter: DiscoverFilter, zone: ZoneId = ZoneId.systemDefault()): Flow<List<ListingEntity>> =
         dao.observe(filter.toSql(Instant.now(), zone))
+
+    /** Listings with a place inside the filter's area, and whether there are more than its limit. */
+    suspend fun markers(filter: DiscoverFilter, zone: ZoneId = ZoneId.systemDefault()): Pair<List<MarkerRow>, Boolean> {
+        val rows = dao.markers(filter.copy(limit = filter.limit + 1).toMarkerSql(Instant.now(), zone))
+        return rows.take(filter.limit) to (rows.size > filter.limit)
+    }
+
+    /** True for a listing that the sync keeps up to date, so opening it needs no request. */
+    suspend fun isSynced(id: String): Boolean = dao.byId(id)?.synced == true
 
     fun observeListing(id: String): Flow<ListingEntity?> = dao.observeById(id)
 
@@ -128,21 +148,45 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
         val entities = items.map { dto ->
             val existing = dao.byId(dto.id)
             dto.toEntity(synced = existing?.synced == true, now = now, resolveUrl = api::absoluteUrl)
+                .copy(syncRun = existing?.syncRun ?: 0)
         }
         dao.upsert(entities)
         return entities
     }
 
     // --- publisher ---
-    suspend fun myListings(): List<ListingDto> = api.myListings()
-    suspend fun myListing(id: String): ListingDto = api.myListings().firstOrNull { it.id == id } ?: api.listing(id)
+    /** The person's own listings from the server; a copy stays on the phone for [savedMyListings]. */
+    suspend fun myListings(userId: String): List<ListingDto> = api.myListings().also { saveMyListings(userId, it) }
+
+    /** The person's own listings as last seen online, or null when they never were. */
+    suspend fun savedMyListings(userId: String): List<ListingDto>? = db.reference().get(mineKey(userId))
+        ?.let { runCatching { ApiJson.decodeFromString(ListSerializer(ListingDto.serializer()), it.json) }.getOrNull() }
+
+    suspend fun forgetMyListings(userId: String) = db.reference().delete(mineKey(userId))
+
+    suspend fun myListing(userId: String, id: String): ListingDto = try {
+        myListings(userId).firstOrNull { it.id == id } ?: api.listing(id)
+    } catch (e: ApiException) {
+        savedMyListings(userId)?.firstOrNull { it.id == id }?.takeIf { e.isNetwork } ?: throw e
+    }
+
+    private suspend fun saveMyListings(userId: String, items: List<ListingDto>) = bestEffort(::logCacheFailure) {
+        db.reference().put(
+            ReferenceEntity(mineKey(userId), ApiJson.encodeToString(ListSerializer(ListingDto.serializer()), items), System.currentTimeMillis()),
+        )
+    }
+
+    private fun mineKey(userId: String) = "my-listings:$userId"
+
+    /** Shows a listing the server has just accepted from this phone, without waiting for the next sync. */
+    suspend fun published(userId: String, saved: ListingDto) {
+        cache(listOf(saved))
+        savedMyListings(userId)?.let { mine -> saveMyListings(userId, listOf(saved) + mine.filterNot { it.id == saved.id }) }
+    }
+
     // The server is the source of truth: once it has accepted a change, a failing local cache
     // write (disk full, SQLite error) must not turn the change into an error for the user.
     // The next sync repairs the cache.
-    suspend fun create(input: ListingInputDto): ListingDto =
-        api.createListing(input).also { saved -> bestEffort(::logCacheFailure) { cache(listOf(saved)) } }
-    suspend fun update(id: String, input: ListingInputDto): ListingDto =
-        api.updateListing(id, input).also { saved -> bestEffort(::logCacheFailure) { cache(listOf(saved)) } }
     suspend fun delete(id: String) {
         api.deleteListing(id)
         bestEffort(::logCacheFailure) { dao.deleteIds(listOf(id)) }
@@ -151,14 +195,13 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
     private fun logCacheFailure(e: Exception) {
         Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
     }
-    suspend fun uploadImage(bytes: ByteArray): UploadedImageDto = api.uploadImage(bytes)
-    suspend fun discardImage(id: String) = resultOf { api.deleteImage(id) }
 
     // --- reports ---
     suspend fun report(input: ReportInputDto) = api.report(input)
     suspend fun updateReport(input: UpdateReportInputDto) = api.updateReport(input)
 
-    fun absoluteUrl(path: String?) = api.absoluteUrl(path)
+    /** Also accepts pictures that are still on the phone ("file:..."). */
+    fun absoluteUrl(path: String?) = if (path?.startsWith("file:") == true) path else api.absoluteUrl(path)
 
     private companion object {
         /** Deepest offset the backend serves (listings::service::MAX_OFFSET). */
@@ -170,6 +213,8 @@ class AuthRepository(
     private val api: EventEuApi,
     private val store: SessionStore,
     private val reference: ReferenceRepository,
+    /** Removes what the phone keeps for an account that was deleted. */
+    private val forgetUser: suspend (userId: String) -> Unit,
 ) {
     val session: StateFlow<Session?> = store.session
 
@@ -232,7 +277,9 @@ class AuthRepository(
         api.updatePrivateContact(input)
 
     suspend fun deleteAccount(context: Context) {
+        val userId = store.current?.userId
         api.deleteAccount()
+        userId?.let { id -> resultOf { forgetUser(id) } }
         store.clear()
         GoogleSignInClient("").clear(context)
     }

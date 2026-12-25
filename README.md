@@ -13,8 +13,8 @@ ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
 | §21.4 navigation | Five tabs: Discover, Map, Publish, My Listings, Account |
 | §21.5 Discover | Country/city scope, search, Today / This weekend / Free / Gatherings / Announcements, top categories (never all 32), Upcoming vs Latest |
 | §21.6 detail | Image or fallback art, type/category, date in the event's own time zone, place, description, publisher, organiser, admission, external links, directions, show on map, share, report; "Report an event update" on EventEU-published events |
-| §21.7 publishing | Eight steps: type and category → title and text → date or listing period → country and city → optional map point → organiser and links → optional single image → preview → publish. Edit and delete from My Listings |
-| §18 offline sync | Country (optionally city) scope; paginated bootstrap; incremental `sync/listings` with cursor; each batch and its cursor are written in one Room transaction; `resync_required` triggers a new bootstrap; expired listings are deleted locally, also offline; WorkManager every 6 h on network, no push needed |
+| §21.7 publishing | Eight steps: type and category → title and text → date or listing period → country and city → optional map point → organiser and links → optional single image → preview → publish. Edit and delete from My Listings. A listing is stored in the phone's database first and then sent, at once or when there is a connection; its id is the `Idempotency-Key`, so a repeated attempt never publishes it twice |
+| §18 offline sync | All cities of the chosen country are downloaded once (paginated bootstrap, continues after an interruption, with progress); every time the app opens only the changes are fetched (incremental `sync/listings` with cursor); each batch and its cursor are written in one Room transaction; `resync_required` triggers a new bootstrap; expired listings are deleted locally, also offline; WorkManager every 6 h on network, no push needed |
 | §4.2 Google Sign-In | Credential Manager with the web client ID from `GET /api/v1/meta`; ID token + nonce exchanged at `POST /api/v1/auth/google`; access token refreshed automatically; rotated refresh token stored encrypted (Android Keystore AES-GCM), excluded from backups |
 | §10.2 images | Photo picker → EXIF orientation applied → max 1600 px → JPEG q≈80, target ≤400 KB; re-encoding removes all metadata including GPS |
 | §12 maps | MapLibre Native; the style URL comes from the backend (`map.style_url`), tiles load directly from the provider; viewport-bounded `map/listings`; tap to choose a point when publishing (no GPS permission, no reverse geocoding); directions open an external app |
@@ -77,22 +77,26 @@ app/src/main/java/online/eventeu/app/
   data/api        OkHttp + kotlinx.serialization client for /api/v1 (envelope + error format)
   data/auth       session store (encrypted), bearer interceptor, refresh authenticator, Google Sign-In
   data/db         Room entities, DAOs, local discover query builder
-  data/sync       SyncEngine (bootstrap/incremental/resync/expiry) and SyncWorker
+  data/sync       SyncEngine (bootstrap/incremental/resync/expiry), SyncManager (app opened, country changed) and SyncWorker
+  data/outbox     listings written on the phone and not yet on the server
   data/image      upload preparation
   translate       ML Kit on-device translation with cache
   ads             UMP consent, native and banner ads
   ui/...          Compose screens and view models
 ```
 
-Discover reads from Room (local first, works offline). Text search, filters and "all countries" go to
-the server when online and fall back to local matching offline. Both lists grow while scrolling. The UI never relies on client checks alone; the backend
+Discover, search, filters, the map and listing details read from Room, for the chosen country, online and
+offline. Search ignores case and accents and needs every word to occur in the listing. The server is asked
+only for "all countries", for the map outside the chosen country and for publisher pages. Deleting a
+published listing, reports and the first sign-in need a connection. The UI never relies on client checks alone; the backend
 validates every write.
 
 ## Tests
 
 `app/src/test` covers the API client and error envelope, local filters and date windows
 (weekend, DST), publishing validation and UTC/IANA conversion, image sizing, the sync engine
-(pagination, tombstones, cursor safety on failure, `resync_required`, city scope, expiry) and token
+(pagination, resumed downloads, tombstones, cursor safety on failure, `resync_required`, expiry), the
+outbox (waiting, repeated, refused and corrected listings), the database migration and token
 refresh/rotation. Device, MapLibre, AdMob, consent and translation behaviour still need testing on
 real phones (spec §28.4).
 
@@ -100,7 +104,7 @@ real phones (spec §28.4).
 
 `BackendContractTest` runs the app's API client against a running
 [Rust backend](https://github.com/jowkarimajid/RUST_EventEU_backend-): reference data, filters, paging,
-map, sync, publishing with an image, reports, profile, private contact and token refresh. It is
+map, sync, a whole country on the phone, publishing through the outbox and with an image, reports, profile, private contact and token refresh. It is
 skipped unless a **local** backend is given, and it writes and deletes data there:
 
 ```bash

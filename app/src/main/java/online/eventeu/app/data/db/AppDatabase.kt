@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [ListingEntity::class, SyncStateEntity::class, TranslationEntity::class, ReferenceEntity::class],
-    version = 4, // 4: cache structured venue address fields
+    entities = [ListingEntity::class, SyncStateEntity::class, TranslationEntity::class, ReferenceEntity::class, OutboxEntity::class],
+    version = 5, // 5: whole countries, local search, listings waiting to be sent
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -17,6 +17,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncState(): SyncStateDao
     abstract fun translations(): TranslationDao
     abstract fun reference(): ReferenceDao
+    abstract fun outbox(): OutboxDao
 
     companion object {
         private val MIGRATION_2_3 = object : Migration(2, 3) {
@@ -70,9 +71,32 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Earlier versions could hold a single city and had no search text, so the country is
+         * downloaded once more. What is there stays readable, and roughly searchable, until then.
+         */
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE listings ADD COLUMN searchText TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE listings ADD COLUMN syncRun INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE listings SET searchText = lower(title || ' ' || COALESCE(cityName, '') || ' ' || categoryName || ' ' || COALESCE(organizerName, '') || ' ' || tags)")
+                db.execSQL("DROP TABLE sync_state")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sync_state (`countryCode` TEXT NOT NULL, `cursor` INTEGER, `bootstrapComplete` INTEGER NOT NULL, " +
+                        "`lastSyncedAt` INTEGER NOT NULL, `pageToken` TEXT, `run` INTEGER NOT NULL, `downloaded` INTEGER NOT NULL, " +
+                        "`total` INTEGER NOT NULL, PRIMARY KEY(`countryCode`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS outbox (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `listingId` TEXT, `inputJson` TEXT NOT NULL, " +
+                        "`imagePath` TEXT, `countryName` TEXT NOT NULL, `cityName` TEXT NOT NULL, `categoryName` TEXT NOT NULL, `rejection` TEXT, " +
+                        "`rejectedFields` TEXT, `attempted` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "eventeu.db")
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
     }

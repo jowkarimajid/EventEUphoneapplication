@@ -230,3 +230,8 @@ no_active_listings|Şu anda etkin ilan yok.
 share_profile|Profili paylaş
 publisher_about|Hakkında
 publisher_not_found|Bu profil kullanılamıyor
+download_progress|Etkinlikler indiriliyor: %1$d / %2$d
+saved_on_phone|Telefonunuza kaydedildi
+saved_on_phone_hint|Bağlantı kurulur kurulmaz EventEU'ya otomatik olarak gönderilir. O zamana kadar ilanlarınızda görünür.
+listing_waiting|Gönderilmeyi bekliyor
+listing_refused|Yayınlanmadı: %1$s
