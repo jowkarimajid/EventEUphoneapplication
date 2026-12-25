@@ -9,11 +9,12 @@
     <string name="chip_all">Tout</string>
     <string name="chip_today">Aujourd’hui</string>
     <string name="chip_weekend">Ce week-end</string>
-    <string name="chip_free">Entrée libre</string>
+    <string name="chip_this_month">Ce mois-ci</string>
+    <string name="chip_this_season">Cette saison</string>
+    <string name="chip_this_year">Cette année</string>
     <string name="chip_gatherings">Rencontres</string>
     <string name="chip_announcements">Annonces</string>
     <string name="section_upcoming">À venir</string>
-    <string name="section_latest">Les plus récentes</string>
     <string name="choose_location">Choisir le pays et la ville</string>
     <string name="choose_country">Choisir un pays</string>
     <string name="choose_city">Choisir une ville</string>

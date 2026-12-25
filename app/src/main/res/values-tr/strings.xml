@@ -9,11 +9,12 @@
     <string name="chip_all">Tümü</string>
     <string name="chip_today">Bugün</string>
     <string name="chip_weekend">Bu hafta sonu</string>
-    <string name="chip_free">Ücretsiz giriş</string>
+    <string name="chip_this_month">Bu ay</string>
+    <string name="chip_this_season">Bu mevsim</string>
+    <string name="chip_this_year">Bu yıl</string>
     <string name="chip_gatherings">Buluşmalar</string>
     <string name="chip_announcements">Duyurular</string>
     <string name="section_upcoming">Yaklaşanlar</string>
-    <string name="section_latest">En yeniler</string>
     <string name="choose_location">Ülke ve şehir seçin</string>
     <string name="choose_country">Ülke seçin</string>
     <string name="choose_city">Şehir seçin</string>

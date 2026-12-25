@@ -9,11 +9,12 @@
     <string name="chip_all">全部</string>
     <string name="chip_today">今天</string>
     <string name="chip_weekend">本周末</string>
-    <string name="chip_free">免费入场</string>
+    <string name="chip_this_month">本月</string>
+    <string name="chip_this_season">本季</string>
+    <string name="chip_this_year">今年</string>
     <string name="chip_gatherings">聚会</string>
     <string name="chip_announcements">公告</string>
     <string name="section_upcoming">即将开始</string>
-    <string name="section_latest">最新</string>
     <string name="choose_location">选择国家和城市</string>
     <string name="choose_country">选择国家</string>
     <string name="choose_city">选择城市</string>

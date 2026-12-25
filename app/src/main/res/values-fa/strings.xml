@@ -9,11 +9,12 @@
     <string name="chip_all">همه</string>
     <string name="chip_today">امروز</string>
     <string name="chip_weekend">این آخر هفته</string>
-    <string name="chip_free">ورود رایگان</string>
+    <string name="chip_this_month">این ماه</string>
+    <string name="chip_this_season">این فصل</string>
+    <string name="chip_this_year">امسال</string>
     <string name="chip_gatherings">دورهمی‌ها</string>
     <string name="chip_announcements">اطلاعیه‌ها</string>
     <string name="section_upcoming">پیش رو</string>
-    <string name="section_latest">جدیدترین</string>
     <string name="choose_location">انتخاب کشور و شهر</string>
     <string name="all_countries">همه کشورها</string>
     <string name="reset_discovery">بازنشانی</string>

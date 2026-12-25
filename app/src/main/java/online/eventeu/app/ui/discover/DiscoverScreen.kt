@@ -84,7 +84,6 @@ import online.eventeu.app.ads.FeedNativeAd
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.AppSettings
-import online.eventeu.app.data.db.SortOrder
 import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
@@ -131,11 +130,7 @@ fun DiscoverScreen(
             categories = categories,
             onDismiss = { filtersOpen = false },
             onApply = { date, type, admission, attendance, language, categoryId ->
-                val datePresets = setOf(
-                    QuickFilter.ALL, QuickFilter.TODAY, QuickFilter.TOMORROW,
-                    QuickFilter.WEEKEND, QuickFilter.NEXT_7_DAYS, QuickFilter.NEXT_30_DAYS,
-                )
-                if (date != QuickFilter.ALL || ui.quick in datePresets) vm.setQuick(date)
+                if (date != QuickFilter.ALL || ui.quick in QuickFilter.DATES) vm.setQuick(date)
                 vm.applyAdvancedFilters(type, admission, attendance, language)
                 vm.setCategoryFilter(categoryId)
                 filtersOpen = false
@@ -257,34 +252,12 @@ fun DiscoverScreen(
                             }
 
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                item {
+                                items(QuickFilter.CHIPS) { choice ->
                                     FilterChip(
-                                        selected = ui.quick == QuickFilter.TODAY,
-                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.TODAY) QuickFilter.ALL else QuickFilter.TODAY) },
-                                        label = { Text(stringResource(R.string.chip_today)) },
+                                        selected = ui.quick == choice,
+                                        onClick = { vm.setQuick(if (ui.quick == choice) QuickFilter.ALL else choice) },
+                                        label = { Text(stringResource(choice.label())) },
                                         shape = CircleShape,
-                                    )
-                                }
-                                item {
-                                    FilterChip(
-                                        selected = ui.quick == QuickFilter.WEEKEND,
-                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.WEEKEND) QuickFilter.ALL else QuickFilter.WEEKEND) },
-                                        label = { Text(stringResource(R.string.chip_weekend)) },
-                                        shape = CircleShape,
-                                    )
-                                }
-                                item {
-                                    FilterChip(
-                                        selected = ui.quick == QuickFilter.FREE,
-                                        onClick = { vm.setQuick(if (ui.quick == QuickFilter.FREE) QuickFilter.ALL else QuickFilter.FREE) },
-                                        label = { Text(stringResource(R.string.chip_free)) },
-                                        shape = CircleShape,
-                                    )
-                                }
-                                item {
-                                    AssistChip(
-                                        onClick = { vm.setSort(if (ui.sort == SortOrder.UPCOMING) SortOrder.NEWEST else SortOrder.UPCOMING) },
-                                        label = { Text(stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest)) },
                                     )
                                 }
                             }
@@ -379,14 +352,14 @@ fun DiscoverScreen(
                         if (listings.isNotEmpty()) {
                             item(key = "discover-results-heading") {
                                 EditorialSectionHeader(
-                                    title = stringResource(if (ui.sort == SortOrder.UPCOMING) R.string.section_upcoming else R.string.section_latest),
+                                    title = stringResource(R.string.section_upcoming),
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                                 )
                             }
                         }
                         itemsIndexed(listings, key = { _, listing -> listing.id }) { index, listing ->
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (index == 0 && listing.imageUrl != null && ui.sort == SortOrder.UPCOMING) {
+                                if (index == 0 && listing.imageUrl != null) {
                                     DiscoverFeaturedCarousel(listing, onClick = { onOpen(listing.id) })
                                 } else {
                                     ListingCard(
@@ -610,9 +583,11 @@ private fun QuickFilter.label() = when (this) {
     QuickFilter.TODAY -> R.string.chip_today
     QuickFilter.TOMORROW -> R.string.chip_tomorrow
     QuickFilter.WEEKEND -> R.string.chip_weekend
+    QuickFilter.THIS_MONTH -> R.string.chip_this_month
+    QuickFilter.THIS_SEASON -> R.string.chip_this_season
+    QuickFilter.THIS_YEAR -> R.string.chip_this_year
     QuickFilter.NEXT_7_DAYS -> R.string.chip_next_7_days
     QuickFilter.NEXT_30_DAYS -> R.string.chip_next_30_days
-    QuickFilter.FREE -> R.string.chip_free
     QuickFilter.GATHERINGS -> R.string.chip_gatherings
     QuickFilter.ANNOUNCEMENTS -> R.string.chip_announcements
 }
@@ -629,9 +604,7 @@ private fun DiscoverFiltersDialog(
 ) {
     var date by remember(ui.quick) {
         mutableStateOf(
-            ui.quick.takeIf {
-                it in setOf(QuickFilter.ALL, QuickFilter.TODAY, QuickFilter.TOMORROW, QuickFilter.WEEKEND, QuickFilter.NEXT_7_DAYS, QuickFilter.NEXT_30_DAYS)
-            } ?: QuickFilter.ALL,
+            ui.quick.takeIf { it in QuickFilter.DATES } ?: QuickFilter.ALL,
         )
     }
     var listingType by remember(ui.listingType) { mutableStateOf(ui.listingType.orEmpty()) }
@@ -644,14 +617,6 @@ private fun DiscoverFiltersDialog(
     val admissions = listOf("", "free", "paid", "donation", "invitation_only", "not_applicable")
     val attendances = listOf("", "in_person", "online", "hybrid", "not_applicable")
     val languages = remember { listOf("") + Languages.CONTENT.sortedBy { Languages.nativeName(it) } }
-    val dateOptions = listOf(
-        QuickFilter.ALL,
-        QuickFilter.TODAY,
-        QuickFilter.TOMORROW,
-        QuickFilter.WEEKEND,
-        QuickFilter.NEXT_7_DAYS,
-        QuickFilter.NEXT_30_DAYS,
-    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -709,7 +674,7 @@ private fun DiscoverFiltersDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         EditorialSectionHeader(title = stringResource(R.string.filter_date))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(dateOptions) { choice ->
+                            items(QuickFilter.DATES) { choice ->
                                 FilterChip(
                                     selected = date == choice,
                                     onClick = { date = choice },

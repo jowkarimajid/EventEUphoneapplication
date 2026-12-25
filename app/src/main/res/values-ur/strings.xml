@@ -9,11 +9,12 @@
     <string name="chip_all">سب</string>
     <string name="chip_today">آج</string>
     <string name="chip_weekend">اس ہفتے کے آخر</string>
-    <string name="chip_free">مفت داخلہ</string>
+    <string name="chip_this_month">اس مہینے</string>
+    <string name="chip_this_season">اس موسم</string>
+    <string name="chip_this_year">اس سال</string>
     <string name="chip_gatherings">میل ملاپ</string>
     <string name="chip_announcements">اعلانات</string>
     <string name="section_upcoming">آنے والی</string>
-    <string name="section_latest">تازہ ترین</string>
     <string name="choose_location">ملک اور شہر منتخب کریں</string>
     <string name="choose_country">ملک منتخب کریں</string>
     <string name="choose_city">شہر منتخب کریں</string>
