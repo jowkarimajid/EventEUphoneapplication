@@ -9,11 +9,12 @@
     <string name="chip_all">الكل</string>
     <string name="chip_today">اليوم</string>
     <string name="chip_weekend">عطلة نهاية الأسبوع</string>
-    <string name="chip_free">دخول مجاني</string>
+    <string name="chip_this_month">هذا الشهر</string>
+    <string name="chip_this_season">هذا الموسم</string>
+    <string name="chip_this_year">هذه السنة</string>
     <string name="chip_gatherings">لقاءات</string>
     <string name="chip_announcements">إعلانات</string>
     <string name="section_upcoming">القادمة</string>
-    <string name="section_latest">الأحدث</string>
     <string name="choose_location">اختر الدولة والمدينة</string>
     <string name="choose_country">اختر دولة</string>
     <string name="choose_city">اختر مدينة</string>

@@ -214,6 +214,23 @@ class SyncEngineTest {
         assertTrue(visible.isEmpty())
     }
 
+    @Test
+    fun `coming dates are listed first, then earlier ones from the most recent`() = runTest {
+        remote.pages = listOf(
+            BootstrapPageDto("CY", 1, listOf(
+                listing("since-october", start = "2026-10-01T08:00:00Z", end = "2027-03-01T20:00:00Z"),
+                listing("next-year", start = "2027-01-10T18:00:00Z", end = "2027-01-10T20:00:00Z"),
+                listing("since-yesterday", start = "2026-12-14T08:00:00Z", end = "2026-12-20T20:00:00Z"),
+                listing("tomorrow", start = "2026-12-16T18:00:00Z", end = "2026-12-16T20:00:00Z"),
+                listing("this-morning", start = "2026-12-15T08:00:00Z", end = "2026-12-15T20:00:00Z"),
+            )),
+        )
+        engine.sync("CY")
+
+        val order = db.listings().query(DiscoverFilter(country = "CY").toSql(Instant.ofEpochMilli(now), ZoneOffset.UTC))
+        assertEquals(listOf("this-morning", "tomorrow", "next-year", "since-yesterday", "since-october"), order.map { it.id })
+    }
+
     private fun listing(
         id: String,
         title: String = id.uppercase(),

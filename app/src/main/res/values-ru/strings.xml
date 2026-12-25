@@ -9,11 +9,12 @@
     <string name="chip_all">Все</string>
     <string name="chip_today">Сегодня</string>
     <string name="chip_weekend">В эти выходные</string>
-    <string name="chip_free">Бесплатный вход</string>
+    <string name="chip_this_month">В этом месяце</string>
+    <string name="chip_this_season">В этом сезоне</string>
+    <string name="chip_this_year">В этом году</string>
     <string name="chip_gatherings">Встречи</string>
     <string name="chip_announcements">Объявления</string>
     <string name="section_upcoming">Предстоящие</string>
-    <string name="section_latest">Новые</string>
     <string name="choose_location">Выберите страну и город</string>
     <string name="choose_country">Выберите страну</string>
     <string name="choose_city">Выберите город</string>

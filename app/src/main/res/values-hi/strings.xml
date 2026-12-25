@@ -9,11 +9,12 @@
     <string name="chip_all">सभी</string>
     <string name="chip_today">आज</string>
     <string name="chip_weekend">इस सप्ताहांत</string>
-    <string name="chip_free">मुफ़्त प्रवेश</string>
+    <string name="chip_this_month">इस महीने</string>
+    <string name="chip_this_season">इस मौसम</string>
+    <string name="chip_this_year">इस साल</string>
     <string name="chip_gatherings">मिलन समारोह</string>
     <string name="chip_announcements">घोषणाएँ</string>
     <string name="section_upcoming">आने वाले</string>
-    <string name="section_latest">नवीनतम</string>
     <string name="choose_location">देश और शहर चुनें</string>
     <string name="choose_country">देश चुनें</string>
     <string name="choose_city">शहर चुनें</string>

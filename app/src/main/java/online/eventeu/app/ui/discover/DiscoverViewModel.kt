@@ -24,14 +24,25 @@ import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.db.DateWindow
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
-import online.eventeu.app.data.db.SortOrder
+import online.eventeu.app.data.db.range
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncUi
 import online.eventeu.app.ui.onlineFlow
+import java.time.Instant
 import java.time.ZoneId
 
 /** Quick filters on the Discover screen (spec §21.5). */
-enum class QuickFilter { ALL, TODAY, TOMORROW, WEEKEND, NEXT_7_DAYS, NEXT_30_DAYS, FREE, GATHERINGS, ANNOUNCEMENTS }
+enum class QuickFilter {
+    ALL, TODAY, TOMORROW, WEEKEND, THIS_MONTH, THIS_SEASON, THIS_YEAR, NEXT_7_DAYS, NEXT_30_DAYS, GATHERINGS, ANNOUNCEMENTS;
+
+    companion object {
+        /** The choices under the search box. */
+        val CHIPS = listOf(TODAY, WEEKEND, THIS_MONTH, THIS_SEASON, THIS_YEAR)
+
+        /** The date choices in the filter dialog. */
+        val DATES = listOf(ALL, TODAY, TOMORROW, WEEKEND, THIS_MONTH, THIS_SEASON, THIS_YEAR, NEXT_7_DAYS, NEXT_30_DAYS)
+    }
+}
 
 data class DiscoverUi(
     val quick: QuickFilter = QuickFilter.ALL,
@@ -40,7 +51,6 @@ data class DiscoverUi(
     val admissionType: String? = null,
     val attendanceType: String? = null,
     val languageCode: String? = null,
-    val sort: SortOrder = SortOrder.UPCOMING,
     val text: String = "",
     /** Free-text city refinement when the city is not in the reference catalogue. */
     val customCityQuery: String? = null,
@@ -113,17 +123,18 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         admissionType = admissionType,
         attendanceType = attendanceType,
         languageCode = languageCode,
-        freeOnly = quick == QuickFilter.FREE && admissionType == null,
         window = when (quick) {
             QuickFilter.TODAY -> DateWindow.TODAY
             QuickFilter.TOMORROW -> DateWindow.TOMORROW
             QuickFilter.WEEKEND -> DateWindow.WEEKEND
             QuickFilter.NEXT_7_DAYS -> DateWindow.WEEK
             QuickFilter.NEXT_30_DAYS -> DateWindow.MONTH
+            QuickFilter.THIS_MONTH -> DateWindow.THIS_MONTH
+            QuickFilter.THIS_SEASON -> DateWindow.THIS_SEASON
+            QuickFilter.THIS_YEAR -> DateWindow.THIS_YEAR
             else -> null
         },
         text = listOfNotNull(customCityQuery, text.trim().takeIf { it.isNotBlank() }).joinToString(" ").ifBlank { null },
-        sort = sort,
     )
 
     private suspend fun searchRemote(text: String, isOnline: Boolean) {
@@ -135,6 +146,10 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val filter = ui.toFilter(s)
+        // The server has no name for these periods, so it gets their dates.
+        val period = filter.window
+            ?.takeIf { it == DateWindow.THIS_MONTH || it == DateWindow.THIS_SEASON || it == DateWindow.THIS_YEAR }
+            ?.range(Instant.now(), ZoneId.systemDefault())
         _remote.value = resultOf {
             c.listings.fetch(
                 ListingQuery(
@@ -146,7 +161,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     admission = ui.admissionType,
                     attendance = ui.attendanceType,
                     language = ui.languageCode,
-                    free = (ui.quick == QuickFilter.FREE && ui.admissionType == null) || ui.admissionType == "free",
+                    free = ui.admissionType == "free",
                     `when` = when (ui.quick) {
                         QuickFilter.TODAY -> "today"
                         QuickFilter.TOMORROW -> "tomorrow"
@@ -155,7 +170,9 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                         QuickFilter.NEXT_30_DAYS -> "month"
                         else -> null
                     },
-                    sort = if (ui.sort == SortOrder.NEWEST) "newest" else "upcoming",
+                    from = period?.first?.let { Instant.ofEpochMilli(it).toString() },
+                    to = period?.second?.let { Instant.ofEpochMilli(it).toString() },
+                    sort = "upcoming",
                     timezone = ZoneId.systemDefault().id,
                     limit = 50,
                 ),
@@ -187,12 +204,11 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Back to everything in the chosen country, which is on the phone. */
     fun resetDiscovery() {
-        _ui.update { DiscoverUi(sort = it.sort) }
+        _ui.value = DiscoverUi()
         val s = settings.value ?: return
         val country = s.countryCode ?: return
         if (s.cityId != null) viewModelScope.launch { c.settings.setScope(country, s.countryName.orEmpty(), null, null) }
     }
-    fun setSort(s: SortOrder) = _ui.update { it.copy(sort = s) }
     fun setText(t: String) = _ui.update { it.copy(text = t) }
     fun setCustomCityQuery(city: String?) = _ui.update { it.copy(customCityQuery = city?.trim()?.takeIf(String::isNotBlank)) }
 
@@ -207,7 +223,6 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
             admissionType = admissionType,
             attendanceType = attendanceType,
             languageCode = languageCode,
-            quick = if (admissionType != null && it.quick == QuickFilter.FREE) QuickFilter.ALL else it.quick,
         )
     }
 

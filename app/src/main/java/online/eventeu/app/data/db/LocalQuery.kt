@@ -7,9 +7,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
-enum class DateWindow { TODAY, TOMORROW, WEEKEND, WEEK, MONTH }
-
-enum class SortOrder { UPCOMING, NEWEST }
+/** [WEEK] and [MONTH] are the next 7 days and the next month; the THIS_ ones end with the calendar period. */
+enum class DateWindow { TODAY, TOMORROW, WEEKEND, WEEK, MONTH, THIS_MONTH, THIS_SEASON, THIS_YEAR }
 
 /** Discover filters applied to the local database (and mirrored to the API for "all countries"). */
 data class DiscoverFilter(
@@ -20,10 +19,8 @@ data class DiscoverFilter(
     val admissionType: String? = null,
     val attendanceType: String? = null,
     val languageCode: String? = null,
-    val freeOnly: Boolean = false,
     val window: DateWindow? = null,
     val text: String? = null,
-    val sort: SortOrder = SortOrder.UPCOMING,
     val limit: Int = 200,
     /** Events that overlap [first, second); used by the map, whose periods differ from [window]. */
     val range: Pair<Long, Long>? = null,
@@ -49,7 +46,10 @@ data class MarkerRow(
 fun DiscoverFilter.toMarkerSql(now: Instant, zone: ZoneId): SimpleSQLiteQuery =
     toSql(now, zone, "id, title, latitude, longitude, listingType, categoryName, startAt, cityName, admissionType")
 
-/** [start, end) of a date window in the given zone. The weekend runs Friday 18:00 to Monday 00:00. */
+/**
+ * [start, end) of a date window in the given zone. The weekend runs Friday 18:00 to Monday 00:00.
+ * Seasons start on the first of March, June, September and December.
+ */
 fun DateWindow.range(now: Instant, zone: ZoneId): Pair<Long, Long> {
     val today: LocalDate = now.atZone(zone).toLocalDate() // LocalDate.ofInstant needs API 34
     fun startOf(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -67,6 +67,10 @@ fun DateWindow.range(now: Instant, zone: ZoneId): Pair<Long, Long> {
         }
         DateWindow.WEEK -> now.toEpochMilli() to startOf(today.plusDays(7))
         DateWindow.MONTH -> now.toEpochMilli() to startOf(today.plusMonths(1))
+        DateWindow.THIS_MONTH -> now.toEpochMilli() to startOf(today.withDayOfMonth(1).plusMonths(1))
+        DateWindow.THIS_SEASON ->
+            now.toEpochMilli() to startOf(today.withDayOfMonth(1).plusMonths(3L - today.monthValue % 3))
+        DateWindow.THIS_YEAR -> now.toEpochMilli() to startOf(LocalDate.of(today.year + 1, 1, 1))
     }
 }
 
@@ -83,7 +87,6 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId, columns: String = "*"): Sim
     admissionType?.let { where += "admissionType = ?"; args += it }
     attendanceType?.let { where += "attendanceType = ?"; args += it }
     languageCode?.let { where += "languageCode = ?"; args += it }
-    if (freeOnly) where += "admissionType = 'free'"
     (range ?: window?.range(now, zone))?.let { (from, to) ->
         where += "startAt IS NOT NULL AND startAt < ? AND COALESCE(endAt, startAt) >= ?"
         args += to; args += from
@@ -96,16 +99,12 @@ fun DiscoverFilter.toSql(now: Instant, zone: ZoneId, columns: String = "*"): Sim
         where += "searchText LIKE ? ESCAPE '\\'"
         args += "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     }
-    val order = when (sort) {
-        // By the real event date: events running now count as "now" (they come first, the one ending
-        // soonest first), then the others by start; undated listings last. Never by import time.
-        SortOrder.UPCOMING -> {
-            args += nowMs
-            "CASE WHEN startAt IS NULL THEN 1 ELSE 0 END, MAX(COALESCE(startAt, 0), ?), " +
-                "COALESCE(startAt, 0), COALESCE(endAt, startAt, 0), createdAt DESC"
-        }
-        SortOrder.NEWEST -> "createdAt DESC"
-    }
+    // By the real event date, never by import time: from today on, the nearest first; then undated
+    // listings; then those with an earlier start that still run, the most recent first.
+    val today = now.atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+    args += today; args += today
+    val order = "CASE WHEN startAt IS NULL THEN 1 WHEN startAt >= ? THEN 0 ELSE 2 END, " +
+        "CASE WHEN startAt >= ? THEN startAt ELSE -startAt END, COALESCE(endAt, startAt, 0), createdAt DESC"
     val sql = "SELECT $columns FROM listings WHERE " + where.joinToString(" AND ") + " ORDER BY $order LIMIT $limit"
     return SimpleSQLiteQuery(sql, args.toTypedArray())
 }

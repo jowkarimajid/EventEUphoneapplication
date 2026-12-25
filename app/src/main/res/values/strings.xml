@@ -10,11 +10,12 @@
     <string name="chip_all">All</string>
     <string name="chip_today">Today</string>
     <string name="chip_weekend">This weekend</string>
-    <string name="chip_free">Free admission</string>
+    <string name="chip_this_month">This month</string>
+    <string name="chip_this_season">This season</string>
+    <string name="chip_this_year">This year</string>
     <string name="chip_gatherings">Gatherings</string>
     <string name="chip_announcements">Announcements</string>
     <string name="section_upcoming">Upcoming</string>
-    <string name="section_latest">Latest</string>
     <string name="choose_location">Choose country and city</string>
     <string name="all_countries">All countries</string>
     <string name="reset_discovery">Reset</string>
