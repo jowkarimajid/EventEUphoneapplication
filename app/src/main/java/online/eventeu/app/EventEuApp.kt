@@ -18,6 +18,7 @@ import okhttp3.OkHttpClient
 import online.eventeu.app.ads.AdsConsent
 import online.eventeu.app.ads.AppOpenAds
 import online.eventeu.app.ads.InterstitialAds
+import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.AuthRepository
 import online.eventeu.app.data.ListingRepository
 import online.eventeu.app.data.ReferenceRepository
@@ -73,7 +74,7 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
 
     suspend fun changeScope(country: CountryDto?, city: CityDto?) {
         if (country == null) {
-            settings.setScope("*", "All", null, null)
+            settings.setScope(AppSettings.ALL_COUNTRIES, "All", null, null)
             return
         }
         syncEngine.setScope(country.code, city?.id)

@@ -65,18 +65,15 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
             // Any language may be used; default to the language the user reads the app in.
             val lang = Languages.current()
             _ui.update {
+                val d = it.draft
                 it.copy(
                     meta = meta, categories = cats, countries = countries, loading = false,
-                    draft = it.draft.copy(
-                        languageCode = lang,
-                        countryCode = s.country.orEmpty(),
-                        countryName = s.countryName.orEmpty(),
-                        cityId = s.cityId.orEmpty(),
-                        cityName = s.cityName.orEmpty(),
-                    ),
+                    // A listing opened for editing may have arrived first; it keeps its own place and language.
+                    draft = if (d.editingId == null) Draft.new(s, lang)
+                    else d.copy(categoryIsOther = cats.any { c -> c.id == d.categoryId && c.isOther }),
                 )
             }
-            s.country?.let { loadCities(it) }
+            if (_ui.value.draft.editingId == null) s.countryCode?.let { loadCities(it) }
         }
     }
 

@@ -69,6 +69,17 @@ fun typeText(type: String) = stringResource(listingTypeLabel(type))
 
 /** Localised name of a category in the UI language, falling back to the canonical English name. */
 fun CategoryDto.localName(locale: Locale = Locale.getDefault()): String = translations[locale.language] ?: name
+
+/** Symbol in the category strip, by the backend's fixed category ID (slugs and names can be edited). */
+fun CategoryDto.symbol(): String = when (id) {
+    "music_concerts" -> "♫"
+    "art_exhibitions" -> "✦"
+    "cinema_film_media" -> "▣"
+    "theatre_performing_arts" -> "◈"
+    "festivals_celebrations" -> "✺"
+    else -> name.take(1).uppercase()
+}
+
 fun CountryDto.localName(locale: Locale = Locale.getDefault()): String = localizedNames[locale.language] ?: name
 
 /**

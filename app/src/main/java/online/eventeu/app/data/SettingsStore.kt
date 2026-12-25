@@ -24,7 +24,15 @@ data class AppSettings(
     val darkMode: String = "system",
     /** First-run language selection is shown once; legacy installs with a saved scope skip it. */
     val onboardingComplete: Boolean = true,
-)
+) {
+    /** The chosen country's ISO code; null for "all countries" and before a choice was made. */
+    val countryCode: String? get() = country?.takeUnless { it == ALL_COUNTRIES || it.isBlank() }
+
+    companion object {
+        /** Stored in [country] for "all countries". Never a country code the backend knows. */
+        const val ALL_COUNTRIES = "*"
+    }
+}
 
 class SettingsStore(private val context: Context) {
     private object Keys {

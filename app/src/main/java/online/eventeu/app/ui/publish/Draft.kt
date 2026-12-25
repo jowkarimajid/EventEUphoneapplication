@@ -1,5 +1,6 @@
 package online.eventeu.app.ui.publish
 
+import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.api.ListingInputDto
 import online.eventeu.app.data.db.parseTime
@@ -177,6 +178,18 @@ data class Draft(
     )
 
     companion object {
+        /** An empty draft for the place the user browses. "All countries" is not a place to publish in. */
+        fun new(settings: AppSettings, languageCode: String): Draft {
+            val country = settings.countryCode ?: return Draft(languageCode = languageCode)
+            return Draft(
+                languageCode = languageCode,
+                countryCode = country,
+                countryName = settings.countryName.orEmpty(),
+                cityId = settings.cityId.orEmpty(),
+                cityName = settings.cityName.orEmpty(),
+            )
+        }
+
         /** Loads one of the publisher's own listings for editing. */
         fun from(l: ListingDto, imageUrl: String?): Draft {
             val zone = runCatching { ZoneId.of(l.timezone) }.getOrDefault(ZoneId.systemDefault())
