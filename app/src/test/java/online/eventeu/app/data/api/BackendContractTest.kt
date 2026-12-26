@@ -171,7 +171,7 @@ class BackendContractTest {
         api.deleteListing(saved.id)
         assertTrue(saved.id in api.changes("CY", cursor).deletedIds)
         assertTrue(api.changes("CY", Long.MAX_VALUE).resyncRequired)
-        api.deleteAccount()
+        api.deleteAccount(LeavingFeedbackDto("no_answer"))
     }
 
     @Test
@@ -221,7 +221,7 @@ class BackendContractTest {
         api.deleteListing(mine.id)
         engine.sync("CY")
         assertTrue(mine.id !in db.listings().syncedIds("CY"))
-        api.deleteAccount()
+        api.deleteAccount(LeavingFeedbackDto("no_answer"))
         db.close()
         assertTrue(dir.deleteRecursively())
     }
@@ -254,7 +254,7 @@ class BackendContractTest {
 
         api.deleteListing(mine.id)
         assertEquals(404, failure { api.listing(mine.id) }.status)
-        api.deleteAccount()
+        api.deleteAccount(LeavingFeedbackDto("no_answer"))
     }
 
     @Test
@@ -263,7 +263,7 @@ class BackendContractTest {
         val e = failure { api.createListing(draft().copy(countryCode = "*").toInput()) }
         assertTrue(e.isValidation)
         assertEquals(Step.PLACE, DraftValidator.stepOf(e.fields.keys.first()))
-        api.deleteAccount()
+        api.deleteAccount(LeavingFeedbackDto("no_answer"))
     }
 
     @Test

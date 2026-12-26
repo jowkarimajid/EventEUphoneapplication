@@ -85,14 +85,6 @@ class SettingsStore(private val context: Context) {
         context.dataStore.edit { it[Keys.darkMode] = id }
     }
 
-    /** Persist the palette and brightness preference atomically after the appearance editor is saved. */
-    suspend fun setAppearance(colorThemeId: String, darkModeId: String) {
-        context.dataStore.edit {
-            it[Keys.colorTheme] = colorThemeId
-            it[Keys.darkMode] = darkModeId
-        }
-    }
-
     suspend fun setOnboardingComplete() {
         context.dataStore.edit { it[Keys.onboardingComplete] = true }
     }

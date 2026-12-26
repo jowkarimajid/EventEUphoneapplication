@@ -61,6 +61,16 @@ class EventEuApiTest {
     }
 
     @Test
+    fun `deleting the account sends why the person leaves`() = runTest {
+        respond(204, "")
+        api.deleteAccount(LeavingFeedbackDto("missing_events", "More concerts"))
+        val req = server.takeRequest()
+        assertEquals("DELETE", req.method)
+        assertEquals("/api/v1/users/me", req.requestUrl!!.encodedPath)
+        assertEquals("""{"reason":"missing_events","suggestion":"More concerts"}""", req.body.readUtf8())
+    }
+
+    @Test
     fun `text queries use the search endpoint`() = runTest {
         respond(200, """{"data":{"items":[]}}""")
         api.listings(ListingQuery(q = "jazz"))
