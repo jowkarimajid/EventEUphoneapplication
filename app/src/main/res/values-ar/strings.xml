@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">سجّل الدخول لنشر الإعلانات وإدارتها. التصفح لا يحتاج إلى حساب.</string>
     <string name="sign_in_privacy_note">يبقى بريدك الإلكتروني خاصًا. تُظهر الإعلانات الاسم العام الذي تختاره فقط.</string>
     <string name="sign_in_failed">تعذّر تسجيل الدخول.</string>
+    <string name="sign_in_not_completed">لم يكتمل تسجيل الدخول. إذا لم تغلق نافذة Google بنفسك، فأرسل إلينا الرسالة أدناه.</string>
+    <string name="sign_in_no_answer">لم تفتح Google نافذة تسجيل الدخول. حدّث خدمات Google Play وتحقق من الاتصال ثم حاول مجددًا.</string>
     <string name="signed_in_as">مسجّل الدخول باسم %1$s (خاص)</string>
     <string name="public_profile">الملف العام للناشر</string>
     <string name="public_profile_hint">يظهر هذا الاسم على إعلاناتك. يمكن أن يكون شخصًا أو شركة أو منظمة أو مجتمعًا.</string>

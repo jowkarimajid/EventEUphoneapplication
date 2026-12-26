@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">Inicia sesión para publicar y gestionar anuncios. Para explorar no necesitas cuenta.</string>
     <string name="sign_in_privacy_note">Tu correo es privado. Los anuncios solo muestran el nombre público que elijas.</string>
     <string name="sign_in_failed">No se pudo iniciar sesión.</string>
+    <string name="sign_in_not_completed">No se completó el inicio de sesión. Si no cerraste tú la ventana de Google, envíanos el mensaje de abajo.</string>
+    <string name="sign_in_no_answer">Google no abrió su ventana de inicio de sesión. Actualiza los Servicios de Google Play, comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="signed_in_as">Sesión iniciada como %1$s (privado)</string>
     <string name="public_profile">Perfil público de editor</string>
     <string name="public_profile_hint">Este nombre aparece en tus anuncios. Puede ser una persona, empresa, organización o comunidad.</string>

@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">İlan yayınlamak ve yönetmek için giriş yapın. Göz atmak için hesap gerekmez.</string>
     <string name="sign_in_privacy_note">E-postanız gizli kalır. İlanlarda yalnızca seçtiğiniz herkese açık ad görünür.</string>
     <string name="sign_in_failed">Giriş yapılamadı.</string>
+    <string name="sign_in_not_completed">Giriş tamamlanmadı. Google penceresini siz kapatmadıysanız lütfen aşağıdaki mesajı bize gönderin.</string>
+    <string name="sign_in_no_answer">Google giriş penceresini açmadı. Google Play Hizmetleri’ni güncelleyin, bağlantınızı kontrol edin ve tekrar deneyin.</string>
     <string name="signed_in_as">%1$s olarak giriş yapıldı (gizli)</string>
     <string name="public_profile">Herkese açık yayıncı profili</string>
     <string name="public_profile_hint">Bu ad ilanlarınızda görünür. Bir kişi, şirket, kuruluş veya topluluk olabilir.</string>

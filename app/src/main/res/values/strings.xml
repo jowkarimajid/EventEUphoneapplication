@@ -175,6 +175,8 @@
     <string name="sign_in_benefits">Sign in to publish and manage listings. Browsing never needs an account.</string>
     <string name="sign_in_privacy_note">Your email stays private. Listings show only the public name you choose.</string>
     <string name="sign_in_failed">Sign-in failed.</string>
+    <string name="sign_in_not_completed">Sign-in was not completed. If you did not close the Google window yourself, please send us the message below.</string>
+    <string name="sign_in_no_answer">Google did not open its sign-in window. Update Google Play services, check your connection and try again.</string>
     <string name="signed_in_as">Signed in as %1$s (private)</string>
     <string name="public_profile">Public publisher profile</string>
     <string name="public_profile_hint">This name appears on your listings. It can be a person, company, organization or community.</string>

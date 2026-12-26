@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">فہرستیں شائع کرنے اور سنبھالنے کے لیے سائن ان کریں۔ دیکھنے کے لیے اکاؤنٹ کی ضرورت نہیں۔</string>
     <string name="sign_in_privacy_note">آپ کا ای میل نجی رہتا ہے۔ فہرستوں پر صرف آپ کا منتخب کردہ عوامی نام نظر آتا ہے۔</string>
     <string name="sign_in_failed">سائن ان نہیں ہو سکا۔</string>
+    <string name="sign_in_not_completed">سائن ان مکمل نہیں ہوا۔ اگر آپ نے گوگل کی ونڈو خود بند نہیں کی تو نیچے دیا گیا پیغام ہمیں بھیجیں۔</string>
+    <string name="sign_in_no_answer">گوگل نے سائن ان ونڈو نہیں کھولی۔ Google Play services اپ ڈیٹ کریں، کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="signed_in_as">%1$s کے طور پر سائن ان (نجی)</string>
     <string name="public_profile">عوامی شائع کنندہ پروفائل</string>
     <string name="public_profile_hint">یہ نام آپ کی فہرستوں پر نظر آتا ہے۔ یہ کوئی شخص، کمپنی، تنظیم یا کمیونٹی ہو سکتی ہے۔</string>

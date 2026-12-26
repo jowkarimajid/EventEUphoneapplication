@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">Войдите, чтобы публиковать объявления и управлять ими. Для просмотра аккаунт не нужен.</string>
     <string name="sign_in_privacy_note">Ваш email остаётся скрытым. В объявлениях виден только выбранный вами публичный псевдоним.</string>
     <string name="sign_in_failed">Не удалось войти.</string>
+    <string name="sign_in_not_completed">Вход не завершён. Если вы не закрывали окно Google сами, отправьте нам сообщение ниже.</string>
+    <string name="sign_in_no_answer">Google не открыл окно входа. Обновите сервисы Google Play, проверьте подключение и попробуйте ещё раз.</string>
     <string name="signed_in_as">Вы вошли как %1$s (скрыто)</string>
     <string name="public_profile">Публичный профиль автора</string>
     <string name="public_profile_hint">Это имя отображается в ваших объявлениях. Это может быть человек, компания, организация или сообщество.</string>

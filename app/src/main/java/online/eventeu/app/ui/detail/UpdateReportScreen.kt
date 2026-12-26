@@ -64,7 +64,7 @@ import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
 import online.eventeu.app.ads.findActivity
-import online.eventeu.app.data.SignInCancelled
+import online.eventeu.app.ui.account.signInErrorText
 
 private data class ChangeTypeOption(val value: String, val label: String)
 
@@ -165,18 +165,19 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(
-                            enabled = !authBusy && activity != null,
+                            enabled = !authBusy,
                             onClick = {
-                                val signInActivity = activity ?: return@Button
+                                val signInActivity = activity ?: run {
+                                    authFailure = signInErrorText(context, null)
+                                    return@Button
+                                }
                                 authBusy = true
                                 authFailure = null
                                 scope.launch {
                                     try {
-                                        c.auth.signIn(signInActivity).onFailure { error ->
-                                            if (error !is SignInCancelled) authFailure = error.message ?: "Google sign-in failed"
-                                        }
+                                        c.auth.signIn(signInActivity).onFailure { authFailure = signInErrorText(context, it) }
                                     } catch (error: Exception) {
-                                        authFailure = error.message ?: "Google sign-in failed"
+                                        authFailure = signInErrorText(context, error)
                                     } finally {
                                         authBusy = false
                                     }

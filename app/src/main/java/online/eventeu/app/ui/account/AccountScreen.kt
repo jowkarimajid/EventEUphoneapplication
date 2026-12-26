@@ -43,7 +43,6 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ads.findActivity
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
-import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.api.ProfileInputDto
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
@@ -65,7 +64,6 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val failed = stringResource(R.string.sign_in_failed)
     val invalidProfileName = stringResource(R.string.error_display_name)
     val invalidProfileUrl = stringResource(R.string.error_url)
     Column(
@@ -89,21 +87,22 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
                     subtitle = stringResource(R.string.sign_in_privacy_note),
                 )
                 Button(
-                    enabled = !busy && activity != null,
+                    enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        val signInActivity = activity ?: return@Button
+                        val signInActivity = activity ?: run {
+                            error = signInErrorText(ctx, null)
+                            return@Button
+                        }
                         busy = true
                         error = null
                         scope.launch {
                             try {
-                                c.auth.signIn(signInActivity).onFailure {
-                                    if (it !is SignInCancelled) error = failed + "\n" + (it.message ?: "")
-                                }
+                                c.auth.signIn(signInActivity).onFailure { error = signInErrorText(ctx, it) }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                error = failed + "\n" + (e.message ?: "")
+                                error = signInErrorText(ctx, e)
                             } finally {
                                 busy = false
                             }
@@ -148,7 +147,6 @@ fun AccountScreen(
     var signInError by remember { mutableStateOf<String?>(null) }
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
-    val failed = stringResource(R.string.sign_in_failed)
     val invalidProfileName = stringResource(R.string.error_display_name)
     val invalidProfileUrl = stringResource(R.string.error_url)
     val currentLanguage = Languages.normalize(AppCompatDelegate.getApplicationLocales().toLanguageTags())
@@ -212,20 +210,18 @@ fun AccountScreen(
             signInError = signInError,
             onContinueWithGoogle = {
                 val signInActivity = activity
-                if (signInActivity != null && !signInBusy) {
+                if (signInActivity == null) {
+                    signInError = signInErrorText(ctx, null)
+                } else if (!signInBusy) {
                     signInBusy = true
                     signInError = null
                     scope.launch {
                         try {
-                            c.auth.signIn(signInActivity).onFailure { error ->
-                                if (error !is SignInCancelled) {
-                                    signInError = failed + "\n" + (error.message ?: "")
-                                }
-                            }
+                            c.auth.signIn(signInActivity).onFailure { signInError = signInErrorText(ctx, it) }
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
-                            signInError = failed + "\n" + (error.message ?: "")
+                            signInError = signInErrorText(ctx, error)
                         } finally {
                             signInBusy = false
                         }

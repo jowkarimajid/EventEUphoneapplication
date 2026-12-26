@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">Connectez-vous pour publier et gérer des annonces. Aucun compte n’est nécessaire pour parcourir.</string>
     <string name="sign_in_privacy_note">Votre e-mail reste privé. Les annonces n’affichent que le nom public que vous choisissez.</string>
     <string name="sign_in_failed">Échec de la connexion.</string>
+    <string name="sign_in_not_completed">La connexion n’a pas abouti. Si vous n’avez pas fermé vous-même la fenêtre Google, envoyez-nous le message ci-dessous.</string>
+    <string name="sign_in_no_answer">Google n’a pas ouvert sa fenêtre de connexion. Mettez à jour les services Google Play, vérifiez votre connexion et réessayez.</string>
     <string name="signed_in_as">Connecté en tant que %1$s (privé)</string>
     <string name="public_profile">Profil public d’éditeur</string>
     <string name="public_profile_hint">Ce nom apparaît sur vos annonces. Il peut s’agir d’une personne, d’une entreprise, d’une organisation ou d’une communauté.</string>

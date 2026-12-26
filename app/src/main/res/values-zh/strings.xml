@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">登录后可发布和管理信息。浏览无需账户。</string>
     <string name="sign_in_privacy_note">您的电子邮件保持私密。信息中只显示您选择的公开名称。</string>
     <string name="sign_in_failed">登录失败。</string>
+    <string name="sign_in_not_completed">登录未完成。如果不是您自己关闭了 Google 窗口，请把下面的信息发给我们。</string>
+    <string name="sign_in_no_answer">Google 没有打开登录窗口。请更新 Google Play 服务，检查网络连接后重试。</string>
     <string name="signed_in_as">已登录：%1$s（私密）</string>
     <string name="public_profile">公开发布者资料</string>
     <string name="public_profile_hint">此名称会显示在您的信息中，可以是个人、公司、组织或社区。</string>
