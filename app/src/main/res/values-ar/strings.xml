@@ -3,6 +3,7 @@
     <string name="nav_discover">استكشاف</string>
     <string name="nav_map">الخريطة</string>
     <string name="nav_publish">نشر</string>
+    <string name="nav_share_events">نشر</string>
     <string name="nav_my_listings">إعلاناتي</string>
     <string name="nav_account">الحساب</string>
     <string name="discover_search_hint">ابحث عن فعاليات ومدن وفئات</string>

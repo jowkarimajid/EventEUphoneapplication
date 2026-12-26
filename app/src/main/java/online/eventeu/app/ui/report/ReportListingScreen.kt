@@ -23,15 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.VolunteerActivism
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +43,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.RadioButton
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ApiException
@@ -124,7 +125,7 @@ fun ReportListingScreen(
 
             AnimatedVisibility(isSubmitted) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth(),
@@ -141,7 +142,7 @@ fun ReportListingScreen(
 
             AnimatedVisibility(isAlreadyReported && !isSubmitted) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth(),
@@ -159,9 +160,9 @@ fun ReportListingScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Select a reason", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column {
@@ -190,15 +191,15 @@ fun ReportListingScreen(
                             placeholder = { Text("Provide any helpful context for moderators...") },
                             minLines = 3,
                             maxLines = 5,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

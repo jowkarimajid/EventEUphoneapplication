@@ -6,8 +6,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import online.eventeu.app.data.api.BootstrapPageDto
@@ -43,7 +44,8 @@ class SyncManagerTest {
 
     @After
     fun tearDown() {
-        scope.cancel()
+        // Wait for the last query: one that outlives the database fails the next Compose test.
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
         db.close()
     }
 

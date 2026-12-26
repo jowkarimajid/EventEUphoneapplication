@@ -3,6 +3,7 @@
     <string name="nav_discover">Обзор</string>
     <string name="nav_map">Карта</string>
     <string name="nav_publish">Опубликовать</string>
+    <string name="nav_share_events">Опубликовать</string>
     <string name="nav_my_listings">Мои объявления</string>
     <string name="nav_account">Аккаунт</string>
     <string name="discover_search_hint">Поиск событий, городов, категорий</string>

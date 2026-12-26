@@ -21,18 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +43,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.SegmentedControl
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
@@ -107,7 +106,7 @@ fun AppearanceThemesScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Account")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back to Account")
                     }
                     Text(
                         "Appearance & Themes",
@@ -143,12 +142,11 @@ fun AppearanceThemesScreen(
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = preview.background,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 2.dp,
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = preview.surface,
                         border = BorderStroke(1.dp, preview.outlineVariant.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -186,26 +184,13 @@ fun AppearanceThemesScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("Brightness mode", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val modes = listOf(DarkMode.LIGHT, DarkMode.DARK, DarkMode.SYSTEM)
-                    modes.forEachIndexed { index, mode ->
-                        SegmentedButton(
-                            selected = selectedMode == mode,
-                            onClick = { selectedMode = mode },
-                            shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                            enabled = !saving,
-                        ) {
-                            Text(
-                                when (mode) {
-                                    DarkMode.LIGHT -> "Light"
-                                    DarkMode.DARK -> "Dark"
-                                    DarkMode.SYSTEM -> "System"
-                                },
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
+                val modes = listOf(DarkMode.LIGHT, DarkMode.DARK, DarkMode.SYSTEM)
+                SegmentedControl(
+                    options = listOf("Light", "Dark", "System"),
+                    selectedIndex = modes.indexOf(selectedMode),
+                    onSelect = { selectedMode = modes[it] },
+                    enabled = !saving,
+                )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -216,12 +201,12 @@ fun AppearanceThemesScreen(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(20.dp))
                                 .clickable(enabled = !saving) { selectedTheme = choice.theme },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(
-                                if (selected) 2.dp else 1.dp,
+                                if (selected) 2.dp else Hairline,
                                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                             ),
                         ) {

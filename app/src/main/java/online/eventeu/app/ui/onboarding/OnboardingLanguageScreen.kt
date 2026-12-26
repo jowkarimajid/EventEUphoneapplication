@@ -25,12 +25,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -59,6 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.OutlinedTextField
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
@@ -160,10 +161,9 @@ fun OnboardingLanguageScreen(onContinue: () -> Unit) {
 
                 Surface(
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 2.dp,
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         if (showSystemDefault) {
@@ -221,7 +221,6 @@ fun OnboardingLanguageScreen(onContinue: () -> Unit) {
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.onboarding_continue),
@@ -287,7 +286,7 @@ private fun LanguageHeader() {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Text(
                     text = "Step 1",

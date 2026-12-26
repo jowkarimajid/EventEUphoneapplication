@@ -18,11 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +36,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import online.eventeu.app.ui.apple.Card
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.OutlinedButton
 import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
 
@@ -118,7 +119,7 @@ fun ListingCard(item: ListingEntity, onClick: () -> Unit, modifier: Modifier = M
             containerColor = if (item.imageUrl == null && item.isAdminPublished) MaterialTheme.colorScheme.surfaceContainerLow
             else MaterialTheme.colorScheme.surface,
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         val url = item.imageUrl
@@ -265,7 +266,7 @@ fun MessageState(
 @Composable
 fun OfflineBanner(modifier: Modifier = Modifier) {
     val label = stringResource(R.string.offline_banner)
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
+    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer, modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.CloudOff, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))

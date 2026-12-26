@@ -12,15 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +37,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Card
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
@@ -268,7 +269,7 @@ fun MapScreen(
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = androidx.compose.foundation.BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -357,7 +358,7 @@ fun MapScreen(
                 modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = androidx.compose.foundation.BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 shadowElevation = 4.dp,
             ) {
                 Icon(

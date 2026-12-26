@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -27,6 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.CircularProgressIndicator
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
@@ -234,7 +242,7 @@ fun CompleteAddressScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to Account")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBackIos, contentDescription = "Back to Account")
                     }
                     Text(
                         "Complete Address",
@@ -265,9 +273,9 @@ fun CompleteAddressScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Private account address", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -285,13 +293,13 @@ fun CompleteAddressScreen(
                     OutlinedTextField(
                         countrySearch, { countrySearch = it; countrySuggestionsOpen = true },
                         placeholder = { Text("Search ${countries.size} European countries…") },
-                        singleLine = true, shape = RoundedCornerShape(10.dp),
+                        singleLine = true, shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (countrySuggestionsOpen && countrySearch.trim().isNotEmpty()) Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth().heightIn(max = 168.dp),
                     ) {
                         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -346,7 +354,7 @@ fun CompleteAddressScreen(
                             OutlinedTextField(
                                 newCity, { newCity = it },
                                 placeholder = { Text("Enter city name…") },
-                                singleLine = true, shape = RoundedCornerShape(10.dp),
+                                singleLine = true, shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f),
                             )
                             Button(
@@ -375,18 +383,18 @@ fun CompleteAddressScreen(
                                         addingCity = false
                                     }
                                 },
-                            ) { if (addingCity) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text("Add") }
+                            ) { if (addingCity) CircularProgressIndicator(Modifier.size(16.dp)) else Text("Add") }
                         }
                     }
                     OutlinedTextField(
                         citySearch, { citySearch = it; citySuggestionsOpen = true },
                         placeholder = { Text("Search city…") }, singleLine = true,
-                        shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
                     )
                     if (citySuggestionsOpen && citySearch.trim().isNotEmpty()) Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp),
                     ) {
                         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -429,7 +437,7 @@ fun CompleteAddressScreen(
                             OutlinedTextField(
                                 streetType, {}, readOnly = true, singleLine = true,
                                 trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = "Choose street type") },
-                                shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().clickable { streetExpanded = true },
+                                shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().clickable { streetExpanded = true },
                             )
                             DropdownMenu(expanded = streetExpanded, onDismissRequest = { streetExpanded = false }) {
                                 listOf("Street", "Road", "Avenue", "Square", "Platz", "Alley", "Lane", "Boulevard", "Other").forEach { option ->
@@ -597,7 +605,7 @@ fun CompleteAddressScreen(
                     enabled = session != null && !loadingContact && !savingContact && contactError == null,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (savingContact) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    if (savingContact) CircularProgressIndicator(Modifier.size(18.dp))
                     else Text("Save private address & contact details")
                 }
             }
@@ -614,10 +622,9 @@ private fun AddressSection(
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 2.dp,
+        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(12.dp)) {
@@ -670,7 +677,7 @@ private fun AddressField(
             minLines = minLines,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             textStyle = if (mono) MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace) else MaterialTheme.typography.bodyMedium,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth(),
         )
     }

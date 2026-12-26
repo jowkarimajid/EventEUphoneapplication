@@ -19,18 +19,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +43,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.LocalTabBarInset
+import online.eventeu.app.ui.apple.AlertDialog
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
@@ -164,7 +166,7 @@ fun MyListingsScreen(
                 current != null -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 16.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp + LocalTabBarInset.current),
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                     ) {
                         items(current, key = { waiting[it]?.id ?: it.id }) { listing ->
@@ -249,7 +251,6 @@ fun MyListingsScreen(
                     onClick = { pendingDelete = null },
                 ) { Text(stringResource(R.string.cancel)) }
             },
-            shape = RoundedCornerShape(20.dp),
             containerColor = MaterialTheme.colorScheme.surface,
         )
     }
@@ -309,7 +310,7 @@ private fun MyListingPost(
                 shape = CircleShape,
                 color = if (listing.admissionType == "paid") MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -349,7 +350,7 @@ private fun MyListingPost(
                     shape = CircleShape,
                     color = if (listing.admissionType == "free") MaterialTheme.colorScheme.tertiaryContainer
                     else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Text(
                         text = admission,
@@ -376,11 +377,11 @@ private fun MyListingPost(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable(onClick = onOpen),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 tonalElevation = 1.dp,
             ) {
                 Column(

@@ -3,6 +3,7 @@
     <string name="nav_discover">دریافت کریں</string>
     <string name="nav_map">نقشہ</string>
     <string name="nav_publish">شائع کریں</string>
+    <string name="nav_share_events">شائع کریں</string>
     <string name="nav_my_listings">میری فہرستیں</string>
     <string name="nav_account">اکاؤنٹ</string>
     <string name="discover_search_hint">تقریبات، شہر، زمرے تلاش کریں</string>

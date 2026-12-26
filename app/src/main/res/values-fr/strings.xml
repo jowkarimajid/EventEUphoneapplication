@@ -3,6 +3,7 @@
     <string name="nav_discover">Découvrir</string>
     <string name="nav_map">Carte</string>
     <string name="nav_publish">Publier</string>
+    <string name="nav_share_events">Publier</string>
     <string name="nav_my_listings">Mes annonces</string>
     <string name="nav_account">Compte</string>
     <string name="discover_search_hint">Rechercher des événements, villes, catégories</string>

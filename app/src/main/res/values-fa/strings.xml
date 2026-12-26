@@ -3,6 +3,7 @@
     <string name="nav_discover">کشف</string>
     <string name="nav_map">نقشه</string>
     <string name="nav_publish">انتشار</string>
+    <string name="nav_share_events">انتشار</string>
     <string name="nav_my_listings">آگهی‌های من</string>
     <string name="nav_account">حساب</string>
     <string name="discover_search_hint">جست‌وجوی رویداد، شهر، دسته</string>

@@ -35,28 +35,19 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,9 +65,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.AssistChip
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.FilterChip
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
+import online.eventeu.app.ui.apple.TopAppBar
+import online.eventeu.app.ui.apple.searchFieldColors
+import online.eventeu.app.ui.LocalTabBarInset
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.BuildConfig
@@ -165,14 +169,13 @@ fun DiscoverScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = 24.dp + LocalTabBarInset.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 stickyHeader(key = "discover-sticky-header") {
                     Surface(
                         color = MaterialTheme.colorScheme.background,
                         modifier = Modifier.fillMaxWidth(),
-                        shadowElevation = 2.dp,
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -185,7 +188,7 @@ fun DiscoverScreen(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                     Box(
-                                        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary),
+                                        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text("E", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
@@ -240,8 +243,9 @@ fun DiscoverScreen(
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     shape = CircleShape,
+                                    colors = searchFieldColors(),
                                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                                    placeholder = { Text(stringResource(R.string.discover_search_hint)) },
+                                    placeholder = { Text(stringResource(R.string.discover_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 )
                                 TextButton(onClick = vm::resetDiscovery) {
                                     Text(stringResource(R.string.reset_discovery))
@@ -312,7 +316,7 @@ fun DiscoverScreen(
                         Surface(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.errorContainer,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                         ) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -422,7 +426,7 @@ private fun CategoryStoryStrip(
                     Modifier.size(58.dp)
                         .clip(CircleShape)
                         .border(
-                            if (selected) 2.dp else 1.dp,
+                            if (selected) 2.dp else Hairline,
                             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                             CircleShape,
                         )
@@ -461,8 +465,8 @@ private fun StateInspectorCard(
     Surface(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
             Row(
@@ -493,12 +497,12 @@ private fun StateInspectorCard(
 private fun DiscoverLoadingCard() {
     Surface(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
             Box(Modifier.fillMaxWidth(.65f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
             Box(Modifier.fillMaxWidth(.9f).height(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
             Box(Modifier.fillMaxWidth(.45f).height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
@@ -531,7 +535,7 @@ private fun DiscoverFeaturedCarousel(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
                         Modifier.fillMaxWidth().height(220.dp).padding(24.dp),
@@ -633,7 +637,7 @@ private fun DiscoverFiltersDialog(
                         title = { Text(stringResource(R.string.search_filters_title)) },
                         navigationIcon = {
                             IconButton(onClick = onDismiss) {
-                                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                                Icon(Icons.AutoMirrored.Outlined.ArrowBackIos, contentDescription = stringResource(R.string.back))
                             }
                         },
                     )

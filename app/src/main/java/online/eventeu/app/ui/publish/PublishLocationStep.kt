@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
@@ -24,6 +24,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.CircularProgressIndicator
+import online.eventeu.app.ui.apple.FilterChip
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
@@ -100,7 +109,7 @@ fun PublishLocationStep(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(onClick = vm::back, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.publish_back_to_step_three))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = stringResource(R.string.publish_back_to_step_three))
                         }
                         Text(
                             stringResource(R.string.publish_step_progress, 4, Step.entries.size),
@@ -125,7 +134,7 @@ fun PublishLocationStep(
             }
         },
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+            Surface(color = MaterialTheme.colorScheme.surface) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
@@ -160,14 +169,14 @@ fun PublishLocationStep(
                     onValueChange = { countryQuery = it; countrySuggestionsOpen = true },
                     placeholder = { Text(stringResource(R.string.publish_country_search_hint)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (countrySuggestionsOpen && countryQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 180.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     when {
                         ui.countries.isEmpty() -> Text(stringResource(R.string.publish_no_countries), Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -224,7 +233,7 @@ fun PublishLocationStep(
                             onValueChange = { newCityName = it },
                             placeholder = { Text(stringResource(R.string.publish_add_city_name_hint)) },
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                             supportingText = { Text(stringResource(R.string.publish_shared_city_note)) },
                         )
@@ -234,7 +243,7 @@ fun PublishLocationStep(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (ui.addingCity) {
-                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                             }
                             Text(stringResource(R.string.publish_add_city_to_shared))
@@ -251,14 +260,14 @@ fun PublishLocationStep(
                     placeholder = { Text(stringResource(R.string.publish_city_search_hint)) },
                     enabled = selectedCountry != null && pendingCountry?.code == selectedCountry.code,
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (citySuggestionsOpen && cityQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 170.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     when {
                         ui.cities.isEmpty() -> Text(stringResource(R.string.publish_no_cities), Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -571,7 +580,7 @@ private fun PublishLocationField(
             singleLine = singleLine,
             minLines = if (singleLine) 1 else 3,
             maxLines = if (singleLine) 1 else 5,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth(),
             isError = error != null,
         )

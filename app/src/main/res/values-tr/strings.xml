@@ -3,6 +3,7 @@
     <string name="nav_discover">Keşfet</string>
     <string name="nav_map">Harita</string>
     <string name="nav_publish">Yayınla</string>
+    <string name="nav_share_events">Yayınla</string>
     <string name="nav_my_listings">İlanlarım</string>
     <string name="nav_account">Hesap</string>
     <string name="discover_search_hint">Etkinlik, şehir, kategori ara</string>

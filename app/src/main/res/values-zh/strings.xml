@@ -3,6 +3,7 @@
     <string name="nav_discover">发现</string>
     <string name="nav_map">地图</string>
     <string name="nav_publish">发布</string>
+    <string name="nav_share_events">发布</string>
     <string name="nav_my_listings">我的发布</string>
     <string name="nav_account">账户</string>
     <string name="discover_search_hint">搜索活动、城市、分类</string>
