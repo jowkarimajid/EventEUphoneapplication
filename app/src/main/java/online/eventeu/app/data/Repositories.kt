@@ -14,6 +14,7 @@ import online.eventeu.app.data.api.CategoryDto
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.EventEuApi
+import online.eventeu.app.data.api.LeavingFeedbackDto
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.MetaDto
@@ -279,9 +280,9 @@ class AuthRepository(
     suspend fun updatePrivateContact(input: PrivateContactInputDto): PrivateContactDto =
         api.updatePrivateContact(input)
 
-    suspend fun deleteAccount(context: Context) {
+    suspend fun deleteAccount(context: Context, feedback: LeavingFeedbackDto) {
         val userId = store.current?.userId
-        api.deleteAccount()
+        api.deleteAccount(feedback)
         userId?.let { id -> resultOf { forgetUser(id) } }
         store.clear()
         GoogleSignInClient("").clear(context)

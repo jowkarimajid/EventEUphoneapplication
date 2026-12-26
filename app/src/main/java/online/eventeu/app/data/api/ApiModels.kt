@@ -461,5 +461,9 @@ data class NonceDto(val nonce: String, @SerialName("expires_in") val expiresIn: 
 @Serializable
 data class GoogleLoginInput(@SerialName("id_token") val idToken: String, val nonce: String)
 
+/** Why somebody deletes their account; the server keeps it without their name and email. */
+@Serializable
+data class LeavingFeedbackDto(val reason: String, val suggestion: String = "")
+
 @Serializable
 data class RefreshInput(@SerialName("refresh_token") val refreshToken: String)

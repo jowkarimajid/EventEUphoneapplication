@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
@@ -31,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,28 +38,49 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import online.eventeu.app.data.api.LeavingFeedbackDto
 import online.eventeu.app.ui.apple.Button
 import online.eventeu.app.ui.apple.Checkbox
 import online.eventeu.app.ui.apple.Hairline
 import online.eventeu.app.ui.apple.HorizontalDivider
 import online.eventeu.app.ui.apple.OutlinedButton
-import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.BannerAd
 
 @Composable
 fun DeleteAccountScreen(
     onBack: () -> Unit,
-    onConfirmDelete: suspend () -> Result<Unit>,
+    onConfirmDelete: suspend (LeavingFeedbackDto) -> Result<Unit>,
     onGoToDiscover: () -> Unit,
     adsAllowed: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var confirmed by remember { mutableStateOf(false) }
     var isDeleting by remember { mutableStateOf(false) }
-    var isDeleted by remember { mutableStateOf(false) }
+    var isDeleted by rememberSaveable { mutableStateOf(false) }
+    var askWhy by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    if (askWhy) {
+        LeavingDialog(
+            onKeepAccount = { askWhy = false },
+            onDelete = { feedback ->
+                askWhy = false
+                isDeleting = true
+                scope.launch {
+                    try {
+                        onConfirmDelete(feedback).fold(
+                            onSuccess = { isDeleted = true },
+                            onFailure = { error = it.message ?: "Account deletion failed. Please try again." },
+                        )
+                    } finally {
+                        isDeleting = false
+                    }
+                }
+            },
+        )
+    }
 
     Column(
         modifier = modifier.fillMaxSize().padding(bottom = 8.dp),
@@ -130,39 +151,12 @@ fun DeleteAccountScreen(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(20.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Thank you for spending time with us", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text("We truly appreciate the time you took to join EventEU and share it with us. We would be delighted to welcome you back anytime.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
                     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
-                                if (confirmed && !isDeleting) {
-                                    isDeleting = true
-                                    error = null
-                                    scope.launch {
-                                        try {
-                                            onConfirmDelete().fold(
-                                                onSuccess = { isDeleted = true },
-                                                onFailure = { error = it.message ?: "Account deletion failed. Please try again." },
-                                            )
-                                        } finally {
-                                            isDeleting = false
-                                        }
-                                    }
-                                }
+                                error = null
+                                askWhy = true
                             },
                             enabled = confirmed && !isDeleting,
                             colors = ButtonDefaults.buttonColors(
@@ -193,9 +187,10 @@ fun DeleteAccountScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = "Account deleted", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
-                        Text("Account deleted", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        Text("Your account has been deleted. You can continue browsing EventEU as a visitor.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+                        Text("Thank you for spending time with us", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        Text("Your account has been deleted. We truly appreciate the time you shared with us and would be delighted to have you by our side again.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Text("You can continue browsing EventEU as a visitor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Button(onClick = onGoToDiscover, shape = CircleShape, modifier = Modifier.height(48.dp)) {
                             Text("Go to Discover", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp))
                         }

@@ -221,8 +221,6 @@ private fun ColorScheme.withThemeContainers(dark: Boolean): ColorScheme {
     )
 }
 
-fun ColorTheme.swatch(): Color = colorSchemeFor(this, dark = false).primary
-
 // Both files are variable fonts: without the variation settings every weight is drawn as regular.
 @OptIn(ExperimentalTextApi::class)
 private fun variableFamily(resId: Int) = FontFamily(

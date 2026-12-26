@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import online.eventeu.app.ui.LocalTabBarInset
 import online.eventeu.app.ui.apple.Button
 import online.eventeu.app.ui.apple.Hairline
-import online.eventeu.app.ui.apple.HorizontalDivider
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
@@ -45,9 +44,7 @@ import androidx.compose.ui.res.stringResource
  */
 @Composable
 fun AccountSignedOutScreen(
-    appearanceExpanded: Boolean,
     appearanceContent: @Composable () -> Unit,
-    onOpenAppearance: () -> Unit,
     onOpenLanguage: () -> Unit,
     adsAllowed: Boolean,
     signInBusy: Boolean,
@@ -147,24 +144,13 @@ fun AccountSignedOutScreen(
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Column {
-                AccountPreferenceRow(
-                    title = stringResource(R.string.account_appearance),
-                    onClick = onOpenAppearance,
-                )
-                if (appearanceExpanded) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        appearanceContent()
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                AccountPreferenceRow(
-                    title = stringResource(R.string.account_language),
-                    onClick = onOpenLanguage,
-                )
-            }
+            AccountPreferenceRow(
+                title = stringResource(R.string.account_language),
+                onClick = onOpenLanguage,
+            )
         }
+
+        appearanceContent()
 
         if (adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()) {
             BannerAd(Modifier.fillMaxWidth().padding(vertical = 4.dp))

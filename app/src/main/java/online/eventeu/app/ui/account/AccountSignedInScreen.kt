@@ -55,7 +55,6 @@ fun AccountSignedInScreen(
     websiteUrl: String,
     geographicScopeLabel: String,
     languageLabel: String,
-    themeLabel: String,
     autoTranslate: Boolean,
     profileLoading: Boolean,
     profileLoadError: String?,
@@ -63,7 +62,6 @@ fun AccountSignedInScreen(
     savingProfile: Boolean,
     message: String?,
     adsAllowed: Boolean,
-    appearanceExpanded: Boolean,
     appearanceContent: @Composable () -> Unit,
     onDisplayNameChange: (String) -> Unit,
     onBioChange: (String) -> Unit,
@@ -75,7 +73,6 @@ fun AccountSignedInScreen(
     onSyncOfflineData: () -> Unit,
     onOpenLanguage: () -> Unit,
     onAutoTranslateChange: (Boolean) -> Unit,
-    onOpenAppearance: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenTerms: () -> Unit,
     onOpenFutureAddress: () -> Unit,
@@ -240,16 +237,19 @@ fun AccountSignedInScreen(
                             }
                             Switch(checked = autoTranslate, onCheckedChange = onAutoTranslateChange)
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        AccountPreferenceRow("Appearance & Colour Theme", themeLabel, onOpenAppearance, trailingPrimary = true)
-                        if (appearanceExpanded) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Column(Modifier.fillMaxWidth().padding(16.dp)) { appearanceContent() }
-                        }
                     }
                 }
             }
 
+            appearanceContent()
+
+            extraAccountContent()
+
+            if (adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()) {
+                BannerAd(Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            }
+
+            // Always the last section: privacy, terms and account deletion.
             AccountSectionCard {
                 Column {
                     AccountLegalRow("Privacy Policy", Icons.AutoMirrored.Filled.OpenInNew, onOpenPrivacyPolicy)
@@ -264,8 +264,6 @@ fun AccountSignedInScreen(
                 }
             }
 
-            extraAccountContent()
-
             Text(
                 "EventEU Android · Version ${BuildConfig.VERSION_NAME}",
                 modifier = Modifier.fillMaxWidth(),
@@ -273,9 +271,6 @@ fun AccountSignedInScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank()) {
-                BannerAd(Modifier.fillMaxWidth().padding(vertical = 4.dp))
-            }
         }
     }
 }
@@ -319,7 +314,6 @@ private fun AccountPreferenceRow(
     label: String,
     trailing: String,
     onClick: () -> Unit,
-    trailingPrimary: Boolean = false,
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -330,7 +324,7 @@ private fun AccountPreferenceRow(
         Text(
             trailing,
             style = MaterialTheme.typography.labelMedium,
-            color = if (trailingPrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

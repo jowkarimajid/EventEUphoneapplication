@@ -54,6 +54,7 @@ import online.eventeu.app.ui.components.EditorialSectionHeader
 import online.eventeu.app.ui.detail.openUrl
 import online.eventeu.app.ui.publish.DraftValidator
 import online.eventeu.app.ui.theme.ColorTheme
+import online.eventeu.app.ui.theme.DarkMode
 
 /** Shown wherever sign-in is required (publishing, own listings, Event Update Reports). */
 @Composable
@@ -121,7 +122,6 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
 @Composable
 fun AccountScreen(
     onOpenGeographicScope: () -> Unit = {},
-    onOpenAppearance: () -> Unit = {},
     onOpenLanguage: () -> Unit = {},
     onOpenDeleteAccount: () -> Unit = {},
     onOpenOfflineErrors: () -> Unit = {},
@@ -189,11 +189,18 @@ fun AccountScreen(
         }
     }
 
+    val appearance: @Composable () -> Unit = {
+        AppearanceSection(
+            colorTheme = ColorTheme.fromId(settings?.colorTheme),
+            darkMode = DarkMode.fromId(settings?.darkMode),
+            onColorTheme = { scope.launch { c.settings.setColorTheme(it.id) } },
+            onDarkMode = { scope.launch { c.settings.setDarkMode(it.id) } },
+        )
+    }
+
     if (session == null) {
         AccountSignedOutScreen(
-            appearanceExpanded = false,
-            appearanceContent = {},
-            onOpenAppearance = onOpenAppearance,
+            appearanceContent = appearance,
             onOpenLanguage = onOpenLanguage,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
             signInBusy = signInBusy,
@@ -230,7 +237,6 @@ fun AccountScreen(
             websiteUrl = websiteUrl,
             geographicScopeLabel = listOfNotNull(settings?.cityName, settings?.countryName).joinToString(", ").ifEmpty { "—" },
             languageLabel = if (currentLanguage.isEmpty()) stringResource(R.string.language_system) else Languages.nativeName(currentLanguage),
-            themeLabel = ColorTheme.fromId(settings?.colorTheme).displayName,
             autoTranslate = settings?.autoTranslate ?: true,
             profileLoading = profileLoading,
             profileLoadError = profileLoadError,
@@ -238,8 +244,7 @@ fun AccountScreen(
             savingProfile = savingProfile,
             message = message,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
-            appearanceExpanded = false,
-            appearanceContent = {},
+            appearanceContent = appearance,
             onDisplayNameChange = { displayName = it.take(80) },
             onBioChange = { bio = it.take(1000) },
             onWebsiteChange = { websiteUrl = it.take(500) },
@@ -270,7 +275,6 @@ fun AccountScreen(
             onSyncOfflineData = { SyncWorker.syncNow(ctx) },
             onOpenLanguage = onOpenLanguage,
             onAutoTranslateChange = { value -> scope.launch { c.settings.setAutoTranslate(value) } },
-            onOpenAppearance = onOpenAppearance,
             onOpenPrivacyPolicy = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/privacy") },
             onOpenTerms = { openUrl(ctx, BuildConfig.API_BASE_URL.trimEnd('/') + "/terms") },
             onOpenFutureAddress = onOpenFutureAddress,
