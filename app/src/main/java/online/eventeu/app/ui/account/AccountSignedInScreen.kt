@@ -190,7 +190,7 @@ fun AccountSignedInScreen(
                         keyboardType = KeyboardType.Uri,
                     )
                     Text(
-                        "Country and city are managed through the canonical Geographic scope picker below. Phone and structured address fields are not supported by the current public-profile API; see the proposal link below. No local-only fields are presented as if they were saved.",
+                        "Choose your country and city under Geographic scope below.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -256,10 +256,13 @@ fun AccountSignedInScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AccountLegalRow("Terms of Service", Icons.AutoMirrored.Filled.OpenInNew, onOpenTerms)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    AccountLegalRow("Future Address & Contact Proposal (PR #20)", Icons.Default.ChevronRight, onOpenFutureAddress, primary = true)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    AccountLegalRow("Offline & Error States Gallery", Icons.Default.ChevronRight, onOpenOfflineErrors, primary = true)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    // Design previews for developers; the released app does not show them.
+                    if (BuildConfig.DEBUG) {
+                        AccountLegalRow("Future Address & Contact Proposal (PR #20)", Icons.Default.ChevronRight, onOpenFutureAddress, primary = true)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AccountLegalRow("Offline & Error States Gallery", Icons.Default.ChevronRight, onOpenOfflineErrors, primary = true)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                     AccountLegalRow("Delete account", Icons.Default.DeleteForever, onDeleteAccount, danger = true)
                 }
             }

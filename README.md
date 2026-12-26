@@ -114,6 +114,13 @@ psql "$EVENTEU_DATABASE_URL" -f tools/contract/sign_in.sql   # test accounts; be
 EVENTEU_CONTRACT_URL=http://127.0.0.1:8080 ./gradlew testDebugUnitTest --tests '*BackendContractTest'
 ```
 
+## Building for Google Play
+
+Google Play does not accept the debug key. Point `EVENTEU_UPLOAD_KEY_PROPERTIES` to a properties file
+outside the repository (`storeFile` as a full path, `storePassword`, `keyAlias`, `keyPassword`), raise
+`versionCode` for every upload, and run `./gradlew bundleRelease`. The file to upload is
+`app/build/outputs/bundle/release/app-release.aab`.
+
 ## Open items before Google Play release
 
 - Final brand icon and Inter/Vazirmatn fonts (system fonts are used for now).
