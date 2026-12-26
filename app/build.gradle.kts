@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -12,6 +14,12 @@ fun prop(name: String, default: String): String =
 // CI may provide the same stable debug keystore used by the registered Google OAuth client.
 // Local builds keep using the standard Android debug keystore when these variables are absent.
 val ciDebugKeystorePath = System.getenv("EVENTEU_DEBUG_KEYSTORE_PATH")
+
+// Google Play upload key: a properties file outside the repository with storeFile, storePassword,
+// keyAlias and keyPassword. Without it the release bundle is built unsigned.
+val uploadKey = System.getenv("EVENTEU_UPLOAD_KEY_PROPERTIES")?.takeIf { it.isNotBlank() }?.let { path ->
+    Properties().apply { file(path).inputStream().use { load(it) } }
+}
 
 // Google's public AdMob test IDs: https://developers.google.com/admob/android/test-ads
 val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
@@ -48,7 +56,7 @@ android {
         applicationId = "online.eventeu.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 10
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -72,6 +80,17 @@ android {
         }
     }
 
+    uploadKey?.let { key ->
+        signingConfigs {
+            create("upload") {
+                storeFile = file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             if (!ciDebugKeystorePath.isNullOrBlank()) {
@@ -90,6 +109,7 @@ android {
             )
         }
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
