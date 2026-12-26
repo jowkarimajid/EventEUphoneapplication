@@ -19,7 +19,7 @@ ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
 | §10.2 images | Photo picker → EXIF orientation applied → max 1600 px → JPEG q≈80, target ≤400 KB; re-encoding removes all metadata including GPS |
 | §12 maps | MapLibre Native; the style URL comes from the backend (`map.style_url`), tiles load directly from the provider; viewport-bounded `map/listings`; tap to choose a point when publishing (no GPS permission, no reverse geocoding); directions open an external app |
 | §13.3 translation | ML Kit on device. Auto-translates when the language model is already on the phone; otherwise a Translate button downloads it once (~30 MB). Original text is never overwritten, "Show original" is always available, translations are cached per listing version, and "Report incorrect translation" files a report |
-| §3.2–3.3 ads | UMP consent is gathered first; the Mobile Ads SDK starts only when UMP allows ads. Native ads every 6 cards in Discover (labelled "Advertisement"); `BannerAd` is available for other placements. No interstitials yet |
+| §3.2–3.3 ads | UMP consent is gathered first; the Mobile Ads SDK starts only when UMP allows ads. Native ads every 6 cards in Discover (labelled "Advertisement"); all placements are listed under [Ads](#ads-admob) |
 | §13.5 / §21.9 | 59 languages in the picker (see `i18n/Languages.kt`); full UI translation in English (default), Persian, Arabic, Turkish, Spanish, French, Italian, German, Portuguese, Russian, Hindi, Urdu and Chinese, English UI fallback for the rest; RTL for Persian, Arabic, Urdu and Hebrew; per-app language switch; listings can be published in any language (English not required) and are translated on the device into the reader's app language; locale-aware dates, 48 dp targets from Material 3, screen-reader labels, palette contrast checked (see `ui/theme/Theme.kt`) |
 
 ## Build
@@ -50,13 +50,15 @@ Release builds use EventEU's own units, which are public IDs and live in `app/bu
 
 | Format | Release unit | Where it shows | Override property |
 |---|---|---|---|
-| Banner | `ca-app-pub-3994187681552110/7510423264` | Every 6th card in Discover; end of a listing page | `eventeu.admobBannerUnitId` |
-| Interstitial | `ca-app-pub-3994187681552110/3666226225` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
-| Rewarded | `ca-app-pub-3994187681552110/8726981216` | Account: "watch a video for 24 hours without ads" | `eventeu.admobRewardedUnitId` |
-| Native | none yet | Feeds use the banner until one is set | `eventeu.admobNativeUnitId` |
+| Banner | `ca-app-pub-3994187681552110/4918044785` | Discover (end of the list), listing, publisher, map, My Listings, Account, publishing steps, reports, language and location pages | `eventeu.admobBannerUnitId` |
+| Interstitial | `ca-app-pub-3994187681552110/4615305807` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
+| Rewarded interstitial | `ca-app-pub-3994187681552110/7401929867` | After publishing a listing, behind a dialog that can be refused; gives 1 star | `eventeu.admobRewardedInterstitialUnitId` |
+| Rewarded | `ca-app-pub-3994187681552110/1984759684` | Account: the "Watch ad" button; gives 1 star | `eventeu.admobRewardedUnitId` |
+| Native | `ca-app-pub-3994187681552110/9897065413` | After every 6th card in Discover | `eventeu.admobNativeUnitId` |
+| App open | `ca-app-pub-3994187681552110/2786705469` | On returning to the app, never at the first start or within a minute of another full-screen ad | `eventeu.admobAppOpenUnitId` |
 
-Release App ID: `ca-app-pub-3994187681552110~6132220423`. No ads are requested before UMP consent, and none show while the
-person is ad-free.
+Release App ID: `ca-app-pub-3994187681552110~8857289798`. No ads are requested before UMP consent. A star is
+only a count on the Account page, kept on the phone; no feature depends on it.
 
 ## Server-side setup the app needs
 
@@ -81,7 +83,7 @@ app/src/main/java/online/eventeu/app/
   data/outbox     listings written on the phone and not yet on the server
   data/image      upload preparation
   translate       ML Kit on-device translation with cache
-  ads             UMP consent, native and banner ads
+  ads             UMP consent, all ad formats and their limits
   ui/...          Compose screens and view models
 ```
 

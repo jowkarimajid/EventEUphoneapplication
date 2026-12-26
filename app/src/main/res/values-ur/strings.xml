@@ -236,4 +236,12 @@
     <string name="saved_on_phone_hint">کنکشن ملتے ہی یہ خود بخود EventEU کو بھیج دیا جائے گا۔ تب تک یہ آپ کی لسٹنگز میں نظر آئے گا۔</string>
     <string name="listing_waiting">بھیجے جانے کا منتظر</string>
     <string name="listing_refused">شائع نہیں ہوا: %1$s</string>
+    <string name="ad_stars_count">آپ کے ستارے: %1$d</string>
+    <string name="ad_stars_hint">ایک مختصر ویڈیو اشتہار آخر تک دیکھیں اور 1 ستارہ حاصل کریں۔ آپ کے ستارے اسی فون پر رہتے ہیں۔</string>
+    <string name="ad_watch">اشتہار دیکھیں</string>
+    <string name="ad_unavailable">اس وقت کوئی اشتہار دستیاب نہیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="ad_star_received">آپ کو 1 ستارہ ملا۔ آپ کے ستارے اکاؤنٹ کے صفحے پر ہیں۔</string>
+    <string name="ad_offer_title">1 ستارہ حاصل کریں</string>
+    <string name="ad_offer_body">ابھی ایک مختصر اشتہار چل سکتا ہے۔ اسے آخر تک دیکھیں اور 1 ستارہ حاصل کریں۔</string>
+    <string name="ad_offer_decline">نہیں، شکریہ</string>
 </resources>

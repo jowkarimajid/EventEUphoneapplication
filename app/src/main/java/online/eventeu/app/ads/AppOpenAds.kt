@@ -10,12 +10,12 @@ import com.google.android.gms.ads.appopen.AppOpenAd
 import online.eventeu.app.BuildConfig
 
 /** Shows an app-open ad on a later foreground return, never over the first launch/onboarding. */
-class AppOpenAds(context: Context) {
+class AppOpenAds(context: Context, private val gate: FullScreenAdGate) {
     private val appContext = context.applicationContext
     private var ad: AppOpenAd? = null
     private var loading = false
     private var hasStarted = false
-    private var showing = false
+    private val freshness = AdFreshness(4 * AdFreshness.HOUR)
 
     fun onForeground(activity: Activity, adsAllowed: Boolean) {
         if (!hasStarted) {
@@ -23,22 +23,23 @@ class AppOpenAds(context: Context) {
             if (adsAllowed) preload()
             return
         }
-        if (!adsAllowed || showing) return
-        val ready = ad
+        if (!adsAllowed || !gate.allowsAppOpenAd()) return
+        val ready = ad?.takeIf { freshness.isFresh() }
         if (ready == null) {
+            ad = null
             preload()
             return
         }
         ad = null
-        showing = true
+        gate.onOpened()
         ready.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
-                showing = false
+                gate.onClosed()
                 preload()
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                showing = false
+                gate.onClosed()
                 preload()
             }
         }
@@ -55,6 +56,7 @@ class AppOpenAds(context: Context) {
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(loaded: AppOpenAd) {
                     ad = loaded
+                    freshness.onLoaded()
                     loading = false
                 }
 

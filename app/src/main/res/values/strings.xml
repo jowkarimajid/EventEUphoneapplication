@@ -358,4 +358,12 @@
     <string name="saved_on_phone_hint">It is sent to EventEU by itself as soon as there is a connection. Until then you find it in My Listings.</string>
     <string name="listing_waiting">Waiting to be sent</string>
     <string name="listing_refused">Not published: %1$s</string>
+    <string name="ad_stars_count">Your stars: %1$d</string>
+    <string name="ad_stars_hint">Watch a short video ad to the end and you get 1 star. Your stars are kept on this phone.</string>
+    <string name="ad_watch">Watch ad</string>
+    <string name="ad_unavailable">No ad is available right now. Please try again later.</string>
+    <string name="ad_star_received">You got 1 star. Your stars are on the Account page.</string>
+    <string name="ad_offer_title">Get 1 star</string>
+    <string name="ad_offer_body">A short ad can play now. Watch it to the end and you get 1 star.</string>
+    <string name="ad_offer_decline">No, thanks</string>
 </resources>

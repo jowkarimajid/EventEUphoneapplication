@@ -238,4 +238,12 @@
     <string name="saved_on_phone_hint">Объявление будет автоматически отправлено в EventEU, как только появится связь. До этого оно находится в ваших объявлениях.</string>
     <string name="listing_waiting">Ожидает отправки</string>
     <string name="listing_refused">Не опубликовано: %1$s</string>
+    <string name="ad_stars_count">Ваши звёзды: %1$d</string>
+    <string name="ad_stars_hint">Посмотрите короткую видеорекламу до конца и получите 1 звезду. Звёзды хранятся на этом телефоне.</string>
+    <string name="ad_watch">Смотреть рекламу</string>
+    <string name="ad_unavailable">Сейчас нет доступной рекламы. Попробуйте позже.</string>
+    <string name="ad_star_received">Вы получили 1 звезду. Ваши звёзды — на странице аккаунта.</string>
+    <string name="ad_offer_title">Получите 1 звезду</string>
+    <string name="ad_offer_body">Сейчас можно посмотреть короткую рекламу. Досмотрите её до конца и получите 1 звезду.</string>
+    <string name="ad_offer_decline">Нет, спасибо</string>
 </resources>

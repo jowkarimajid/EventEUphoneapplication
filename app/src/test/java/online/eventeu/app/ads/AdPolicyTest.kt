@@ -26,4 +26,29 @@ class AdPolicyTest {
         assertTrue(pacer.onTransition(0)) // ad was not ready, so onShown is not called
         assertTrue(pacer.onTransition(minute))
     }
+
+    @Test fun appOpenAdNeverFollowsAnotherFullScreenAd() {
+        var now = 0L
+        val gate = FullScreenAdGate(quietMillis = minute) { now }
+        assertTrue(gate.allowsAppOpenAd())
+        gate.onOpened()
+        now = 5 * minute
+        assertFalse(gate.allowsAppOpenAd())
+        gate.onClosed()
+        now += minute - 1
+        assertFalse(gate.allowsAppOpenAd())
+        now += 1
+        assertTrue(gate.allowsAppOpenAd())
+    }
+
+    @Test fun preloadedAdExpires() {
+        var now = 100 * minute
+        val freshness = AdFreshness(AdFreshness.HOUR) { now }
+        assertFalse(freshness.isFresh())
+        freshness.onLoaded()
+        now += AdFreshness.HOUR - 1
+        assertTrue(freshness.isFresh())
+        now += 1
+        assertFalse(freshness.isFresh())
+    }
 }

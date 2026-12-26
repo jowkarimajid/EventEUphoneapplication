@@ -237,4 +237,12 @@
     <string name="saved_on_phone_hint">L’annonce sera envoyée automatiquement à EventEU dès qu’il y aura une connexion. D’ici là, elle se trouve dans vos annonces.</string>
     <string name="listing_waiting">En attente d’envoi</string>
     <string name="listing_refused">Non publié : %1$s</string>
+    <string name="ad_stars_count">Vos étoiles : %1$d</string>
+    <string name="ad_stars_hint">Regardez une courte publicité vidéo jusqu’au bout et recevez 1 étoile. Vos étoiles sont conservées sur ce téléphone.</string>
+    <string name="ad_watch">Voir la publicité</string>
+    <string name="ad_unavailable">Aucune publicité n’est disponible pour le moment. Réessayez plus tard.</string>
+    <string name="ad_star_received">Vous avez reçu 1 étoile. Vos étoiles se trouvent sur la page Compte.</string>
+    <string name="ad_offer_title">Recevez 1 étoile</string>
+    <string name="ad_offer_body">Une courte publicité peut être diffusée maintenant. Regardez-la jusqu’au bout et recevez 1 étoile.</string>
+    <string name="ad_offer_decline">Non, merci</string>
 </resources>

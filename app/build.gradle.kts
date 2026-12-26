@@ -18,6 +18,8 @@ val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
 val TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110"
 val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+val TEST_REWARDED_INTERSTITIAL = "ca-app-pub-3940256099942544/5354046379"
 val TEST_APP_OPEN = "ca-app-pub-3940256099942544/9257395921"
 
 fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
@@ -25,12 +27,16 @@ fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
     banner: String,
     native: String,
     interstitial: String,
+    rewarded: String,
+    rewardedInterstitial: String,
     appOpen: String,
 ) {
     manifestPlaceholders["admobAppId"] = appId
     buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$banner\"")
     buildConfigField("String", "ADMOB_NATIVE_UNIT_ID", "\"$native\"")
     buildConfigField("String", "ADMOB_INTERSTITIAL_UNIT_ID", "\"$interstitial\"")
+    buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$rewarded\"")
+    buildConfigField("String", "ADMOB_REWARDED_INTERSTITIAL_UNIT_ID", "\"$rewardedInterstitial\"")
     buildConfigField("String", "ADMOB_APP_OPEN_UNIT_ID", "\"$appOpen\"")
 }
 
@@ -78,6 +84,8 @@ android {
                 banner = TEST_BANNER,
                 native = TEST_NATIVE,
                 interstitial = TEST_INTERSTITIAL,
+                rewarded = TEST_REWARDED,
+                rewardedInterstitial = TEST_REWARDED_INTERSTITIAL,
                 appOpen = TEST_APP_OPEN,
             )
         }
@@ -90,6 +98,8 @@ android {
                 banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/4918044785"),
                 native = prop("eventeu.admobNativeUnitId", "ca-app-pub-3994187681552110/9897065413"),
                 interstitial = prop("eventeu.admobInterstitialUnitId", "ca-app-pub-3994187681552110/4615305807"),
+                rewarded = prop("eventeu.admobRewardedUnitId", "ca-app-pub-3994187681552110/1984759684"),
+                rewardedInterstitial = prop("eventeu.admobRewardedInterstitialUnitId", "ca-app-pub-3994187681552110/7401929867"),
                 appOpen = prop("eventeu.admobAppOpenUnitId", "ca-app-pub-3994187681552110/2786705469"),
             )
         }

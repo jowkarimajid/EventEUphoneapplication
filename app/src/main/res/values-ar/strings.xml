@@ -240,4 +240,12 @@
     <string name="saved_on_phone_hint">سيُرسل تلقائيًا إلى EventEU فور توفر الاتصال. حتى ذلك الحين تجده في إعلاناتي.</string>
     <string name="listing_waiting">في انتظار الإرسال</string>
     <string name="listing_refused">لم يُنشر: %1$s</string>
+    <string name="ad_stars_count">نجومك: %1$d</string>
+    <string name="ad_stars_hint">شاهد إعلان فيديو قصيرًا حتى النهاية لتحصل على نجمة واحدة. تُحفظ نجومك على هذا الهاتف.</string>
+    <string name="ad_watch">مشاهدة الإعلان</string>
+    <string name="ad_unavailable">لا يتوفر إعلان الآن. يُرجى المحاولة لاحقًا.</string>
+    <string name="ad_star_received">حصلت على نجمة واحدة. تجد نجومك في صفحة الحساب.</string>
+    <string name="ad_offer_title">احصل على نجمة واحدة</string>
+    <string name="ad_offer_body">يمكن عرض إعلان قصير الآن. شاهده حتى النهاية لتحصل على نجمة واحدة.</string>
+    <string name="ad_offer_decline">لا، شكرًا</string>
 </resources>

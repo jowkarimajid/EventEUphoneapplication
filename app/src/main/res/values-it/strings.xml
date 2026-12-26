@@ -237,4 +237,12 @@
     <string name="saved_on_phone_hint">Verrà inviato automaticamente a EventEU appena ci sarà una connessione. Fino ad allora lo trovi nei tuoi annunci.</string>
     <string name="listing_waiting">In attesa di invio</string>
     <string name="listing_refused">Non pubblicato: %1$s</string>
+    <string name="ad_stars_count">Le tue stelle: %1$d</string>
+    <string name="ad_stars_hint">Guarda un breve annuncio video fino alla fine e ricevi 1 stella. Le tue stelle restano su questo telefono.</string>
+    <string name="ad_watch">Guarda l’annuncio</string>
+    <string name="ad_unavailable">Al momento non ci sono annunci disponibili. Riprova più tardi.</string>
+    <string name="ad_star_received">Hai ricevuto 1 stella. Le tue stelle sono nella pagina Account.</string>
+    <string name="ad_offer_title">Ricevi 1 stella</string>
+    <string name="ad_offer_body">Ora può partire un breve annuncio. Guardalo fino alla fine e ricevi 1 stella.</string>
+    <string name="ad_offer_decline">No, grazie</string>
 </resources>

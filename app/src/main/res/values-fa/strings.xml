@@ -261,4 +261,12 @@
     <string name="saved_on_phone_hint">به محض وصل شدن اینترنت، خودکار به EventEU فرستاده می‌شود. تا آن زمان آن را در آگهی‌های من می‌بینید.</string>
     <string name="listing_waiting">در انتظار ارسال</string>
     <string name="listing_refused">منتشر نشد: %1$s</string>
+    <string name="ad_stars_count">ستاره‌های شما: %1$d</string>
+    <string name="ad_stars_hint">یک ویدیوی تبلیغاتی کوتاه را تا آخر ببینید و ۱ ستاره بگیرید. ستاره‌ها روی همین گوشی می‌مانند.</string>
+    <string name="ad_watch">دیدن تبلیغ</string>
+    <string name="ad_unavailable">الان تبلیغی موجود نیست. لطفاً بعداً دوباره امتحان کنید.</string>
+    <string name="ad_star_received">۱ ستاره گرفتید. ستاره‌های شما در صفحهٔ حساب است.</string>
+    <string name="ad_offer_title">۱ ستاره بگیرید</string>
+    <string name="ad_offer_body">الان می‌توانید یک تبلیغ کوتاه ببینید. اگر آن را تا آخر ببینید، ۱ ستاره می‌گیرید.</string>
+    <string name="ad_offer_decline">نه، ممنون</string>
 </resources>
