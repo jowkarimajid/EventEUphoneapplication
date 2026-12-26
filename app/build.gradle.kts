@@ -56,7 +56,7 @@ android {
         applicationId = "online.eventeu.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 10
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
