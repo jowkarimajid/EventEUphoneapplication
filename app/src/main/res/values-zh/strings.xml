@@ -235,4 +235,12 @@
     <string name="saved_on_phone_hint">一旦有网络连接，就会自动发送到 EventEU。在此之前，您可以在我的发布中找到它。</string>
     <string name="listing_waiting">等待发送</string>
     <string name="listing_refused">未发布：%1$s</string>
+    <string name="ad_stars_count">您的星星：%1$d</string>
+    <string name="ad_stars_hint">完整观看一段短视频广告即可获得 1 颗星。星星保存在这部手机上。</string>
+    <string name="ad_watch">观看广告</string>
+    <string name="ad_unavailable">目前没有可用的广告，请稍后再试。</string>
+    <string name="ad_star_received">您获得了 1 颗星。可在账户页面查看您的星星。</string>
+    <string name="ad_offer_title">获得 1 颗星</string>
+    <string name="ad_offer_body">现在可以播放一段短广告。完整观看即可获得 1 颗星。</string>
+    <string name="ad_offer_decline">不用了，谢谢</string>
 </resources>

@@ -12,19 +12,21 @@ import online.eventeu.app.BuildConfig
 
 class InterstitialAds(
     context: Context,
+    private val gate: FullScreenAdGate,
     private val pacer: InterstitialPacer = InterstitialPacer(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val appContext = context.applicationContext
     private var ad: InterstitialAd? = null
     private var loading = false
+    private val freshness = AdFreshness(AdFreshness.HOUR)
 
     fun preload() {
         if (ad != null || loading || BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID.isBlank()) return
         loading = true
         InterstitialAd.load(appContext, BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(loaded: InterstitialAd) { ad = loaded; loading = false }
+                override fun onAdLoaded(loaded: InterstitialAd) { ad = loaded; loading = false; freshness.onLoaded() }
                 override fun onAdFailedToLoad(error: LoadAdError) { ad = null; loading = false }
             })
     }
@@ -32,13 +34,14 @@ class InterstitialAds(
     fun onNaturalTransition(activity: Activity) {
         val now = clock()
         if (!pacer.onTransition(now)) return
-        val ready = ad ?: run { preload(); return }
+        val ready = ad?.takeIf { freshness.isFresh() } ?: run { ad = null; preload(); return }
         ad = null
         ready.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdDismissedFullScreenContent() = preload()
-            override fun onAdFailedToShowFullScreenContent(error: AdError) = preload()
+            override fun onAdDismissedFullScreenContent() { gate.onClosed(); preload() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) { gate.onClosed(); preload() }
         }
         pacer.onShown(now)
+        gate.onOpened()
         ready.show(activity)
     }
 }

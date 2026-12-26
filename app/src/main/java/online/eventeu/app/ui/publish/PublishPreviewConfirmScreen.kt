@@ -44,6 +44,7 @@ import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
+import online.eventeu.app.ads.rememberRewardOffer
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
@@ -63,6 +64,7 @@ fun PublishPreviewConfirmScreen(
     val draft = ui.draft
     val published = ui.publishedId != null || ui.savedOnPhone
     val adsAllowed = rememberAdsAllowed()
+    val offerReward = rememberRewardOffer(enabled = published && adsAllowed)
     val category = ui.categories.firstOrNull { it.id == draft.categoryId }?.localName().orEmpty()
     val subcategory = if (draft.subcategoryIsOther) {
         draft.customSubcategory
@@ -181,10 +183,10 @@ fun PublishPreviewConfirmScreen(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                         Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onViewMyListings, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                            Button(onClick = { offerReward(onViewMyListings) }, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                                 Text("View in My Listings", fontWeight = FontWeight.SemiBold)
                             }
-                            OutlinedButton(onClick = onBackToDiscover, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                            OutlinedButton(onClick = { offerReward(onBackToDiscover) }, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                                 Text("Back to Discover")
                             }
                         }

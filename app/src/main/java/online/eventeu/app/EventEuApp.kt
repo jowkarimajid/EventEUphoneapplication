@@ -21,7 +21,10 @@ import okhttp3.Cache
 import okhttp3.OkHttpClient
 import online.eventeu.app.ads.AdsConsent
 import online.eventeu.app.ads.AppOpenAds
+import online.eventeu.app.ads.FullScreenAdGate
 import online.eventeu.app.ads.InterstitialAds
+import online.eventeu.app.ads.RewardedAds
+import online.eventeu.app.ads.RewardedInterstitialAds
 import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.AuthRepository
 import online.eventeu.app.data.ListingRepository
@@ -99,8 +102,15 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
     )
     val translation = TranslationService(db.translations())
     val adsConsent = AdsConsent()
-    val interstitials = InterstitialAds(context)
-    val appOpenAds = AppOpenAds(context)
+    private val adGate = FullScreenAdGate()
+    val interstitials = InterstitialAds(context, adGate)
+    val appOpenAds = AppOpenAds(context, adGate)
+    val rewardedAds = RewardedAds(context, adGate, ::giveStar)
+    val rewardedInterstitials = RewardedInterstitialAds(context, adGate, ::giveStar)
+
+    private fun giveStar() {
+        scope.launch { settings.addAdStar() }
+    }
 
     val imageClient: OkHttpClient = baseClient
 

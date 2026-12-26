@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -16,12 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -37,21 +38,29 @@ import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import online.eventeu.app.BuildConfig
 
-/** Adaptive banner for suitable placements (not over core discovery or publishing controls). */
+/**
+ * Adaptive banner for suitable placements (not over core discovery or publishing controls). It is
+ * as wide as its place, not as the screen: AdMob does not show a banner wider than its view.
+ */
 @Composable
 fun BannerAd(modifier: Modifier = Modifier) {
-    val width = LocalConfiguration.current.screenWidthDp
-    AndroidView(
-        modifier = modifier.fillMaxWidth(),
-        factory = { ctx ->
-            AdView(ctx).apply {
-                adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
-                setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
-                loadAd(AdRequest.Builder().build())
-            }
-        },
-        onRelease = { it.destroy() },
-    )
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = maxWidth.value.toInt()
+        // A loaded banner cannot change its size, so a new width (rotation) needs a new one.
+        key(width) {
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { ctx ->
+                    AdView(ctx).apply {
+                        adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
+                        setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
+                        loadAd(AdRequest.Builder().build())
+                    }
+                },
+                onRelease = { it.destroy() },
+            )
+        }
+    }
 }
 
 /** Clearly labelled native feed ad, including the available image asset. */

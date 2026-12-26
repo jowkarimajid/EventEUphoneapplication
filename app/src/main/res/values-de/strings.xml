@@ -236,4 +236,12 @@
     <string name="saved_on_phone_hint">Der Eintrag wird automatisch an EventEU gesendet, sobald eine Verbindung besteht. Bis dahin findest du ihn unter deinen Einträgen.</string>
     <string name="listing_waiting">Wartet auf das Senden</string>
     <string name="listing_refused">Nicht veröffentlicht: %1$s</string>
+    <string name="ad_stars_count">Deine Sterne: %1$d</string>
+    <string name="ad_stars_hint">Sieh dir eine kurze Videowerbung bis zum Ende an und du bekommst 1 Stern. Deine Sterne bleiben auf diesem Handy.</string>
+    <string name="ad_watch">Werbung ansehen</string>
+    <string name="ad_unavailable">Gerade ist keine Werbung verfügbar. Bitte versuche es später noch einmal.</string>
+    <string name="ad_star_received">Du hast 1 Stern bekommen. Deine Sterne findest du auf der Kontoseite.</string>
+    <string name="ad_offer_title">1 Stern bekommen</string>
+    <string name="ad_offer_body">Jetzt kann eine kurze Werbung laufen. Sieh sie dir bis zum Ende an und du bekommst 1 Stern.</string>
+    <string name="ad_offer_decline">Nein, danke</string>
 </resources>

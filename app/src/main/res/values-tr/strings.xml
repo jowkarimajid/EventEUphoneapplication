@@ -236,4 +236,12 @@
     <string name="saved_on_phone_hint">Bağlantı kurulur kurulmaz EventEU\'ya otomatik olarak gönderilir. O zamana kadar ilanlarınızda görünür.</string>
     <string name="listing_waiting">Gönderilmeyi bekliyor</string>
     <string name="listing_refused">Yayınlanmadı: %1$s</string>
+    <string name="ad_stars_count">Yıldızlarınız: %1$d</string>
+    <string name="ad_stars_hint">Kısa bir video reklamı sonuna kadar izleyin ve 1 yıldız kazanın. Yıldızlarınız bu telefonda saklanır.</string>
+    <string name="ad_watch">Reklamı izle</string>
+    <string name="ad_unavailable">Şu anda gösterilecek reklam yok. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="ad_star_received">1 yıldız kazandınız. Yıldızlarınız Hesap sayfasında.</string>
+    <string name="ad_offer_title">1 yıldız kazanın</string>
+    <string name="ad_offer_body">Şimdi kısa bir reklam oynatılabilir. Sonuna kadar izleyin ve 1 yıldız kazanın.</string>
+    <string name="ad_offer_decline">Hayır, teşekkürler</string>
 </resources>

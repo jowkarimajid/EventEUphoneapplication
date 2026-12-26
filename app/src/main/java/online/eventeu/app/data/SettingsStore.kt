@@ -3,6 +3,7 @@ package online.eventeu.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,8 @@ data class AppSettings(
     val darkMode: String = "system",
     /** First-run language selection is shown once; legacy installs with a saved scope skip it. */
     val onboardingComplete: Boolean = true,
+    /** Rewards earned by watching rewarded ads to the end. Kept on this phone only. */
+    val adStars: Int = 0,
 ) {
     /** The chosen country's ISO code; null for "all countries" and before a choice was made. */
     val countryCode: String? get() = country?.takeUnless { it == ALL_COUNTRIES || it.isBlank() }
@@ -44,6 +47,7 @@ class SettingsStore(private val context: Context) {
         val colorTheme = stringPreferencesKey("color_theme")
         val darkMode = stringPreferencesKey("dark_mode")
         val onboardingComplete = booleanPreferencesKey("onboarding_complete")
+        val adStars = intPreferencesKey("ad_stars")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -56,6 +60,7 @@ class SettingsStore(private val context: Context) {
             colorTheme = p[Keys.colorTheme] ?: "teal",
             darkMode = p[Keys.darkMode] ?: "system",
             onboardingComplete = p[Keys.onboardingComplete] ?: (p[Keys.country] != null),
+            adStars = p[Keys.adStars] ?: 0,
         )
     }
 
@@ -83,6 +88,10 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setDarkMode(id: String) {
         context.dataStore.edit { it[Keys.darkMode] = id }
+    }
+
+    suspend fun addAdStar() {
+        context.dataStore.edit { it[Keys.adStars] = (it[Keys.adStars] ?: 0) + 1 }
     }
 
     suspend fun setOnboardingComplete() {

@@ -198,9 +198,14 @@ fun AccountScreen(
         )
     }
 
+    val stars: @Composable () -> Unit = { if (adsAllowed) AdStarsSection(stars = settings?.adStars ?: 0) }
+
     if (session == null) {
         AccountSignedOutScreen(
-            appearanceContent = appearance,
+            appearanceContent = {
+                appearance()
+                stars()
+            },
             onOpenLanguage = onOpenLanguage,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
             signInBusy = signInBusy,
@@ -281,6 +286,7 @@ fun AccountScreen(
             onOpenOfflineErrors = onOpenOfflineErrors,
             onDeleteAccount = onOpenDeleteAccount,
             extraAccountContent = {
+                stars()
                 if (privacyRequired && activity != null) {
                     OutlinedButton(onClick = { c.adsConsent.showPrivacyOptions(activity) }) {
                         Text(stringResource(R.string.privacy_settings))
