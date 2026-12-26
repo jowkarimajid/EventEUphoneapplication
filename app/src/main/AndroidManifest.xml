@@ -47,6 +47,11 @@
         <meta-data
             android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
             android:value="true" />
+        <!-- Hides the "Native Ad Validator" popup that the Ads SDK puts over test ads. Set to true
+             while changing the native ad layout, to see its layout checks again. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED"
+            android:value="false" />
 
         <!-- Per-app language on Android 12 and older (AppCompat stores the choice). -->
         <service
