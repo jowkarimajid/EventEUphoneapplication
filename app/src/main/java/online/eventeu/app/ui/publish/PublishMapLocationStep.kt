@@ -19,19 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +38,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
@@ -87,7 +88,7 @@ fun PublishMapLocationStep(
                     ) {
                         IconButton(onClick = vm::back, modifier = Modifier.size(40.dp)) {
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
+                                Icons.AutoMirrored.Filled.ArrowBackIos,
                                 contentDescription = "Back to Step 4",
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
@@ -115,7 +116,7 @@ fun PublishMapLocationStep(
             }
         },
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+            Surface(color = MaterialTheme.colorScheme.surface) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
@@ -150,10 +151,9 @@ fun PublishMapLocationStep(
             )
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 2.dp,
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().height(256.dp),
             ) {
                 Box(Modifier.fillMaxSize()) {
@@ -184,10 +184,9 @@ fun PublishMapLocationStep(
             }
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 2.dp,
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(

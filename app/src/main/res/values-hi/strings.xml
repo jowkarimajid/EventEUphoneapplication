@@ -3,6 +3,7 @@
     <string name="nav_discover">खोजें</string>
     <string name="nav_map">मानचित्र</string>
     <string name="nav_publish">प्रकाशित करें</string>
+    <string name="nav_share_events">प्रकाशित करें</string>
     <string name="nav_my_listings">मेरी लिस्टिंग</string>
     <string name="nav_account">खाता</string>
     <string name="discover_search_hint">इवेंट, शहर, श्रेणियाँ खोजें</string>

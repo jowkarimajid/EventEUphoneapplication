@@ -23,24 +23,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +49,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
@@ -143,7 +144,7 @@ fun PublishScheduleStep(
                     ) {
                         IconButton(onClick = vm::back, modifier = Modifier.size(40.dp)) {
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
+                                Icons.AutoMirrored.Filled.ArrowBackIos,
                                 contentDescription = stringResource(R.string.publish_back_to_step_two),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
@@ -172,7 +173,7 @@ fun PublishScheduleStep(
             }
         },
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+            Surface(color = MaterialTheme.colorScheme.surface) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
@@ -204,7 +205,7 @@ fun PublishScheduleStep(
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -255,8 +256,9 @@ fun PublishScheduleStep(
                                 readOnly = true,
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = timezoneExpanded) },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                                 ),
@@ -331,7 +333,6 @@ private fun ScheduleModeButton(label: String, selected: Boolean, onClick: () -> 
         modifier = modifier.height(40.dp),
         shape = CircleShape,
         color = if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
-        shadowElevation = if (selected) 2.dp else 0.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
@@ -356,10 +357,9 @@ private fun ScheduleDateTimeCard(
     onTimeChange: (LocalTime) -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 2.dp,
+        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -422,9 +422,9 @@ private fun ScheduleWheel(
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Surface(
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth().height(112.dp),
         ) {
             LazyColumn(state = listState) {
@@ -455,10 +455,10 @@ private fun ExpiryOption(label: String, selected: Boolean, onClick: () -> Unit, 
     Surface(
         onClick = onClick,
         modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
+            if (selected) 2.dp else Hairline,
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {

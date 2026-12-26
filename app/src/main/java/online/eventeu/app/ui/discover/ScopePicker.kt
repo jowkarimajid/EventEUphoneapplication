@@ -9,14 +9,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +23,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import online.eventeu.app.ui.apple.AlertDialog
+import online.eventeu.app.ui.apple.CircularProgressIndicator
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.api.CityDto

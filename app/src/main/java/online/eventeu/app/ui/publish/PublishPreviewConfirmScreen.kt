@@ -16,20 +16,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +34,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.res.stringResource
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.CircularProgressIndicator
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.LinearProgressIndicator
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
@@ -102,7 +103,7 @@ fun PublishPreviewConfirmScreen(
                             modifier = Modifier.size(40.dp),
                             enabled = !published && !ui.submitting,
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Step 8", tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back to Step 8", tint = MaterialTheme.colorScheme.onSurface)
                         }
                         Text("Step 9 of 9", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.size(40.dp))
@@ -120,7 +121,7 @@ fun PublishPreviewConfirmScreen(
         },
         bottomBar = {
             if (!published) {
-                Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+                Surface(color = MaterialTheme.colorScheme.surface) {
                     Column {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Row(
@@ -138,7 +139,7 @@ fun PublishPreviewConfirmScreen(
                                 modifier = Modifier.weight(1f).height(48.dp),
                             ) {
                                 if (ui.submitting) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary)
                                     Spacer(Modifier.size(8.dp))
                                 }
                                 Text(if (draft.editingId != null) "Save changes" else "Publish listing", fontWeight = FontWeight.SemiBold)
@@ -155,10 +156,9 @@ fun PublishPreviewConfirmScreen(
         ) {
             if (published) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, successColor),
-                    shadowElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -192,10 +192,9 @@ fun PublishPreviewConfirmScreen(
                 }
             } else {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 2.dp,
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column {
@@ -210,7 +209,7 @@ fun PublishPreviewConfirmScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant)) {
                                     Text(
                                         androidx.compose.ui.res.stringResource(admissionLabel(draft.admissionType)),
                                         style = MaterialTheme.typography.labelSmall,
@@ -230,7 +229,7 @@ fun PublishPreviewConfirmScreen(
                     }
                 }
                 if (ui.submitError != null || ui.submitFailed || ui.serverErrors.isNotEmpty()) {
-                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(ui.submitError ?: "The listing could not be published. Please try again.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                             ui.serverErrors.forEach { (field, message) ->

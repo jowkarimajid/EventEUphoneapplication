@@ -17,20 +17,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +38,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.Checkbox
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.OutlinedButton
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.BannerAd
 
@@ -70,7 +71,7 @@ fun DeleteAccountScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 androidx.compose.material3.IconButton(onClick = onBack, enabled = !isDeleting, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Account")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back to Account")
                 }
                 Text("Delete Account", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             }
@@ -84,7 +85,7 @@ fun DeleteAccountScreen(
             AnimatedVisibility(visible = !isDeleted) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -98,10 +99,9 @@ fun DeleteAccountScreen(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        shadowElevation = 2.dp,
+                        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -113,9 +113,9 @@ fun DeleteAccountScreen(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth().clickable(enabled = !isDeleting) { confirmed = !confirmed },
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,17 +123,15 @@ fun DeleteAccountScreen(
                                 checked = confirmed,
                                 onCheckedChange = { confirmed = it },
                                 enabled = !isDeleting,
-                                colors = androidx.compose.material3.CheckboxDefaults.colors(
-                                    checkedColor = MaterialTheme.colorScheme.error,
-                                    checkmarkColor = MaterialTheme.colorScheme.onError,
-                                ),
+                                color = MaterialTheme.colorScheme.error,
+                                markColor = MaterialTheme.colorScheme.onError,
                             )
                             Text("I understand that my account, profile, and listings will be deleted.", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
                         modifier = Modifier.fillMaxWidth(),
@@ -185,9 +183,9 @@ fun DeleteAccountScreen(
 
             AnimatedVisibility(visible = isDeleted) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(

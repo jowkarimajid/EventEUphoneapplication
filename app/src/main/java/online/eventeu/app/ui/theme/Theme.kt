@@ -1,5 +1,6 @@
 package online.eventeu.app.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -8,18 +9,22 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import online.eventeu.app.R
+import online.eventeu.app.ui.apple.RowHighlight
 
 /**
  * Theme IDs are deliberately kept stable: existing DataStore values ("teal", "ocean", etc.)
@@ -218,18 +223,16 @@ private fun ColorScheme.withThemeContainers(dark: Boolean): ColorScheme {
 
 fun ColorTheme.swatch(): Color = colorSchemeFor(this, dark = false).primary
 
-val Inter = FontFamily(
-    Font(R.font.inter, FontWeight.Normal),
-    Font(R.font.inter, FontWeight.Medium),
-    Font(R.font.inter, FontWeight.SemiBold),
-    Font(R.font.inter, FontWeight.Bold),
+// Both files are variable fonts: without the variation settings every weight is drawn as regular.
+@OptIn(ExperimentalTextApi::class)
+private fun variableFamily(resId: Int) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+        Font(resId, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+    },
 )
-val Vazirmatn = FontFamily(
-    Font(R.font.vazirmatn, FontWeight.Normal),
-    Font(R.font.vazirmatn, FontWeight.Medium),
-    Font(R.font.vazirmatn, FontWeight.SemiBold),
-    Font(R.font.vazirmatn, FontWeight.Bold),
-)
+
+val Inter = variableFamily(R.font.inter)
+val Vazirmatn = variableFamily(R.font.vazirmatn)
 
 private val RTL_SCRIPT_LANGUAGES = setOf("fa", "ar", "ur", "ps", "ku")
 
@@ -240,23 +243,21 @@ fun editorialTypography(family: FontFamily, relaxed: Boolean): Typography {
         lineHeight = lh(line, arabicLine),
         letterSpacing = if (relaxed) 0.sp else spacing.sp,
     )
-    // Editorial serif headlines for Latin scripts; keep Vazirmatn for RTL scripts
-    // because platform serif fonts vary and can render Arabic/Persian inconsistently.
-    val displayFamily = if (relaxed) family else FontFamily.Serif
     return Typography(
-        displaySmall = style(32, FontWeight.SemiBold, 38, 48, -0.25).copy(fontFamily = displayFamily),
-        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.2).copy(fontFamily = displayFamily),
-        headlineMedium = style(24, FontWeight.SemiBold, 30, 38, -0.15).copy(fontFamily = displayFamily),
-        headlineSmall = style(20, FontWeight.SemiBold, 26, 30).copy(fontFamily = displayFamily),
-        titleLarge = style(18, FontWeight.SemiBold, 24, 30),
-        titleMedium = style(16, FontWeight.SemiBold, 22, 26),
-        titleSmall = style(14, FontWeight.SemiBold, 20, 24, 0.1),
-        bodyLarge = style(16, FontWeight.Normal, 24, 28),
-        bodyMedium = style(14, FontWeight.Normal, 21, 24, 0.1),
-        bodySmall = style(12, FontWeight.Normal, 17, 20, 0.2),
-        labelLarge = style(14, FontWeight.SemiBold, 20, 22, 0.1),
-        labelMedium = style(12, FontWeight.SemiBold, 16, 18, 0.25),
-        labelSmall = style(12, FontWeight.SemiBold, 16, 18, 0.3),
+        // Like iOS: bold sans titles, set tighter the larger they are.
+        displaySmall = style(32, FontWeight.Bold, 38, 48, -0.7),
+        headlineLarge = style(26, FontWeight.Bold, 32, 40, -0.55),
+        headlineMedium = style(24, FontWeight.Bold, 30, 38, -0.5),
+        headlineSmall = style(20, FontWeight.Bold, 26, 30, -0.4),
+        titleLarge = style(18, FontWeight.SemiBold, 24, 30, -0.35),
+        titleMedium = style(16, FontWeight.SemiBold, 22, 26, -0.25),
+        titleSmall = style(14, FontWeight.SemiBold, 20, 24, -0.1),
+        bodyLarge = style(16, FontWeight.Normal, 24, 28, -0.2),
+        bodyMedium = style(14, FontWeight.Normal, 21, 24, 0.0),
+        bodySmall = style(12, FontWeight.Normal, 17, 20, 0.0),
+        labelLarge = style(14, FontWeight.SemiBold, 20, 22, -0.1),
+        labelMedium = style(12, FontWeight.SemiBold, 16, 18),
+        labelSmall = style(12, FontWeight.Medium, 16, 18),
     )
 }
 
@@ -276,12 +277,15 @@ fun EventEuTheme(
         colorScheme = colorSchemeFor(colorTheme, dark),
         typography = typography,
         shapes = Shapes(
-            extraSmall = RoundedCornerShape(4.dp),
-            small = RoundedCornerShape(8.dp),
-            medium = RoundedCornerShape(12.dp),
-            large = RoundedCornerShape(16.dp),
-            extraLarge = RoundedCornerShape(24.dp),
+            extraSmall = RoundedCornerShape(12.dp),
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(20.dp),
+            extraLarge = RoundedCornerShape(28.dp),
         ),
-        content = content,
+        content = {
+            val highlight = RowHighlight(MaterialTheme.colorScheme.onSurface)
+            CompositionLocalProvider(LocalIndication provides highlight, content = content)
+        },
     )
 }

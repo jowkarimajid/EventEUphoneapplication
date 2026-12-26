@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Public
@@ -26,6 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import online.eventeu.app.ui.apple.Button
+import online.eventeu.app.ui.apple.CircularProgressIndicator
+import online.eventeu.app.ui.apple.Hairline
+import online.eventeu.app.ui.apple.HorizontalDivider
+import online.eventeu.app.ui.apple.IconButton
+import online.eventeu.app.ui.apple.OutlinedTextField
+import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
@@ -129,7 +136,7 @@ fun GeographicScopeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to Discover")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBackIos, contentDescription = "Back to Discover")
                     }
                     Column(Modifier.weight(1f)) {
                         Text("Geographic Scope", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -160,10 +167,9 @@ fun GeographicScopeScreen(
         ) {
             Surface(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 2.dp,
+                border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(12.dp),
@@ -212,14 +218,14 @@ fun GeographicScopeScreen(
                     onValueChange = { countryQuery = it; countrySuggestionsOpen = true },
                     placeholder = { Text("Search European country...") },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 )
                 if (countrySuggestionsOpen && countryQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 210.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     when {
                         loadingCountries -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -273,13 +279,13 @@ fun GeographicScopeScreen(
                             onValueChange = { newCityInput = it; cityQuery = it; selectedCity = null },
                             placeholder = { Text("Enter a city to search...") },
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f),
                         )
                         Button(
                             onClick = { cityQuery = newCityInput.trim(); selectedCity = null },
                             enabled = newCityInput.isNotBlank(),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.height(52.dp),
                         ) { Text("Use") }
                     }
@@ -290,14 +296,14 @@ fun GeographicScopeScreen(
                     enabled = selectedCountry != null,
                     placeholder = { Text("Search city...") },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 )
                 if (citySuggestionsOpen && cityQuery.trim().isNotEmpty()) Surface(
                     Modifier.fillMaxWidth().heightIn(max = 174.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(Hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     when {
                         loadingCities -> Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
