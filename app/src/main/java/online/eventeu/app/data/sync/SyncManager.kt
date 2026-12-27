@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import online.eventeu.app.data.db.SyncStateDao
+import online.eventeu.app.data.log.ErrorCode
 
 /** [downloaded] of [total] listings arrived during a country's first download; [total] is 0 otherwise. */
 data class SyncUi(
@@ -17,6 +18,8 @@ data class SyncUi(
     val lastSyncedAt: Long = 0,
     val downloaded: Int = 0,
     val total: Int = 0,
+    /** Why the last sync [failed]. */
+    val code: ErrorCode? = null,
 )
 
 /**
@@ -31,6 +34,8 @@ class SyncManager(
     private val country: suspend () -> String?,
     /** Runs after a successful sync. */
     private val afterSync: suspend (String) -> Unit = {},
+    /** Logs why a sync failed and returns the code; the first argument is what failed. */
+    private val report: (ErrorCode, Exception) -> ErrorCode? = { _, _ -> null },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _state = MutableStateFlow(SyncUi())
@@ -82,7 +87,8 @@ class SyncManager(
             _state.value = SyncUi(lastSyncedAt = last)
             throw e
         } catch (e: Exception) {
-            _state.value = SyncUi(failed = true, lastSyncedAt = last)
+            val step = if (before?.bootstrapComplete == true) ErrorCode.SYNC else ErrorCode.FIRST_DOWNLOAD
+            _state.value = SyncUi(failed = true, lastSyncedAt = last, code = report(step, e))
             return
         }
         afterSync(code)

@@ -25,6 +25,7 @@ ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
 ## Build
 
 Step-by-step install guide in Persian: [docs/INSTALL_fa.md](docs/INSTALL_fa.md).
+Error codes that the app shows (Log center): [docs/error-codes.md](docs/error-codes.md).
 
 
 Requirements: JDK 17+, Android SDK with platform 36 (`ANDROID_HOME` or `local.properties`).

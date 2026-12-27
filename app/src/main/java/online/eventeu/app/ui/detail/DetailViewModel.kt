@@ -15,6 +15,7 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ReportInputDto
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.translate.TranslationOutcome
 
@@ -23,7 +24,8 @@ sealed interface TranslationUi {
     data object Working : TranslationUi
     data class Shown(val title: String, val description: String, val from: String) : TranslationUi
     data object ModelMissing : TranslationUi
-    data object Unavailable : TranslationUi
+    /** [code] is null for a language the phone cannot translate, which is no error. */
+    data class Unavailable(val code: ErrorCode?) : TranslationUi
 }
 
 class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
@@ -35,7 +37,8 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
 
     /** True when the listing no longer exists (deleted or expired). */
     val gone = MutableStateFlow(false)
-    val loadFailed = MutableStateFlow(false)
+    /** Why the listing could not be loaded. */
+    val loadFailed = MutableStateFlow<ErrorCode?>(null)
     val translation = MutableStateFlow<TranslationUi>(TranslationUi.Idle)
     val showOriginal = MutableStateFlow(false)
 
@@ -50,8 +53,9 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
                         c.listings.forget(id)
                         return@launch
                     }
+                    val code = c.errors.record(ErrorCode.OPEN_PAGE, e)
                     if (listing.value == null) {
-                        loadFailed.value = true
+                        loadFailed.value = code
                         return@launch
                     }
                 }
@@ -79,16 +83,22 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
             is TranslationOutcome.Translated -> TranslationUi.Shown(r.title, r.description, r.from)
             TranslationOutcome.NotNeeded -> TranslationUi.Idle
             TranslationOutcome.ModelMissing -> TranslationUi.ModelMissing
-            TranslationOutcome.Unsupported, is TranslationOutcome.Failed -> TranslationUi.Unavailable
+            TranslationOutcome.Unsupported -> TranslationUi.Unavailable(null)
+            is TranslationOutcome.Failed -> TranslationUi.Unavailable(
+                c.errors.record(if (r.downloading) ErrorCode.LANGUAGE_DOWNLOAD else ErrorCode.TRANSLATION, r.error),
+            )
         }
     }
 
     fun toggleOriginal() { showOriginal.value = !showOriginal.value }
 
     /** Ordinary report (spec §8). Reports enter moderation and never change the listing directly. */
-    suspend fun report(reason: String, explanation: String): Result<Unit> = resultOf {
+    suspend fun report(reason: String, explanation: String, step: ErrorCode = ErrorCode.REPORT): Result<Unit> = resultOf {
         c.listings.report(ReportInputDto(id, reason, explanation.ifBlank { null }))
         Unit
+    }.onFailure {
+        // 409 is no error: this listing was already reported.
+        if ((it as? ApiException)?.status != 409) c.errors.record(step, it)
     }
 
     /** "Report incorrect translation" is sent as an ordinary report with reason "other". */
@@ -99,6 +109,6 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
             if (t != null) append(" (").append(t.from).append(" → ").append(c.translation.targetLanguage()).append(")")
             if (note.isNotBlank()) append(": ").append(note)
         }
-        return report("other", text)
+        return report("other", text, ErrorCode.TRANSLATION_REPORT)
     }
 }

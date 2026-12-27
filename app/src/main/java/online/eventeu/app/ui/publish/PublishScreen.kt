@@ -43,6 +43,7 @@ import online.eventeu.app.ui.apple.Switch
 import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.R
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.i18n.Languages
 import online.eventeu.app.ui.account.SignInPrompt
 import online.eventeu.app.ui.components.EditorialPanel
@@ -266,7 +267,7 @@ fun PublishScreen(
                     Text(stringResource(R.string.preview_hint), style = MaterialTheme.typography.bodyMedium)
                     ListingCard(d.toPreview(ui), onClick = {}, featured = d.imageUrl != null)
                     if (ui.serverErrors.isNotEmpty() || ui.submitError != null || ui.submitFailed) {
-                        Text(ui.submitError ?: stringResource(R.string.error_generic), color = MaterialTheme.colorScheme.error)
+                        Text(ui.submitError ?: stringResource(R.string.error_generic).withCode(ui.submitErrorCode), color = MaterialTheme.colorScheme.error)
                         ui.serverErrors.forEach { (k, v) ->
                             TextButton(onClick = { vm.goTo(DraftValidator.stepOf(k)) }) { Text("$k: $v") }
                         }
@@ -336,7 +337,7 @@ private fun ImageStep(ui: PublishUi, vm: PublishViewModel) {
                 "too_small" -> stringResource(R.string.image_too_small)
                 "failed" -> stringResource(R.string.upload_failed)
                 else -> it
-            },
+            }.withCode(ui.imageErrorCode),
             color = MaterialTheme.colorScheme.error,
         )
     }

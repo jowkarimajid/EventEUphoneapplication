@@ -59,6 +59,8 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.toEntity
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.data.outbox.toListing
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.account.SignInPrompt
@@ -79,12 +81,12 @@ fun MyListingsScreen(
     val session by c.auth.session.collectAsStateWithLifecycle()
     val adsAllowed = rememberAdsAllowed()
     var listings by remember { mutableStateOf<List<ListingDto>?>(null) }
-    var error by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<ErrorCode?>(null) }
     var loading by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var pendingDelete by remember { mutableStateOf<ListingDto?>(null) }
     var deletingId by remember { mutableStateOf<String?>(null) }
-    var deleteFailed by remember { mutableStateOf(false) }
+    var deleteFailed by remember { mutableStateOf<ErrorCode?>(null) }
     val scope = rememberCoroutineScope()
 
     if (session == null) {
@@ -102,11 +104,11 @@ fun MyListingsScreen(
     // Runs again when the background has sent something.
     LaunchedEffect(userId, reload, outbox.size) {
         loading = true
-        error = false
+        error = null
         if (listings == null) listings = c.listings.savedMyListings(userId)
         resultOf { c.listings.myListings(userId) }
             .onSuccess { listings = it }
-            .onFailure { error = true }
+            .onFailure { error = c.errors.record(ErrorCode.MY_LISTINGS, it) }
         loading = false
     }
 
@@ -135,13 +137,13 @@ fun MyListingsScreen(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (error && current != null) {
+        if (error != null && current != null) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(stringResource(R.string.error_network), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.error_network).withCode(error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = { reload++ }) { Text(stringResource(R.string.retry)) }
             }
         }
@@ -152,8 +154,8 @@ fun MyListingsScreen(
             modifier = Modifier.weight(1f),
         ) {
             when {
-                error && current == null -> MessageState(
-                    title = stringResource(R.string.error_network),
+                error != null && current == null -> MessageState(
+                    title = stringResource(R.string.error_network).withCode(error),
                     actionLabel = stringResource(R.string.retry),
                     onAction = { reload++ },
                 )
@@ -182,7 +184,7 @@ fun MyListingsScreen(
                                 // Before it is published there is no page to open, only the form.
                                 onOpen = { if (entry == null) onOpen(listing.id) else onEdit(entry.id) },
                                 onEdit = { onEdit(entry?.id ?: listing.id) },
-                                onDelete = { deleteFailed = false; pendingDelete = listing },
+                                onDelete = { deleteFailed = null; pendingDelete = listing },
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
@@ -214,9 +216,9 @@ fun MyListingsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (deleteFailed) {
+                    if (deleteFailed != null) {
                         Text(
-                            text = stringResource(R.string.error_network),
+                            text = stringResource(R.string.error_network).withCode(deleteFailed),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -234,10 +236,10 @@ fun MyListingsScreen(
                             resultOf { if (entry != null) c.outbox.remove(entry.id) else c.listings.delete(listing.id) }
                                 .onSuccess {
                                     if (entry == null) listings = listings.orEmpty().filterNot { it.id == listing.id }
-                                    error = false
+                                    error = null
                                     pendingDelete = null
                                 }
-                                .onFailure { deleteFailed = true }
+                                .onFailure { deleteFailed = c.errors.record(ErrorCode.LISTING_NOT_DELETED, it) }
                             deletingId = null
                         }
                     },

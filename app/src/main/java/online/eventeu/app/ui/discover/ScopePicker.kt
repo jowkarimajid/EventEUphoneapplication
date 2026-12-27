@@ -32,6 +32,9 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
@@ -54,10 +57,10 @@ fun ScopePickerDialog(
     var cities by remember { mutableStateOf<List<CityDto>?>(null) }
     var country by remember { mutableStateOf<CountryDto?>(null) }
     var query by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<ErrorCode?>(null) }
 
     LaunchedEffect(Unit) {
-        countries = resultOf { container.reference.countries() }.onFailure { error = true }.getOrNull()
+        countries = resultOf { container.reference.countries() }.onFailure { error = errorCode(ErrorCode.PLACES_AND_CATEGORIES, it) }.getOrNull()
     }
     LaunchedEffect(country) {
         val c = country ?: return@LaunchedEffect
@@ -103,7 +106,7 @@ fun ScopePickerDialog(
                 }
                 val q = query.trim().lowercase()
                 when {
-                    error -> Text(stringResource(R.string.error_network), Modifier.padding(top = 12.dp))
+                    error != null -> Text(stringResource(R.string.error_network).withCode(error), Modifier.padding(top = 12.dp))
                     country == null && countries == null -> CircularProgressIndicator(Modifier.padding(16.dp))
                     country == null -> {
                         EditorialSectionHeader(title = stringResource(R.string.scope_country_step))

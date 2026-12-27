@@ -72,6 +72,10 @@ class KeystoreSecretBox(private val alias: String = "eventeu_session_key") : Sec
 class SessionStore(private val file: File, private val box: SecretBox) {
     constructor(context: Context) : this(File(context.noBackupFilesDir, "session.bin"), KeystoreSecretBox())
 
+    /** Why a stored session could not be read; the person has to sign in again. */
+    var loadFailure: Throwable? = null
+        private set
+
     private val state = MutableStateFlow(load())
     val session: StateFlow<Session?> = state.asStateFlow()
     val current: Session? get() = state.value
@@ -81,6 +85,7 @@ class SessionStore(private val file: File, private val box: SecretBox) {
         val plain = box.open(Base64.decode(file.readBytes(), Base64.NO_WRAP))
         ApiJson.decodeFromString(Session.serializer(), plain.decodeToString())
     }.getOrElse {
+        loadFailure = it
         file.delete()
         null
     }

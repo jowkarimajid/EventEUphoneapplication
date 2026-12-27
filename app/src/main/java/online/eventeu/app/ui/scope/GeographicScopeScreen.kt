@@ -39,6 +39,9 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.localName
 import kotlinx.coroutines.flow.first
@@ -70,7 +73,7 @@ fun GeographicScopeScreen(
     var showAddCityBox by remember { mutableStateOf(false) }
     var loadingCountries by remember { mutableStateOf(true) }
     var loadingCities by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<ErrorCode?>(null) }
     var savedCityId by remember { mutableStateOf(initialCityId) }
     var countrySuggestionsOpen by remember { mutableStateOf(false) }
     var citySuggestionsOpen by remember { mutableStateOf(false) }
@@ -80,7 +83,7 @@ fun GeographicScopeScreen(
         savedCityId = initialCityId ?: savedSettings.cityId
         val result = resultOf { container.reference.countries() }
         countries = result.getOrDefault(emptyList())
-        error = result.isFailure
+        error = result.exceptionOrNull()?.let { errorCode(ErrorCode.PLACES_AND_CATEGORIES, it) }
         loadingCountries = false
         val savedCode = initialCountryCode ?: savedSettings.country
         selectedCountry = if (savedCode == AppSettings.ALL_COUNTRIES) null else (
@@ -106,7 +109,7 @@ fun GeographicScopeScreen(
         loadingCities = true
         val result = resultOf { container.reference.cities(country.code) }
         cities = result.getOrDefault(emptyList())
-        if (result.isFailure) error = true
+        result.onFailure { error = errorCode(ErrorCode.PLACES_AND_CATEGORIES, it) }
         selectedCity = cities.firstOrNull { it.id == savedCityId }
         cityQuery = selectedCity?.let { it.localizedNames[java.util.Locale.getDefault().language] ?: it.name } ?: "All cities"
         loadingCities = false
@@ -338,9 +341,9 @@ fun GeographicScopeScreen(
                     }
                 }
             }
-            if (error) {
+            error?.let {
                 Text(
-                    "Some reference data could not be refreshed. Cached data may still be available.",
+                    "Some reference data could not be refreshed. Cached data may still be available.".withCode(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

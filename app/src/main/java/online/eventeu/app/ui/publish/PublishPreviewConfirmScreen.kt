@@ -45,6 +45,7 @@ import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.ads.rememberRewardOffer
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.ListingImage
 import online.eventeu.app.ui.components.admissionLabel
 import online.eventeu.app.ui.components.attendanceLabel
@@ -233,7 +234,7 @@ fun PublishPreviewConfirmScreen(
                 if (ui.submitError != null || ui.submitFailed || ui.serverErrors.isNotEmpty()) {
                     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(ui.submitError ?: "The listing could not be published. Please try again.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+                            Text(ui.submitError ?: "The listing could not be published. Please try again.".withCode(ui.submitErrorCode), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                             ui.serverErrors.forEach { (field, message) ->
                                 TextButton(onClick = { vm.goTo(DraftValidator.stepOf(field)) }) { Text(field + ": " + message) }
                             }

@@ -77,11 +77,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
@@ -132,7 +136,7 @@ fun DetailScreen(
         val l = listing
         when {
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
-            l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
+            l == null && failed != null -> MessageState(stringResource(R.string.error_network).withCode(failed), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
             else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, onReportListing, Modifier.padding(padding))
         }
@@ -434,7 +438,10 @@ private fun DetailBody(
     if (translationReportOpen) {
         TranslationReportDialog(onDismiss = { translationReportOpen = false }) { note ->
             translationReportOpen = false
-            scope.launch { snackbar.showSnackbar(if (vm.reportTranslation(note).isSuccess) thanks else genericError) }
+            scope.launch { 
+                val error = vm.reportTranslation(note).exceptionOrNull()
+                snackbar.showSnackbar(if (error == null) thanks else genericError.withCode(errorCode(ErrorCode.TRANSLATION_REPORT, error)))
+            }
         }
     }
 }
@@ -466,7 +473,7 @@ private fun TranslationRow(
             }
             Text(stringResource(R.string.translation_download_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TranslationUi.Unavailable -> Text(stringResource(R.string.translation_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        is TranslationUi.Unavailable -> Text(stringResource(R.string.translation_unavailable).withCode(t.code), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TranslationUi.Idle -> Unit
     }
 }
@@ -518,7 +525,10 @@ fun openUrl(ctx: Context, url: String) {
     val uri = Uri.parse(url)
     if (uri.scheme != "https" && uri.scheme != "http") return
     runCatching { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(ctx, uri) }
-        .onFailure { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
+        .onFailure {
+            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                .onFailure { (ctx.applicationContext as? EventEuApp)?.container?.errors?.record(ErrorCode.LINK, it) }
+        }
 }
 
 /** Opens an external navigation app (spec §12.4); EventEU does not provide turn-by-turn navigation. */

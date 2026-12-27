@@ -17,6 +17,8 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import online.eventeu.app.EventEuApp
+import online.eventeu.app.data.log.ErrorCode
 
 /**
  * MapLibre Native in Compose (spec §12). Prefer the backend's hosted style URL; when it is
@@ -32,7 +34,13 @@ fun MapLibreView(
     onReady: (MapLibreMap, Style) -> Unit,
 ) {
     val context = LocalContext.current
-    val mapView = remember { createMapView(context) }
+    val mapView = remember {
+        createMapView(context).apply {
+            addOnDidFailLoadingMapListener { message ->
+                (context.applicationContext as? EventEuApp)?.container?.errors?.add(ErrorCode.MAP, detail = message.orEmpty())
+            }
+        }
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     DisposableEffect(lifecycle, mapView) {

@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.SignInNoAnswer
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.ui.account.signInErrorText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,7 +47,7 @@ class GoogleSignInTest {
         }.signIn(activity, "n")
         assertEquals(2, asked.size)
         assertTrue(asked[1] is GetGoogleIdOption)
-        assertEquals(GoogleSignInResult.Failed("button"), result)
+        assertEquals(GoogleSignInResult.Failed("button", ErrorCode.SIGN_IN_NO_ACCOUNT), result)
     }
 
     @Test fun silenceEndsInsteadOfHanging() = runTest {
@@ -58,7 +59,7 @@ class GoogleSignInTest {
     }
 
     @Test fun aRefusalNamesWhatGoogleCompares() {
-        val text = signInErrorText(activity, SignInCancelled("cancelled", "887907974698-abc.apps.googleusercontent.com"))
+        val text = signInErrorText(activity, SignInCancelled("cancelled", "887907974698-abc.apps.googleusercontent.com"), null)
         assertTrue(text, text.contains("Package: ${activity.packageName}\n"))
         assertTrue(text, text.endsWith("Google project: 887907974698"))
         assertEquals("A9:99:3E:36:47:06:81:6A:BA:3E:25:71:78:50:C2:6C:9C:D0:D8:9D", sha1Fingerprint("abc".toByteArray()))
@@ -73,9 +74,9 @@ class GoogleSignInTest {
     }
 
     @Test fun everyFailureHasVisibleText() {
-        assertTrue(signInErrorText(activity, SignInCancelled("[16] reason")).contains("[16] reason\nEventEU "))
+        assertTrue(signInErrorText(activity, SignInCancelled("[16] reason"), null).contains("[16] reason\nEventEU "))
         for (error in listOf(null, SignInCancelled(""), SignInNoAnswer(), IllegalStateException())) {
-            assertTrue(signInErrorText(activity, error).isNotBlank())
+            assertTrue(signInErrorText(activity, error, null).isNotBlank())
         }
     }
 }

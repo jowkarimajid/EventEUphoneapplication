@@ -50,6 +50,7 @@ import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.PublisherDto
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.EditorialPanel
 import online.eventeu.app.ui.components.ListingCard
 import online.eventeu.app.ui.components.MessageState
@@ -105,8 +106,8 @@ fun PublisherScreen(
                 modifier = Modifier.padding(padding),
             )
 
-            PublisherUi.Failed -> MessageState(
-                title = stringResource(R.string.error_network),
+            is PublisherUi.Failed -> MessageState(
+                title = stringResource(R.string.error_network).withCode(state.code),
                 icon = Icons.Outlined.EventBusy,
                 actionLabel = stringResource(R.string.retry),
                 onAction = vm::load,

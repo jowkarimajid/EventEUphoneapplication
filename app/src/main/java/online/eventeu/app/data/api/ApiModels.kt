@@ -21,6 +21,8 @@ data class ApiErrorBody(
     val code: String = "",
     val message: String = "",
     val fields: Map<String, String> = emptyMap(),
+    /** The server's own error code, which also stands in its log. */
+    val ref: String = "",
 )
 
 @Serializable

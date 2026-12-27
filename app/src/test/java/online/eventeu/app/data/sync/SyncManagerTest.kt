@@ -15,6 +15,8 @@ import online.eventeu.app.data.api.BootstrapPageDto
 import online.eventeu.app.data.api.ChangesDto
 import online.eventeu.app.data.api.ListingDto
 import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,7 +41,7 @@ class SyncManagerTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries().build()
         val engine = SyncEngine(db, remote) { now }
-        manager = SyncManager(scope, engine, db.syncState(), { country }, { finished += it }) { now }
+        manager = SyncManager(scope, engine, db.syncState(), { country }, { finished += it }, { step, e -> errorCode(step, e) }) { now }
     }
 
     @After
@@ -69,7 +71,7 @@ class SyncManagerTest {
     fun `a failed sync is reported and can be repeated`() = runBlocking {
         remote.offline = true
         manager.onAppOpened()
-        manager.state.first { it.failed }
+        assertEquals(ErrorCode.FIRST_DOWNLOAD, manager.state.first { it.failed }.code)
         remote.offline = false
         waitFor { manager.refresh(); finished.isNotEmpty() }
         assertEquals(1, db.listings().syncedIds("CY").size)

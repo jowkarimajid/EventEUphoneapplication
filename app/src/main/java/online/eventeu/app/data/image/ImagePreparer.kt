@@ -12,6 +12,9 @@ import java.io.ByteArrayOutputStream
 
 class ImageTooSmallException : Exception("image too small")
 
+/** The file is no picture, or of a kind that Android cannot read. */
+class ImageFormatException : Exception("unsupported image")
+
 /**
  * Prepares a picked photo for upload (spec §10.2): honours EXIF orientation, scales the longest
  * side to at most [MAX_DIMENSION] px, and re-encodes as JPEG quality ~80. Re-encoding drops all
@@ -25,11 +28,12 @@ object ImagePreparer {
     suspend fun prepare(resolver: ContentResolver, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw ImageFormatException()
         if (bounds.outWidth < MIN_DIMENSION || bounds.outHeight < MIN_DIMENSION) throw ImageTooSmallException()
 
         val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, MAX_DIMENSION) }
         val decoded = resolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, opts) }
-            ?: throw IllegalArgumentException("unsupported image")
+            ?: throw ImageFormatException()
         val orientation = runCatching {
             resolver.openInputStream(uri)!!.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
         }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)

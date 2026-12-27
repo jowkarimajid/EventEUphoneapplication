@@ -53,6 +53,9 @@ import online.eventeu.app.ui.apple.RadioButton
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.ApiException
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.detail.DetailViewModel
 
 private data class ReportReasonOption(val value: String, val label: String)
@@ -80,7 +83,7 @@ fun ReportListingScreen(
     var isSubmitted by rememberSaveable { mutableStateOf(false) }
     var isAlreadyReported by rememberSaveable { mutableStateOf(false) }
     var isSubmitting by remember { mutableStateOf(false) }
-    var submitFailed by remember { mutableStateOf(false) }
+    var submitFailed by remember { mutableStateOf<ErrorCode?>(null) }
     val scope = rememberCoroutineScope()
     val adsAllowed = rememberAdsAllowed()
     val listing by vm.listing.collectAsStateWithLifecycle()
@@ -151,8 +154,8 @@ fun ReportListingScreen(
                 }
             }
 
-            if (submitFailed) {
-                Text("We could not submit your report. Please check your connection and try again.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            submitFailed?.let {
+                Text("We could not submit your report. Please check your connection and try again.".withCode(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
             if (!isSubmitted) {
@@ -223,13 +226,13 @@ fun ReportListingScreen(
                             onClick = {
                                 if (!isSubmitting && listing != null) {
                                     isSubmitting = true
-                                    submitFailed = false
+                                    submitFailed = null
                                     scope.launch {
                                         val result = vm.report(selectedReason, explanation.trim())
                                         val apiError = result.exceptionOrNull() as? ApiException
                                         isAlreadyReported = apiError?.status == 409
                                         isSubmitted = result.isSuccess
-                                        submitFailed = result.isFailure && !isAlreadyReported
+                                        submitFailed = result.exceptionOrNull()?.takeUnless { isAlreadyReported }?.let { errorCode(ErrorCode.REPORT, it) }
                                         isSubmitting = false
                                     }
                                 }

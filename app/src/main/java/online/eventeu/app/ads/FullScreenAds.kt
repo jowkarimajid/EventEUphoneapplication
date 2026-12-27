@@ -27,7 +27,11 @@ class InterstitialAds(
         InterstitialAd.load(appContext, BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(loaded: InterstitialAd) { ad = loaded; loading = false; freshness.onLoaded() }
-                override fun onAdFailedToLoad(error: LoadAdError) { ad = null; loading = false }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    ad = null
+                    loading = false
+                    appContext.logAdNotLoaded("interstitial", error)
+                }
             })
     }
 
@@ -38,7 +42,11 @@ class InterstitialAds(
         ad = null
         ready.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() { gate.onClosed(); preload() }
-            override fun onAdFailedToShowFullScreenContent(error: AdError) { gate.onClosed(); preload() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                appContext.logAdNotShown("interstitial", error)
+                gate.onClosed()
+                preload()
+            }
         }
         pacer.onShown(now)
         gate.onOpened()

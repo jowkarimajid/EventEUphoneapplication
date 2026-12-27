@@ -111,7 +111,7 @@ class AccountPagesTest {
         inDialog("Delete account").performClick()
         compose.waitForIdle()
         assertEquals(1, sent.size)
-        compose.onNodeWithText("No connection").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("No connection (E702)").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Thank you for spending time with us").assertDoesNotExist()
     }
 }
