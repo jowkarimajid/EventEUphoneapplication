@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">लिस्टिंग प्रकाशित और प्रबंधित करने के लिए साइन इन करें। ब्राउज़ करने के लिए खाते की ज़रूरत नहीं है।</string>
     <string name="sign_in_privacy_note">आपका ईमेल निजी रहता है। लिस्टिंग पर केवल आपका चुना हुआ सार्वजनिक नाम दिखता है।</string>
     <string name="sign_in_failed">साइन इन नहीं हो सका।</string>
+    <string name="sign_in_not_completed">साइन इन पूरा नहीं हुआ। अगर आपने Google की विंडो खुद बंद नहीं की, तो नीचे दिया संदेश हमें भेजें।</string>
+    <string name="sign_in_no_answer">Google ने साइन इन विंडो नहीं खोली। Google Play services अपडेट करें, कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="signed_in_as">%1$s के रूप में साइन इन (निजी)</string>
     <string name="public_profile">सार्वजनिक प्रकाशक प्रोफ़ाइल</string>
     <string name="public_profile_hint">यह नाम आपकी लिस्टिंग पर दिखता है। यह कोई व्यक्ति, कंपनी, संगठन या समुदाय हो सकता है।</string>

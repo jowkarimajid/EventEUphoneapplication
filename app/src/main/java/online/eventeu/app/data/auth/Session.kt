@@ -99,4 +99,12 @@ class SessionStore(private val file: File, private val box: SecretBox) {
         file.delete()
         state.value = null
     }
+
+    /** Told why, when the server ended the session (not when the person signed out). */
+    @Volatile var onRejected: (Throwable) -> Unit = {}
+
+    fun reject(reason: Throwable) {
+        clear()
+        onRejected(reason)
+    }
 }

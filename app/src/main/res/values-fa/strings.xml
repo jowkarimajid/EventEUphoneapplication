@@ -107,6 +107,8 @@
     <string name="sign_in_benefits">برای انتشار و مدیریت آگهی‌ها وارد شوید. برای مرور نیازی به حساب نیست.</string>
     <string name="sign_in_privacy_note">ایمیل شما خصوصی می‌ماند. آگهی‌ها فقط نام عمومی انتخابی شما را نشان می‌دهند.</string>
     <string name="sign_in_failed">ورود انجام نشد.</string>
+    <string name="sign_in_not_completed">ورود کامل نشد. اگر خودتان پنجرهٔ گوگل را نبسته‌اید، پیام زیر را برای ما بفرستید.</string>
+    <string name="sign_in_no_answer">گوگل پنجرهٔ ورود را باز نکرد. Google Play services را به‌روز کنید، اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="signed_in_as">واردشده با %1$s (خصوصی)</string>
     <string name="public_profile">نمایه عمومی منتشرکننده</string>
     <string name="public_profile_hint">این نام روی آگهی‌های شما نمایش داده می‌شود و می‌تواند نام شخص، شرکت، سازمان یا گروه باشد.</string>

@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">Accedi per pubblicare e gestire annunci. Per navigare non serve un account.</string>
     <string name="sign_in_privacy_note">La tua email resta privata. Gli annunci mostrano solo il nome pubblico che scegli.</string>
     <string name="sign_in_failed">Accesso non riuscito.</string>
+    <string name="sign_in_not_completed">L’accesso non è stato completato. Se non hai chiuso tu la finestra di Google, inviaci il messaggio qui sotto.</string>
+    <string name="sign_in_no_answer">Google non ha aperto la finestra di accesso. Aggiorna Google Play Services, controlla la connessione e riprova.</string>
     <string name="signed_in_as">Accesso effettuato come %1$s (privato)</string>
     <string name="public_profile">Profilo pubblico dell’autore</string>
     <string name="public_profile_hint">Questo nome appare sui tuoi annunci. Può essere una persona, un’azienda, un’organizzazione o una comunità.</string>

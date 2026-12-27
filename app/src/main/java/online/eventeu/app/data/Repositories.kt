@@ -250,7 +250,8 @@ class AuthRepository(
                         refreshToken = login.tokens.refreshToken,
                     ).also(store::save)
                 }
-                GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled())
+                is GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled(r.detail, clientId))
+                GoogleSignInResult.NoAnswer -> Result.failure(SignInNoAnswer())
                 is GoogleSignInResult.Failed -> Result.failure(IllegalStateException(r.message))
             }
         } catch (e: CancellationException) {
@@ -289,4 +290,8 @@ class AuthRepository(
     }
 }
 
-class SignInCancelled : Exception("cancelled")
+/** Sign-in ended without an account; [message] is what Google reported. */
+class SignInCancelled(detail: String, val clientId: String = "") : Exception(detail)
+
+/** Google opened no window and gave no answer. */
+class SignInNoAnswer : Exception("no answer from Google")

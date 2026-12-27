@@ -105,6 +105,8 @@
     <string name="sign_in_benefits">Melde dich an, um Einträge zu veröffentlichen und zu verwalten. Zum Stöbern brauchst du kein Konto.</string>
     <string name="sign_in_privacy_note">Deine E-Mail bleibt privat. Einträge zeigen nur den öffentlichen Namen, den du wählst.</string>
     <string name="sign_in_failed">Anmeldung fehlgeschlagen.</string>
+    <string name="sign_in_not_completed">Die Anmeldung wurde nicht abgeschlossen. Wenn du das Google-Fenster nicht selbst geschlossen hast, sende uns bitte die folgende Meldung.</string>
+    <string name="sign_in_no_answer">Google hat das Anmeldefenster nicht geöffnet. Aktualisiere die Google Play-Dienste, prüfe deine Verbindung und versuche es erneut.</string>
     <string name="signed_in_as">Angemeldet als %1$s (privat)</string>
     <string name="public_profile">Öffentliches Herausgeberprofil</string>
     <string name="public_profile_hint">Dieser Name erscheint auf deinen Einträgen. Es kann eine Person, ein Unternehmen, eine Organisation oder eine Community sein.</string>

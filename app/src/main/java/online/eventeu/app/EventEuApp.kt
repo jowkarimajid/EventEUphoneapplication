@@ -37,6 +37,7 @@ import online.eventeu.app.data.api.ListingInputDto
 import online.eventeu.app.data.auth.AuthInterceptor
 import online.eventeu.app.data.auth.RefreshAuthenticator
 import online.eventeu.app.data.auth.SessionStore
+import online.eventeu.app.data.auth.SignInController
 import online.eventeu.app.data.auth.TokenRefresher
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.outbox.OutboxRemote
@@ -90,6 +91,7 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
         outbox.removeAll(userId)
         listings.forgetMyListings(userId)
     }
+    val signIn = SignInController(CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate), sessionStore)
     val syncEngine = SyncEngine(db, ApiSyncRemote(api))
     val sync = SyncManager(
         scope = scope,
