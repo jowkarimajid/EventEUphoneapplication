@@ -33,6 +33,17 @@ Version 14 of the app had 30 codes, some of them wider than now:
 | E703 | E705, E706 |
 | E901 | E904, E905, E920 to E928 |
 
+What E101 and E104 prove (`signInErrorCode`): Google reports a refusal and a closed window with the same
+words, so the app compares its own signature with Google Play's key (`PLAY_SIGNING_SHA1`).
+
+- **E104**, Google Play build only: the installed copy is not signed with that key.
+- **E101** in the Google Play build: that key is among the copy's signatures, or the signature could not be
+  read (then there is no `SHA-1` line under the code). Two `SHA-1` lines mean that the key was changed;
+  the older one may need an Android OAuth client too.
+- **E101** in a test APK (version ends in `-debug`): proves nothing. Test APKs skip the comparison, and they
+  have another package name (`online.eventeu.app.debug`) and key, so Google refuses them unless they have
+  an Android OAuth client of their own.
+
 ## Google sign-in and session / ورود با گوگل
 
 | Code | Meaning | معنی | What support should check / کار پشتیبانی |
