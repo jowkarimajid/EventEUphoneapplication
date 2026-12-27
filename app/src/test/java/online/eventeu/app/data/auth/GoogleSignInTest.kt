@@ -58,7 +58,7 @@ class GoogleSignInTest {
     }
 
     @Test fun everyFailureHasVisibleText() {
-        assertTrue(signInErrorText(activity, SignInCancelled("[16] reason")).endsWith("[16] reason"))
+        assertTrue(signInErrorText(activity, SignInCancelled("[16] reason")).contains("[16] reason\nEventEU "))
         for (error in listOf(null, SignInCancelled(""), SignInNoAnswer(), IllegalStateException())) {
             assertTrue(signInErrorText(activity, error).isNotBlank())
         }

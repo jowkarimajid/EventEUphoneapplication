@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import online.eventeu.app.ui.apple.AlertDialog
 import online.eventeu.app.ui.apple.Button
@@ -61,9 +60,7 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val c = (ctx.applicationContext as EventEuApp).container
     val activity = ctx.findActivity()
-    val scope = rememberCoroutineScope()
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    val signIn by c.signIn.state.collectAsStateWithLifecycle()
     val invalidProfileName = stringResource(R.string.error_display_name)
     val invalidProfileUrl = stringResource(R.string.error_url)
     Column(
@@ -87,30 +84,14 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
                     subtitle = stringResource(R.string.sign_in_privacy_note),
                 )
                 Button(
-                    enabled = !busy,
+                    enabled = !signIn.busy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        val signInActivity = activity ?: run {
-                            error = signInErrorText(ctx, null)
-                            return@Button
-                        }
-                        busy = true
-                        error = null
-                        scope.launch {
-                            try {
-                                c.auth.signIn(signInActivity).onFailure { error = signInErrorText(ctx, it) }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                error = signInErrorText(ctx, e)
-                            } finally {
-                                busy = false
-                            }
-                        }
+                        c.startSignIn(activity)
                     },
                 ) { Text(stringResource(R.string.sign_in_with_google)) }
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+                signIn.error?.let {
+                    Text(signInErrorText(ctx, it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -143,8 +124,7 @@ fun AccountScreen(
     var profileLoadError by remember { mutableStateOf<String?>(null) }
     var savingProfile by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var signInBusy by remember { mutableStateOf(false) }
-    var signInError by remember { mutableStateOf<String?>(null) }
+    val signIn by c.signIn.state.collectAsStateWithLifecycle()
     val saved = stringResource(R.string.profile_saved)
     val generic = stringResource(R.string.error_generic)
     val invalidProfileName = stringResource(R.string.error_display_name)
@@ -206,28 +186,9 @@ fun AccountScreen(
             },
             onOpenLanguage = onOpenLanguage,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
-            signInBusy = signInBusy,
-            signInError = signInError,
-            onContinueWithGoogle = {
-                val signInActivity = activity
-                if (signInActivity == null) {
-                    signInError = signInErrorText(ctx, null)
-                } else if (!signInBusy) {
-                    signInBusy = true
-                    signInError = null
-                    scope.launch {
-                        try {
-                            c.auth.signIn(signInActivity).onFailure { signInError = signInErrorText(ctx, it) }
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            signInError = signInErrorText(ctx, error)
-                        } finally {
-                            signInBusy = false
-                        }
-                    }
-                }
-            },
+            signInBusy = signIn.busy,
+            signInError = signIn.error?.let { signInErrorText(ctx, it) },
+            onContinueWithGoogle = { c.startSignIn(activity) },
         )
     } else {
         val signedIn = session!!

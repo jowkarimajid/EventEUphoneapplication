@@ -65,6 +65,7 @@ import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
 import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ui.account.signInErrorText
+import online.eventeu.app.ui.account.startSignIn
 
 private data class ChangeTypeOption(val value: String, val label: String)
 
@@ -103,8 +104,7 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
-    var authBusy by remember { mutableStateOf(false) }
-    var authFailure by remember { mutableStateOf<String?>(null) }
+    val signIn by c.signIn.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val adsAllowed = rememberAdsAllowed()
     val required = androidx.compose.ui.res.stringResource(R.string.error_required)
@@ -165,28 +165,12 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(
-                            enabled = !authBusy,
-                            onClick = {
-                                val signInActivity = activity ?: run {
-                                    authFailure = signInErrorText(context, null)
-                                    return@Button
-                                }
-                                authBusy = true
-                                authFailure = null
-                                scope.launch {
-                                    try {
-                                        c.auth.signIn(signInActivity).onFailure { authFailure = signInErrorText(context, it) }
-                                    } catch (error: Exception) {
-                                        authFailure = signInErrorText(context, error)
-                                    } finally {
-                                        authBusy = false
-                                    }
-                                }
-                            },
+                            enabled = !signIn.busy,
+                            onClick = { c.startSignIn(activity) },
                             shape = CircleShape,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                        ) { Text(if (authBusy) "Signing in..." else "Sign in with Google") }
-                        authFailure?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        ) { Text(if (signIn.busy) "Signing in..." else "Sign in with Google") }
+                        signIn.error?.let { Text(signInErrorText(context, it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     }
                 }
             }

@@ -11,6 +11,7 @@ import okhttp3.Response
 import okhttp3.Route
 import online.eventeu.app.data.api.ApiJson
 import online.eventeu.app.data.api.Envelope
+import online.eventeu.app.data.api.EventEuApi
 import online.eventeu.app.data.api.RefreshInput
 import online.eventeu.app.data.api.RefreshResponse
 import java.time.OffsetDateTime
@@ -66,9 +67,13 @@ class TokenRefresher(
 
         val body = ApiJson.encodeToString(RefreshInput.serializer(), RefreshInput(session.refreshToken))
             .toRequestBody("application/json".toMediaType())
+        var rejection: Throwable? = null
         val result = runCatching {
             plainClient.newCall(Request.Builder().url(refreshUrl).post(body).build()).execute().use { r ->
-                if (r.code == 401) return@use null // revoked or expired: sign out
+                if (r.code == 401) { // revoked or expired: sign out
+                    rejection = EventEuApi.parseError(401, r.body?.string().orEmpty())
+                    return@use null
+                }
                 if (!r.isSuccessful) throw IllegalStateException("refresh failed: ${r.code}")
                 ApiJson.decodeFromString(Envelope.serializer(RefreshResponse.serializer()), r.body!!.string()).data.tokens
             }
@@ -76,7 +81,7 @@ class TokenRefresher(
         if (result.isFailure) return null // network issue: keep the session, try again later
         val tokens = result.getOrNull()
         if (tokens == null) {
-            store.clear()
+            store.reject(rejection ?: IllegalStateException("session ended"))
             return null
         }
         val updated = session.copy(

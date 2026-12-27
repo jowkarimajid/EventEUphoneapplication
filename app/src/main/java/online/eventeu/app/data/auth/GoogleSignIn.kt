@@ -87,11 +87,11 @@ class GoogleSignInClient(
 
     private fun extract(response: GetCredentialResponse, nonce: String): GoogleSignInResult {
         val cred = response.credential
-        if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+        if (cred is CustomCredential && cred.type in TOKEN_TYPES) {
             val google = GoogleIdTokenCredential.createFrom(cred.data)
             return GoogleSignInResult.Success(google.idToken, nonce)
         }
-        return GoogleSignInResult.Failed("Unsupported credential")
+        return GoogleSignInResult.Failed("Unsupported credential: ${cred.type}")
     }
 
     suspend fun clear(context: Context) {
@@ -99,6 +99,12 @@ class GoogleSignInClient(
     }
 
     companion object {
+        /** The button flow has a type of its own, which some providers answer with. */
+        private val TOKEN_TYPES = setOf(
+            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
+            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_SIWG_CREDENTIAL,
+        )
+
         /** Only for servers that predate POST /api/v1/auth/nonce. */
         fun localNonce(): String {
             val bytes = ByteArray(24).also { SecureRandom().nextBytes(it) }

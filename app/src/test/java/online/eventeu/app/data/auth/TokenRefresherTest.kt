@@ -62,8 +62,11 @@ class TokenRefresherTest {
     fun `revoked refresh token signs the user out`() {
         store.save(expired)
         server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"code":"invalid_refresh_token","message":"x"}}"""))
+        var reason: Throwable? = null
+        store.onRejected = { reason = it }
         assertNull(refresher().refresh("old-access"))
         assertNull(store.current)
+        assertEquals("x", reason?.message)
     }
 
     @Test
