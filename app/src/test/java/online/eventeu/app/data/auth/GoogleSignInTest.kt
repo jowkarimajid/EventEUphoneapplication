@@ -57,6 +57,21 @@ class GoogleSignInTest {
         assertEquals("ok", answerOrNull(windowHidden = { false }) { delay(300_000); "ok" })
     }
 
+    @Test fun aRefusalNamesWhatGoogleCompares() {
+        val text = signInErrorText(activity, SignInCancelled("cancelled", "887907974698-abc.apps.googleusercontent.com"))
+        assertTrue(text, text.contains("Package: ${activity.packageName}\n"))
+        assertTrue(text, text.endsWith("Google project: 887907974698"))
+        assertEquals("A9:99:3E:36:47:06:81:6A:BA:3E:25:71:78:50:C2:6C:9C:D0:D8:9D", sha1Fingerprint("abc".toByteArray()))
+    }
+
+    @Test fun theInstalledCertificateIsRead() {
+        val info = org.robolectric.Shadows.shadowOf(activity.packageManager).getInternalMutablePackageInfo(activity.packageName)
+        val signing = android.content.pm.SigningInfo()
+        org.robolectric.Shadows.shadowOf(signing).setSignatures(arrayOf(android.content.pm.Signature("abc".toByteArray())))
+        info.signingInfo = signing
+        assertEquals(listOf("A9:99:3E:36:47:06:81:6A:BA:3E:25:71:78:50:C2:6C:9C:D0:D8:9D"), installedSigningSha1(activity))
+    }
+
     @Test fun everyFailureHasVisibleText() {
         assertTrue(signInErrorText(activity, SignInCancelled("[16] reason")).contains("[16] reason\nEventEU "))
         for (error in listOf(null, SignInCancelled(""), SignInNoAnswer(), IllegalStateException())) {

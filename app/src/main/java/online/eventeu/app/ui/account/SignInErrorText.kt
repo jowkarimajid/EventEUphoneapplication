@@ -7,6 +7,7 @@ import online.eventeu.app.BuildConfig
 import online.eventeu.app.R
 import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.SignInNoAnswer
+import online.eventeu.app.data.auth.installedSigningSha1
 
 /** Starts Google sign-in; progress and errors are in [AppContainer.signIn]. */
 fun AppContainer.startSignIn(activity: Activity?) {
@@ -19,4 +20,17 @@ fun signInErrorText(context: Context, error: Throwable?): String = when (error) 
     is SignInNoAnswer -> context.getString(R.string.sign_in_no_answer)
     is SignInCancelled -> context.getString(R.string.sign_in_not_completed) + "\n" + error.message.orEmpty()
     else -> context.getString(R.string.sign_in_failed) + "\n" + error?.message.orEmpty()
-}.trim() + "\nEventEU ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+}.trim() + "\n" + identityText(context, error)
+
+/**
+ * What Google checks when it refuses an app: the package name and signing SHA-1 of the Android OAuth
+ * client, which must be in the project whose number starts the web client ID. None of it is secret.
+ */
+private fun identityText(context: Context, error: Throwable?): String = buildList {
+    add("EventEU ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+    if (error is SignInCancelled) {
+        add("Package: ${context.packageName}")
+        installedSigningSha1(context).forEach { add("SHA-1: $it") }
+        if (error.clientId.isNotBlank()) add("Google project: ${error.clientId.substringBefore('-')}")
+    }
+}.joinToString("\n")
