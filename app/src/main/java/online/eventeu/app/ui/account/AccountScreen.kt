@@ -43,6 +43,8 @@ import online.eventeu.app.ads.findActivity
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.data.api.ProfileInputDto
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
 import online.eventeu.app.i18n.Languages
@@ -91,7 +93,7 @@ fun SignInPrompt(reason: String, modifier: Modifier = Modifier) {
                     },
                 ) { Text(stringResource(R.string.sign_in_with_google)) }
                 signIn.error?.let {
-                    Text(signInErrorText(ctx, it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+                    Text(signInErrorText(ctx, it, signIn.code), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -106,6 +108,7 @@ fun AccountScreen(
     onOpenDeleteAccount: () -> Unit = {},
     onOpenOfflineErrors: () -> Unit = {},
     onOpenFutureAddress: () -> Unit = {},
+    onOpenLogCenter: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
@@ -145,7 +148,7 @@ fun AccountScreen(
                     websiteUrl = profile?.websiteUrl.orEmpty()
                 },
                 onFailure = { error ->
-                    profileLoadError = error.message ?: generic
+                    profileLoadError = (error.message ?: generic).withCode(c.errors.record(ErrorCode.PROFILE, error))
                     displayName = fallbackDisplayName
                 },
             )
@@ -176,18 +179,24 @@ fun AccountScreen(
         )
     }
 
+    val logCenter: @Composable () -> Unit = {
+        val errors by c.errors.entries.collectAsStateWithLifecycle()
+        LogCenterSection(errorsToday = errors.filter { it.isToday() }.sumOf { it.count }, onOpen = onOpenLogCenter)
+    }
+
     val stars: @Composable () -> Unit = { if (adsAllowed) AdStarsSection(stars = settings?.adStars ?: 0) }
 
     if (session == null) {
         AccountSignedOutScreen(
             appearanceContent = {
+                logCenter()
                 appearance()
                 stars()
             },
             onOpenLanguage = onOpenLanguage,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
             signInBusy = signIn.busy,
-            signInError = signIn.error?.let { signInErrorText(ctx, it) },
+            signInError = signIn.error?.let { signInErrorText(ctx, it, signIn.code) },
             onContinueWithGoogle = { c.startSignIn(activity) },
         )
     } else {
@@ -206,7 +215,10 @@ fun AccountScreen(
             savingProfile = savingProfile,
             message = message,
             adsAllowed = adsAllowed && BuildConfig.ADMOB_BANNER_UNIT_ID.isNotBlank(),
-            appearanceContent = appearance,
+            appearanceContent = {
+                logCenter()
+                appearance()
+            },
             onDisplayNameChange = { displayName = it.take(80) },
             onBioChange = { bio = it.take(1000) },
             onWebsiteChange = { websiteUrl = it.take(500) },
@@ -221,7 +233,7 @@ fun AccountScreen(
                                 c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim()))
                             }.fold(
                                 { profileExists = true; saved },
-                                { it.message ?: generic },
+                                { (it.message ?: generic).withCode(c.errors.record(ErrorCode.PROFILE, it)) },
                             )
                         } finally {
                             savingProfile = false

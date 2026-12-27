@@ -44,7 +44,12 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** Countries, cities, categories and enumerations: fetched online, cached for offline use. */
-class ReferenceRepository(private val api: EventEuApi, private val db: AppDatabase) {
+class ReferenceRepository(
+    private val api: EventEuApi,
+    private val db: AppDatabase,
+    /** Told when a list could not be loaded and the phone has no copy of it either. */
+    private val onError: (Exception) -> Unit = {},
+) {
     private val dao = db.reference()
     @Volatile private var metaMemo: MetaDto? = null
 
@@ -59,7 +64,7 @@ class ReferenceRepository(private val api: EventEuApi, private val db: AppDataba
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            hit?.let { runCatching { ApiJson.decodeFromString(ser, it.json) }.getOrNull() } ?: throw e
+            hit?.let { runCatching { ApiJson.decodeFromString(ser, it.json) }.getOrNull() } ?: throw e.also(onError)
         }
     }
 
@@ -252,7 +257,7 @@ class AuthRepository(
                 }
                 is GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled(r.detail, clientId))
                 GoogleSignInResult.NoAnswer -> Result.failure(SignInNoAnswer())
-                is GoogleSignInResult.Failed -> Result.failure(IllegalStateException(r.message))
+                is GoogleSignInResult.Failed -> Result.failure(SignInFailed(r.message, r.noAccount))
             }
         } catch (e: CancellationException) {
             throw e
@@ -292,6 +297,9 @@ class AuthRepository(
 
 /** Sign-in ended without an account; [message] is what Google reported. */
 class SignInCancelled(detail: String, val clientId: String = "") : Exception(detail)
+
+/** Google reported an error; [noAccount] when it found no Google account on the phone. */
+class SignInFailed(message: String, val noAccount: Boolean) : Exception(message)
 
 /** Google opened no window and gave no answer. */
 class SignInNoAnswer : Exception("no answer from Google")

@@ -46,6 +46,9 @@ import online.eventeu.app.ui.apple.HorizontalDivider
 import online.eventeu.app.ui.apple.OutlinedButton
 import online.eventeu.app.BuildConfig
 import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 
 @Composable
 fun DeleteAccountScreen(
@@ -72,7 +75,7 @@ fun DeleteAccountScreen(
                     try {
                         onConfirmDelete(feedback).fold(
                             onSuccess = { isDeleted = true },
-                            onFailure = { error = it.message ?: "Account deletion failed. Please try again." },
+                            onFailure = { error = (it.message ?: "Account deletion failed. Please try again.").withCode(errorCode(ErrorCode.DELETE_ACCOUNT, it)) },
                         )
                     } finally {
                         isDeleting = false

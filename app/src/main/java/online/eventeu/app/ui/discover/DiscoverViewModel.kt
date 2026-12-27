@@ -25,6 +25,7 @@ import online.eventeu.app.data.db.DateWindow
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.range
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncUi
 import online.eventeu.app.ui.onlineFlow
@@ -98,6 +99,9 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _more = MutableStateFlow(MoreState.IDLE)
     val more: StateFlow<MoreState> = _more
+
+    /** Why the next page did not come, while [more] is FAILED. */
+    val moreError = MutableStateFlow<ErrorCode?>(null)
 
     init {
         viewModelScope.launch { _categories.value = resultOf { c.reference.categories() }.getOrDefault(emptyList()) }
@@ -177,7 +181,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
                     limit = 50,
                 ),
             )
-        }.getOrNull() // offline or failed requests fall back to the local SQL filter
+        }.onFailure { c.errors.record(ErrorCode.SEARCH, it) }.getOrNull() // offline or failed requests fall back to the local SQL filter
     }
 
     /** Adds the next page: from the server for online results, else from the downloaded listings. */
@@ -190,7 +194,8 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         }
         _more.value = MoreState.LOADING
         viewModelScope.launch {
-            val longer = resultOf { c.listings.fetchMore(shown) }.getOrNull()
+            val longer = resultOf { c.listings.fetchMore(shown) }
+                .onFailure { moreError.value = c.errors.record(ErrorCode.SEARCH, it) }.getOrNull()
             // Another search may have replaced the list meanwhile; then this page belongs nowhere.
             if (_remote.value !== shown) return@launch
             if (longer != null) _remote.value = longer

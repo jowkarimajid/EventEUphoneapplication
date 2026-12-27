@@ -89,6 +89,7 @@ import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.api.CategoryDto
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.admissionLabel
@@ -119,6 +120,7 @@ fun DiscoverScreen(
     val feed by vm.feed.collectAsStateWithLifecycle()
     val listings = feed.items
     val more by vm.more.collectAsStateWithLifecycle()
+    val moreError by vm.moreError.collectAsStateWithLifecycle()
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
@@ -320,7 +322,7 @@ fun DiscoverScreen(
                         ) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "Sync failed. Check your connection.",
+                                    "Sync failed. Check your connection.".withCode(sync.code),
                                     Modifier.weight(1f),
                                     color = MaterialTheme.colorScheme.onErrorContainer,
                                 )
@@ -387,7 +389,7 @@ fun DiscoverScreen(
                                 LaunchedEffect(listings.size) { vm.loadMore() }
                                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                                     if (more == MoreState.FAILED) {
-                                        TextButton(onClick = vm::loadMore) { Text(stringResource(R.string.retry)) }
+                                        TextButton(onClick = vm::loadMore) { Text(stringResource(R.string.retry).withCode(moreError)) }
                                     } else {
                                         LinearProgressIndicator(Modifier.fillMaxWidth())
                                     }

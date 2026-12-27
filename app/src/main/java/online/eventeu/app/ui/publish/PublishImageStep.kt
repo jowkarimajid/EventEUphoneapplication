@@ -54,6 +54,7 @@ import online.eventeu.app.ui.apple.OutlinedTextField
 import online.eventeu.app.ui.apple.TextButton
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.ListingImage
 
 @Composable
@@ -194,7 +195,7 @@ fun PublishImageStep(
                         "too_small" -> "The image is too small (at least 200 × 200 pixels)."
                         "failed" -> "Upload failed. Please try again."
                         else -> code
-                    },
+                    }.withCode(ui.imageErrorCode),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )

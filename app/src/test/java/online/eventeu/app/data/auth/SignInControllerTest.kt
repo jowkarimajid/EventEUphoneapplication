@@ -47,8 +47,9 @@ class SignInControllerTest {
 
     @Test fun aSessionTheServerEndedIsExplained() = runTest {
         val store = store()
-        val controller = SignInController(this, store)
+        val controller = SignInController(this, store) { signInErrorCode(it, emptyList(), null) }
         store.reject(IllegalStateException("revoked"))
         assertEquals("revoked", controller.state.value.error?.message)
+        assertEquals("E107", controller.state.value.code?.id)
     }
 }

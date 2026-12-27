@@ -52,6 +52,8 @@ import online.eventeu.app.data.api.MapMarkerDto
 import online.eventeu.app.data.db.DiscoverFilter
 import online.eventeu.app.data.db.MapArea
 import online.eventeu.app.data.db.parseTime
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.MessageState
@@ -158,11 +160,18 @@ fun MapScreen(
     var mapMenuExpanded by remember { mutableStateOf(true) }
     // A map opened from a listing stays on that place until another country or city is chosen.
     var followFilters by remember { mutableStateOf(focusLat == null || focusLng == null) }
+    /** Why there is no map to show. */
+    var mapError by remember { mutableStateOf<ErrorCode?>(null) }
     val scope = rememberCoroutineScope()
     var queryJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(Unit) {
-        val config = resultOf { c.reference.meta().map }.getOrNull()
+        val config = resultOf { c.reference.meta().map }
+            .onFailure { mapError = c.errors.record(ErrorCode.MAP, it) }.getOrNull()
+        if (config != null && config.styleUrl.isNullOrBlank() && config.tileUrl.isNullOrBlank()) {
+            c.errors.add(ErrorCode.MAP, detail = "The server names no map")
+            mapError = ErrorCode.MAP
+        }
         styleUrl = config?.styleUrl.orEmpty()
         tileUrl = config?.tileUrl.orEmpty()
         mapAttribution = config?.attribution.orEmpty()
@@ -207,7 +216,7 @@ fun MapScreen(
     val tiles = tileUrl
     if (!loaded) return
     if (url.isNullOrBlank() && tiles.isNullOrBlank()) {
-        MessageState(stringResource(R.string.map_unavailable), stringResource(R.string.map_unavailable_hint), Icons.Outlined.Map)
+        MessageState(stringResource(R.string.map_unavailable).withCode(mapError), stringResource(R.string.map_unavailable_hint), Icons.Outlined.Map)
         return
     }
 
@@ -509,7 +518,7 @@ private suspend fun loadMarkers(
         resultOf {
             val query = ListingQuery(country = country, city = city, from = from, to = to, timezone = ZoneId.systemDefault().id)
             c.api.mapListings(query, doubleArrayOf(area.west, area.south, area.east, area.north))
-        }.onSuccess { return it.items to it.truncated }
+        }.onSuccess { return it.items to it.truncated }.onFailure { c.errors.record(ErrorCode.MAP, it) }
     }
     val range = if (from == null || to == null) null else Instant.parse(from).toEpochMilli() to Instant.parse(to).toEpochMilli()
     val (rows, truncated) = c.listings.markers(

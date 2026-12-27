@@ -23,7 +23,7 @@ sealed interface TranslationOutcome {
     data object Unsupported : TranslationOutcome
     /** The model is not on the device yet; [download] = true would fetch it (~30 MB per language). */
     data object ModelMissing : TranslationOutcome
-    data class Failed(val message: String) : TranslationOutcome
+    data class Failed(val error: Exception) : TranslationOutcome
 }
 
 /**
@@ -64,7 +64,7 @@ class TranslationService(private val cache: TranslationDao) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            TranslationOutcome.Failed(e.message ?: "translation failed")
+            TranslationOutcome.Failed(e)
         }
     }
 

@@ -1,7 +1,10 @@
 package online.eventeu.app
 
+import android.app.ActivityManager
 import android.app.Application
+import android.app.ApplicationExitInfo
 import android.content.Context
+import android.os.Build
 import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -35,11 +38,17 @@ import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.EventEuApi
 import online.eventeu.app.data.api.ListingInputDto
 import online.eventeu.app.data.auth.AuthInterceptor
+import online.eventeu.app.data.auth.PLAY_SIGNING_SHA1
 import online.eventeu.app.data.auth.RefreshAuthenticator
 import online.eventeu.app.data.auth.SessionStore
 import online.eventeu.app.data.auth.SignInController
 import online.eventeu.app.data.auth.TokenRefresher
+import online.eventeu.app.data.auth.installedSigningSha1
+import online.eventeu.app.data.auth.signInErrorCode
+import online.eventeu.app.data.auth.signInErrorDetail
 import online.eventeu.app.data.db.AppDatabase
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.ErrorLog
 import online.eventeu.app.data.outbox.OutboxRemote
 import online.eventeu.app.data.outbox.OutboxRepository
 import online.eventeu.app.data.outbox.OutboxWorker
@@ -62,7 +71,10 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
         .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent).build()) }
         .build()
 
-    val sessionStore = SessionStore(context)
+    val errors = ErrorLog(File(context.noBackupFilesDir, "errors.json"), scope)
+    val sessionStore = SessionStore(context).also { store ->
+        store.loadFailure?.let { errors.record(ErrorCode.SESSION_ENDED, it) }
+    }
     private val refresher = TokenRefresher(sessionStore, baseUrl, baseClient)
 
     val httpClient: OkHttpClient = baseClient.newBuilder()
@@ -74,7 +86,7 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
     val api = EventEuApi(baseUrl, httpClient)
     val db = AppDatabase.create(context)
     val settings = SettingsStore(context)
-    val reference = ReferenceRepository(api, db)
+    val reference = ReferenceRepository(api, db) { errors.record(ErrorCode.PLACES_AND_CATEGORIES, it) }
     val listings = ListingRepository(api, db)
     val outbox = OutboxRepository(
         db = db,
@@ -86,12 +98,17 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
         imageDir = File(context.filesDir, "outbox"),
         currentUser = { sessionStore.current?.userId },
         onSent = { saved -> sessionStore.current?.let { listings.published(it.userId, saved) } },
+        report = errors::record,
     )
     val auth = AuthRepository(api, sessionStore, reference) { userId ->
         outbox.removeAll(userId)
         listings.forgetMyListings(userId)
     }
-    val signIn = SignInController(CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate), sessionStore)
+    val signIn = SignInController(CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate), sessionStore) { error ->
+        val installed = installedSigningSha1(context)
+        signInErrorCode(error, installed, PLAY_SIGNING_SHA1.takeUnless { BuildConfig.DEBUG })
+            .also { errors.add(it, detail = signInErrorDetail(error, installed)) }
+    }
     val syncEngine = SyncEngine(db, ApiSyncRemote(api))
     val sync = SyncManager(
         scope = scope,
@@ -101,6 +118,7 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
         afterSync = { country ->
             resultOf { reference.prepareOffline(country, forPublishing = sessionStore.current != null) }
         },
+        report = { errors.record(ErrorCode.SYNC, it) },
     )
     val translation = TranslationService(db.translations())
     val adsConsent = AdsConsent()
@@ -137,8 +155,10 @@ class EventEuApp : Application(), Configuration.Provider, SingletonImageLoader.F
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, appScope)
+        logCrashes()
         SyncWorker.schedulePeriodic(this)
         appScope.launch {
+            resultOf { logEarlierExits() }
             resultOf { container.syncEngine.cleanupExpired() }
             resultOf { container.outbox.deleteUnusedImages() }
         }
@@ -147,6 +167,31 @@ class EventEuApp : Application(), Configuration.Provider, SingletonImageLoader.F
             container.sessionStore.session.map { it?.userId }.distinctUntilChanged().filterNotNull().collect { userId ->
                 if (container.db.outbox().waiting(userId).isNotEmpty()) OutboxWorker.schedule(this@EventEuApp)
             }
+        }
+    }
+
+    /** Notes a crash in the Log center; Android then closes the app as always. */
+    private fun logCrashes() {
+        val android = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                container.errors.crashed(error)
+            } finally {
+                android?.uncaughtException(thread, error)
+            }
+        }
+    }
+
+    /** A frozen app and a crash in a native library (the map) end without a word to the app itself. */
+    private fun logEarlierExits() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        for (exit in getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, 10)) {
+            val code = when (exit.reason) {
+                ApplicationExitInfo.REASON_ANR -> ErrorCode.NOT_RESPONDING
+                ApplicationExitInfo.REASON_CRASH_NATIVE -> ErrorCode.CRASH
+                else -> continue
+            }
+            container.errors.addEarlier(code, exit.timestamp, exit.description.orEmpty())
         }
     }
 

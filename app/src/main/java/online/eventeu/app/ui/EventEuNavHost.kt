@@ -64,6 +64,7 @@ import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.findActivity
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.ui.account.AccountScreen
 import online.eventeu.app.ui.account.CompleteAddressScreen
 import online.eventeu.app.ui.account.DeleteAccountScreen
@@ -71,6 +72,7 @@ import online.eventeu.app.ui.account.LanguageSelectionScreen
 import online.eventeu.app.ui.account.OfflineAndErrorStatesScreen
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.data.sync.SyncWorker
+import online.eventeu.app.ui.account.LogCenterScreen
 import online.eventeu.app.ui.detail.DetailScreen
 import online.eventeu.app.ui.detail.UpdateReportScreen
 import online.eventeu.app.ui.discover.DiscoverScreen
@@ -213,7 +215,13 @@ fun EventEuNavHost(
                         onOpenDeleteAccount = { nav.navigate("delete-account") },
                         onOpenOfflineErrors = { nav.navigate("offline-error-states") },
                         onOpenFutureAddress = { nav.navigate("complete-address") },
+                        onOpenLogCenter = { nav.navigate("log-center") },
                     )
+                }
+                composable("log-center") {
+                    val container = (LocalContext.current.applicationContext as EventEuApp).container
+                    val errors by container.errors.entries.collectAsStateWithLifecycle()
+                    LogCenterScreen(errors, onBack = { nav.popBackStack() })
                 }
                 composable("language-selection") {
                     LanguageSelectionScreen(onBack = { nav.popBackStack() })
@@ -226,7 +234,10 @@ fun EventEuNavHost(
                     val container = (context.applicationContext as EventEuApp).container
                     DeleteAccountScreen(
                         onBack = { nav.popBackStack() },
-                        onConfirmDelete = { feedback -> resultOf { container.auth.deleteAccount(context, feedback) } },
+                        onConfirmDelete = { feedback -> 
+                            resultOf { container.auth.deleteAccount(context, feedback) }
+                                .onFailure { container.errors.record(ErrorCode.DELETE_ACCOUNT, it) }
+                        },
                         onGoToDiscover = { nav.switchTab(Tab.DISCOVER.route) },
                         adsAllowed = rememberAdsAllowed(),
                     )

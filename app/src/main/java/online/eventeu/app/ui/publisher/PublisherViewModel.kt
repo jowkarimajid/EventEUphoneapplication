@@ -14,13 +14,14 @@ import online.eventeu.app.data.api.ListingQuery
 import online.eventeu.app.data.api.PublisherDto
 import online.eventeu.app.data.db.ListingEntity
 import online.eventeu.app.data.db.toEntity
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.data.resultOf
 
 /** Public publisher profile (final design, screen 47). Online only: profiles are not part of the offline scope. */
 sealed interface PublisherUi {
     data object Loading : PublisherUi
     data object NotFound : PublisherUi
-    data object Failed : PublisherUi
+    data class Failed(val code: ErrorCode) : PublisherUi
     data class Loaded(val publisher: PublisherDto, val listings: List<ListingEntity>) : PublisherUi
 }
 
@@ -43,7 +44,8 @@ class PublisherViewModel(app: Application, saved: SavedStateHandle) : AndroidVie
                 PublisherUi.Loaded(profile, page.items.map { it.toEntity(false, now, c.api::absoluteUrl) })
             }
             _ui.value = r.getOrElse { e ->
-                if ((e as? ApiException)?.status == 404) PublisherUi.NotFound else PublisherUi.Failed
+                if ((e as? ApiException)?.status == 404) PublisherUi.NotFound
+                else PublisherUi.Failed(c.errors.record(ErrorCode.OPEN_PAGE, e))
             }
         }
     }

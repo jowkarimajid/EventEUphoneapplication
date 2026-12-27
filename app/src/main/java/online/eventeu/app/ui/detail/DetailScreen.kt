@@ -82,6 +82,9 @@ import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
 import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.db.ListingEntity
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.errorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.components.Dates
 import online.eventeu.app.ui.components.EditorialPageHeader
 import online.eventeu.app.ui.components.EditorialPanel
@@ -132,7 +135,7 @@ fun DetailScreen(
         val l = listing
         when {
             gone -> MessageState(stringResource(R.string.detail_expired), stringResource(R.string.detail_expired_hint), Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
-            l == null && failed -> MessageState(stringResource(R.string.error_network), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
+            l == null && failed != null -> MessageState(stringResource(R.string.error_network).withCode(failed), icon = Icons.Outlined.EventBusy, modifier = Modifier.padding(padding))
             l == null -> Unit
             else -> DetailBody(l, vm, snackbar, onUpdateReport, onOpenMap, onOpenPublisher, onReportListing, Modifier.padding(padding))
         }
@@ -434,7 +437,10 @@ private fun DetailBody(
     if (translationReportOpen) {
         TranslationReportDialog(onDismiss = { translationReportOpen = false }) { note ->
             translationReportOpen = false
-            scope.launch { snackbar.showSnackbar(if (vm.reportTranslation(note).isSuccess) thanks else genericError) }
+            scope.launch { 
+                val error = vm.reportTranslation(note).exceptionOrNull()
+                snackbar.showSnackbar(if (error == null) thanks else genericError.withCode(errorCode(ErrorCode.REPORT, error)))
+            }
         }
     }
 }
@@ -466,7 +472,7 @@ private fun TranslationRow(
             }
             Text(stringResource(R.string.translation_download_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TranslationUi.Unavailable -> Text(stringResource(R.string.translation_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        is TranslationUi.Unavailable -> Text(stringResource(R.string.translation_unavailable).withCode(t.code), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TranslationUi.Idle -> Unit
     }
 }

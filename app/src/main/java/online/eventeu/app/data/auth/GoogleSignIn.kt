@@ -15,6 +15,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -31,7 +32,7 @@ sealed interface GoogleSignInResult {
     data class Cancelled(val detail: String) : GoogleSignInResult
     /** Google neither opened a window nor answered. */
     data object NoAnswer : GoogleSignInResult
-    data class Failed(val message: String) : GoogleSignInResult
+    data class Failed(val message: String, val noAccount: Boolean = false) : GoogleSignInResult
 }
 
 /**
@@ -79,7 +80,7 @@ class GoogleSignInClient(
     } catch (e: GetCredentialCancellationException) {
         GoogleSignInResult.Cancelled(e.message?.takeIf(String::isNotBlank) ?: e.type)
     } catch (e: GetCredentialException) {
-        GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type)
+        GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type, noAccount = e is NoCredentialException)
     } catch (e: Exception) {
         // Credential parsing can also fail after the provider returns a result.
         GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: "Google sign-in could not be completed")

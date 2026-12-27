@@ -30,6 +30,11 @@ class ApiException(
     val isNetwork get() = status == 0
     val isUnauthorized get() = status == 401
     val isValidation get() = status == 422 || code == "validation_failed"
+
+    companion object {
+        /** [code] of an answer that arrived but is not what this app understands. */
+        const val BAD_RESPONSE = "bad_response"
+    }
 }
 
 val ApiJson = Json {
@@ -203,7 +208,7 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
             try {
                 ApiJson.decodeFromString(Envelope.serializer(ser), text).data
             } catch (e: Exception) {
-                throw ApiException(500, "bad_response", "Unexpected server response", cause = e)
+                throw ApiException(500, ApiException.BAD_RESPONSE, "Unexpected server response", cause = e)
             }
         }
     }

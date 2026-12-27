@@ -1,0 +1,40 @@
+package online.eventeu.app.data.auth
+
+import online.eventeu.app.data.SignInCancelled
+import online.eventeu.app.data.SignInFailed
+import online.eventeu.app.data.SignInNoAnswer
+import online.eventeu.app.data.api.ApiException
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SignInErrorsTest {
+    private val play = listOf(PLAY_SIGNING_SHA1)
+    private val other = listOf("7C:57:FF:9D")
+    private fun code(e: Throwable, installed: List<String> = play, expected: String? = PLAY_SIGNING_SHA1) =
+        signInErrorCode(e, installed, expected).id
+
+    @Test fun everyReasonHasItsOwnCode() {
+        assertEquals("E101", code(SignInCancelled("activity is cancelled by the user.")))
+        assertEquals("E102", code(SignInNoAnswer()))
+        assertEquals("E103", code(SignInFailed("x", noAccount = false)))
+        assertEquals("E105", code(SignInFailed("x", noAccount = true)))
+        assertEquals("E106", code(ApiException(401, "invalid_token", "x")))
+        assertEquals("E107", code(SessionEnded(ApiException(401, "x", "x"))))
+        assertEquals("E201", code(ApiException(0, "network", "x")))
+        assertEquals("E103", code(IllegalStateException("keystore")))
+    }
+
+    @Test fun aCopySignedWithAnotherKeyIsNamed() {
+        assertEquals("E104", code(SignInCancelled("x"), other))
+        assertEquals("E104", code(SignInFailed("x", noAccount = true), other))
+        // A key rotated by Google Play, an unreadable signature and a debug build are no reason to say so.
+        assertEquals("E101", code(SignInCancelled("x"), other + play))
+        assertEquals("E101", code(SignInCancelled("x"), emptyList()))
+        assertEquals("E101", code(SignInCancelled("x"), other, expected = null))
+        // Nor is a missing connection.
+        assertEquals("E201", code(ApiException(0, "network", "x"), other))
+    }
+
+    @Test fun theDetailShowsTheSignatureGoogleCompares() =
+        assertEquals("cancelled\nSHA-1: 7C:57:FF:9D", signInErrorDetail(SignInCancelled("cancelled"), other))
+}

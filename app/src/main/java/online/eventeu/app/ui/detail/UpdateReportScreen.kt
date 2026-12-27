@@ -64,6 +64,8 @@ import online.eventeu.app.data.api.ApiException
 import online.eventeu.app.data.api.ProposedDataDto
 import online.eventeu.app.data.api.UpdateReportInputDto
 import online.eventeu.app.ads.findActivity
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.withCode
 import online.eventeu.app.ui.account.signInErrorText
 import online.eventeu.app.ui.account.startSignIn
 
@@ -170,7 +172,7 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                             shape = CircleShape,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                         ) { Text(if (signIn.busy) "Signing in..." else "Sign in with Google") }
-                        signIn.error?.let { Text(signInErrorText(context, it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        signIn.error?.let { Text(signInErrorText(context, it, signIn.code), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     }
                 }
             }
@@ -319,9 +321,9 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                                     done = true
                                 } catch (ex: ApiException) {
                                     errors = ex.fields
-                                    failure = ex.message.ifBlank { generic }
+                                    failure = ex.message.ifBlank { generic }.withCode(c.errors.record(ErrorCode.REPORT, ex))
                                 } catch (ex: Exception) {
-                                    failure = generic
+                                    failure = generic.withCode(c.errors.record(ErrorCode.REPORT, ex))
                                 } finally {
                                     busy = false
                                 }

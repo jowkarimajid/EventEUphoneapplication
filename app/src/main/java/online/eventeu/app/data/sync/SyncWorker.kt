@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.api.ApiException
+import online.eventeu.app.data.log.ErrorCode
 import java.util.concurrent.TimeUnit
 
 /** Background sync. Synchronisation never depends on push messages (spec §18.5). */
@@ -33,7 +34,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             currentCoroutineContext().ensureActive() // this job was stopped
             Result.success() // another country was chosen meanwhile
         } catch (e: ApiException) {
+            container.errors.record(ErrorCode.SYNC, e)
             if (e.isNetwork || e.status >= 500 || e.status == 429) Result.retry() else Result.failure()
+        } catch (e: Exception) {
+            container.errors.record(ErrorCode.SYNC, e)
+            throw e // WorkManager marks the job as failed
         }
     }
 

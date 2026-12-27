@@ -22,6 +22,8 @@ import online.eventeu.app.data.api.UploadedImageDto
 import online.eventeu.app.data.bestEffort
 import online.eventeu.app.data.db.AppDatabase
 import online.eventeu.app.data.db.OutboxEntity
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.withCode
 import java.io.File
 import java.util.UUID
 
@@ -63,6 +65,8 @@ class OutboxRepository(
     private val imageDir: File,
     private val currentUser: () -> String?,
     private val onSent: suspend (ListingDto) -> Unit,
+    /** Logs why sending failed and returns the code; the first argument is what failed. */
+    private val report: (ErrorCode, Exception) -> ErrorCode? = { _, _ -> null },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val dao = db.outbox()
@@ -163,14 +167,15 @@ class OutboxRepository(
             bestEffort({ Log.w(TAG, "Sent, but the local copy was not updated", it) }) { onSent(saved) }
             SendResult.Sent(saved)
         } catch (e: ApiException) {
+            val code = report(ErrorCode.LISTING_REFUSED, e)
             // 401: the session ended; the entry waits for the next sign-in.
             if (e.isNetwork || e.status >= 500 || e.status in setOf(401, 408, 429)) SendResult.Waiting
-            else reject(entry, e.message, e.fields)
+            else reject(entry, e.message.withCode(code), e.fields)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Could not send a stored listing", e)
-            reject(entry, e.message ?: e.javaClass.simpleName, emptyMap())
+            reject(entry, (e.message ?: e.javaClass.simpleName).withCode(report(ErrorCode.LISTING_NOT_SAVED, e)), emptyMap())
         }
     }
 
