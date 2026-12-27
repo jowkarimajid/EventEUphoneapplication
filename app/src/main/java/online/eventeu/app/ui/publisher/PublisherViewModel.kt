@@ -45,7 +45,7 @@ class PublisherViewModel(app: Application, saved: SavedStateHandle) : AndroidVie
             }
             _ui.value = r.getOrElse { e ->
                 if ((e as? ApiException)?.status == 404) PublisherUi.NotFound
-                else PublisherUi.Failed(c.errors.record(ErrorCode.OPEN_PAGE, e))
+                else PublisherUi.Failed(c.errors.record(ErrorCode.PUBLISHER_PAGE, e))
             }
         }
     }

@@ -56,7 +56,7 @@ class ErrorLog(
     fun crashed(error: Throwable) {
         val origin = generateSequence(error) { it.cause }.take(MAX_CAUSES).last()
         val where = origin.stackTrace.take(3).joinToString("\n") { "at $it" }
-        put(LoggedError(clock(), ErrorCode.CRASH.id, ErrorCode.CRASH.id, redact(describe(origin)) + "\n" + where))
+        put(LoggedError(clock(), errorCode(ErrorCode.CRASH, error).id, ErrorCode.CRASH.id, redact(describe(origin)) + "\n" + where))
         save()
     }
 
@@ -122,8 +122,11 @@ class ErrorLog(
         /** The technical line for support. */
         fun describe(error: Throwable): String = when {
             error is ApiException && error.isNetwork -> error.cause?.let(::describe) ?: error.message
+            error is PhoneOfflineException -> error.cause?.let(::describe).orEmpty()
             error is ApiException -> buildString {
                 append("HTTP ").append(error.status).append(' ').append(error.code)
+                // The same code stands in the server's log.
+                if (error.ref.isNotEmpty()) append(" (").append(error.ref).append(')')
                 append(": ").append(error.message)
                 if (error.fields.isNotEmpty()) append(" [").append(error.fields.keys.joinToString()).append(']')
             }

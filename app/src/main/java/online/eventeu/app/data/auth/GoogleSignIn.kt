@@ -15,11 +15,16 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import online.eventeu.app.ads.findActivity
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.data.resultOf
 import java.security.SecureRandom
 
@@ -32,7 +37,7 @@ sealed interface GoogleSignInResult {
     data class Cancelled(val detail: String) : GoogleSignInResult
     /** Google neither opened a window nor answered. */
     data object NoAnswer : GoogleSignInResult
-    data class Failed(val message: String, val noAccount: Boolean = false) : GoogleSignInResult
+    data class Failed(val message: String, val code: ErrorCode = ErrorCode.SIGN_IN_FAILED) : GoogleSignInResult
 }
 
 /**
@@ -52,7 +57,7 @@ class GoogleSignInClient(
      * (POST /api/v1/auth/nonce); Google embeds it in the ID token and the server checks it.
      */
     suspend fun signIn(activityContext: Context, nonce: String): GoogleSignInResult {
-        if (serverClientId.isBlank()) return GoogleSignInResult.Failed("Google Sign-In is not configured on the server")
+        if (serverClientId.isBlank()) return GoogleSignInResult.Failed("Google Sign-In is not configured on the server", ErrorCode.SIGN_IN_NOT_CONFIGURED)
         // The person tapped a button, so the button flow comes first: unlike the bottom sheet it is
         // not hidden by Google's "sign-in prompts" setting or by earlier dismissals.
         val button = GetSignInWithGoogleOption.Builder(serverClientId).setNonce(nonce).build()
@@ -80,10 +85,19 @@ class GoogleSignInClient(
     } catch (e: GetCredentialCancellationException) {
         GoogleSignInResult.Cancelled(e.message?.takeIf(String::isNotBlank) ?: e.type)
     } catch (e: GetCredentialException) {
-        GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type, noAccount = e is NoCredentialException)
+        GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: e.type, codeOf(e))
+    } catch (e: GoogleIdTokenParsingException) {
+        GoogleSignInResult.Failed(e.message.orEmpty(), ErrorCode.GOOGLE_ANSWER_UNREADABLE)
     } catch (e: Exception) {
         // Credential parsing can also fail after the provider returns a result.
         GoogleSignInResult.Failed(e.message?.takeIf(String::isNotBlank) ?: "Google sign-in could not be completed")
+    }
+
+    private fun codeOf(e: GetCredentialException): ErrorCode = when (e) {
+        is NoCredentialException -> ErrorCode.SIGN_IN_NO_ACCOUNT
+        is GetCredentialProviderConfigurationException, is GetCredentialUnsupportedException -> ErrorCode.GOOGLE_SERVICES_MISSING
+        is GetCredentialInterruptedException -> ErrorCode.SIGN_IN_INTERRUPTED
+        else -> ErrorCode.SIGN_IN_FAILED
     }
 
     private fun extract(response: GetCredentialResponse, nonce: String): GoogleSignInResult {
@@ -92,7 +106,7 @@ class GoogleSignInClient(
             val google = GoogleIdTokenCredential.createFrom(cred.data)
             return GoogleSignInResult.Success(google.idToken, nonce)
         }
-        return GoogleSignInResult.Failed("Unsupported credential: ${cred.type}")
+        return GoogleSignInResult.Failed("Unsupported credential: ${cred.type}", ErrorCode.GOOGLE_ANSWER_UNREADABLE)
     }
 
     suspend fun clear(context: Context) {

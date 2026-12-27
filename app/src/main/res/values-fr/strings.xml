@@ -276,8 +276,6 @@
     <string name="err_601">Le serveur a refusé l\'annonce</string>
     <string name="err_602">L\'annonce n\'a pas pu être enregistrée</string>
     <string name="err_603">L\'image n\'a pas pu être utilisée</string>
-    <string name="err_604">Vos annonces n\'ont pas pu être ouvertes ou modifiées</string>
-    <string name="err_701">Le profil n\'a pas pu être chargé ou enregistré</string>
     <string name="err_702">Le compte n\'a pas pu être supprimé</string>
     <string name="err_703">Le signalement n\'a pas pu être envoyé</string>
     <string name="err_901">L\'application s\'est fermée de façon inattendue</string>

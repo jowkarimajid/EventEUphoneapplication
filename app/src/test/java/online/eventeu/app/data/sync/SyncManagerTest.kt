@@ -41,7 +41,7 @@ class SyncManagerTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries().build()
         val engine = SyncEngine(db, remote) { now }
-        manager = SyncManager(scope, engine, db.syncState(), { country }, { finished += it }, { errorCode(ErrorCode.SYNC, it) }) { now }
+        manager = SyncManager(scope, engine, db.syncState(), { country }, { finished += it }, { step, e -> errorCode(step, e) }) { now }
     }
 
     @After
@@ -71,7 +71,7 @@ class SyncManagerTest {
     fun `a failed sync is reported and can be repeated`() = runBlocking {
         remote.offline = true
         manager.onAppOpened()
-        assertEquals(ErrorCode.SYNC, manager.state.first { it.failed }.code)
+        assertEquals(ErrorCode.FIRST_DOWNLOAD, manager.state.first { it.failed }.code)
         remote.offline = false
         waitFor { manager.refresh(); finished.isNotEmpty() }
         assertEquals(1, db.listings().syncedIds("CY").size)

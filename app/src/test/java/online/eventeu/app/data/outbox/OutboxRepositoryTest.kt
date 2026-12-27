@@ -100,7 +100,7 @@ class OutboxRepositoryTest {
         assertEquals(listOf("Concert"), server.listings.values.map { it.title })
         val entry = outbox.observe("me").first().single()
         assertEquals(bad, entry.id)
-        assertEquals("not allowed (E601)", entry.rejection)
+        assertEquals("not allowed (E605)", entry.rejection)
 
         // It is sent again only after the person has corrected it.
         assertTrue(outbox.sendAll())
@@ -109,6 +109,21 @@ class OutboxRepositoryTest {
         assertNull(outbox.find(bad)!!.rejection)
         assertTrue(outbox.sendAll())
         assertEquals(2, server.listings.size)
+    }
+
+    @Test
+    fun `the code tells a lost picture from one that the server refuses`() = runBlocking {
+        suspend fun rejection(image: File): String {
+            val id = outbox.put("me", draft.copy(localImagePath = image.path).outgoing())
+            outbox.send(id)
+            return outbox.find(id)!!.rejection!!
+        }
+        val lost = outbox.storeImage(byteArrayOf(1)).also { it.delete() }
+        assertTrue(rejection(lost).endsWith("(E617)"))
+
+        server.failure = ApiException(422, "image_invalid", "no picture")
+        assertEquals("no picture (E608)", rejection(outbox.storeImage(byteArrayOf(1))))
+        assertTrue(server.listings.isEmpty())
     }
 
     @Test

@@ -276,8 +276,6 @@
     <string name="err_601">Il server ha rifiutato l\'annuncio</string>
     <string name="err_602">Impossibile salvare l\'annuncio</string>
     <string name="err_603">Impossibile usare l\'immagine</string>
-    <string name="err_604">Impossibile aprire o modificare i suoi annunci</string>
-    <string name="err_701">Impossibile caricare o salvare il profilo</string>
     <string name="err_702">Impossibile eliminare l\'account</string>
     <string name="err_703">Impossibile inviare la segnalazione</string>
     <string name="err_901">L\'app si è chiusa in modo imprevisto</string>

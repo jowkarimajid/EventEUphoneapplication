@@ -275,8 +275,6 @@
     <string name="err_601">सर्वर ने लिस्टिंग अस्वीकार की</string>
     <string name="err_602">लिस्टिंग सहेजी नहीं जा सकी</string>
     <string name="err_603">तस्वीर का उपयोग नहीं हो सका</string>
-    <string name="err_604">आपकी लिस्टिंग खोली या बदली नहीं जा सकी</string>
-    <string name="err_701">प्रोफ़ाइल लोड या सहेजी नहीं जा सकी</string>
     <string name="err_702">खाता हटाया नहीं जा सका</string>
     <string name="err_703">रिपोर्ट भेजी नहीं जा सकी</string>
     <string name="err_901">ऐप अचानक बंद हो गया</string>

@@ -4,6 +4,7 @@ import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.SignInFailed
 import online.eventeu.app.data.SignInNoAnswer
 import online.eventeu.app.data.api.ApiException
+import online.eventeu.app.data.log.ErrorCode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -16,9 +17,11 @@ class SignInErrorsTest {
     @Test fun everyReasonHasItsOwnCode() {
         assertEquals("E101", code(SignInCancelled("activity is cancelled by the user.")))
         assertEquals("E102", code(SignInNoAnswer()))
-        assertEquals("E103", code(SignInFailed("x", noAccount = false)))
-        assertEquals("E105", code(SignInFailed("x", noAccount = true)))
+        assertEquals("E103", code(SignInFailed("x", ErrorCode.SIGN_IN_FAILED)))
+        assertEquals("E105", code(SignInFailed("x", ErrorCode.SIGN_IN_NO_ACCOUNT)))
         assertEquals("E106", code(ApiException(401, "invalid_token", "x")))
+        assertEquals("E113", code(ApiException(401, "invalid_nonce", "x")))
+        assertEquals("E708", code(ApiException(403, "account_suspended", "x")))
         assertEquals("E107", code(SessionEnded(ApiException(401, "x", "x"))))
         assertEquals("E201", code(ApiException(0, "network", "x")))
         assertEquals("E103", code(IllegalStateException("keystore")))
@@ -26,11 +29,13 @@ class SignInErrorsTest {
 
     @Test fun aCopySignedWithAnotherKeyIsNamed() {
         assertEquals("E104", code(SignInCancelled("x"), other))
-        assertEquals("E104", code(SignInFailed("x", noAccount = true), other))
+        assertEquals("E104", code(SignInFailed("x", ErrorCode.SIGN_IN_NO_ACCOUNT), other))
         // A key rotated by Google Play, an unreadable signature and a debug build are no reason to say so.
         assertEquals("E101", code(SignInCancelled("x"), other + play))
         assertEquals("E101", code(SignInCancelled("x"), emptyList()))
         assertEquals("E101", code(SignInCancelled("x"), other, expected = null))
+        // Nor is a phone that cannot keep the session.
+        assertEquals("E114", code(SignInFailed("x", ErrorCode.SESSION_NOT_SAVED), other))
         // Nor is a missing connection.
         assertEquals("E201", code(ApiException(0, "network", "x"), other))
     }

@@ -239,7 +239,7 @@ fun MyListingsScreen(
                                     error = null
                                     pendingDelete = null
                                 }
-                                .onFailure { deleteFailed = c.errors.record(ErrorCode.MY_LISTINGS, it) }
+                                .onFailure { deleteFailed = c.errors.record(ErrorCode.LISTING_NOT_DELETED, it) }
                             deletingId = null
                         }
                     },

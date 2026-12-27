@@ -274,8 +274,6 @@
     <string name="err_601">服务器拒绝了该信息</string>
     <string name="err_602">信息无法保存</string>
     <string name="err_603">图片无法使用</string>
-    <string name="err_604">您的信息无法打开或修改</string>
-    <string name="err_701">个人资料无法加载或保存</string>
     <string name="err_702">帐号无法删除</string>
     <string name="err_703">举报无法发送</string>
     <string name="err_901">应用意外关闭</string>

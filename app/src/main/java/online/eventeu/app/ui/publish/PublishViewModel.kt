@@ -17,6 +17,7 @@ import online.eventeu.app.data.api.CityDto
 import online.eventeu.app.data.api.CountryDto
 import online.eventeu.app.data.api.MetaDto
 import online.eventeu.app.data.api.SubcategoryDto
+import online.eventeu.app.data.image.ImageFormatException
 import online.eventeu.app.data.image.ImagePreparer
 import online.eventeu.app.data.image.ImageTooSmallException
 import online.eventeu.app.data.log.ErrorCode
@@ -28,6 +29,7 @@ import online.eventeu.app.data.outbox.toListing
 import online.eventeu.app.data.resultOf
 import online.eventeu.app.i18n.Languages
 import java.io.File
+import java.io.IOException
 import java.time.Instant
 
 data class PublishUi(
@@ -110,7 +112,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                 loadCities(draft.countryCode)
             }.onFailure { e ->
                 editing = null
-                val code = c.errors.record(ErrorCode.MY_LISTINGS, e)
+                val code = c.errors.record(ErrorCode.EDIT_NOT_OPENED, e)
                 _ui.update { it.copy(submitError = (e.message ?: e.javaClass.simpleName).withCode(code)) }
             }
         }
@@ -173,7 +175,7 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val code = c.errors.record(ErrorCode.PLACES_AND_CATEGORIES, e)
+                val code = c.errors.record(ErrorCode.CITY_NOT_ADDED, e)
                 _ui.update { it.copy(addingCity = false, cityAddError = (e.message ?: "Could not add this city.").withCode(code), cityAddSuccess = false) }
             }
         }
@@ -225,19 +227,26 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
     fun attachImage(uri: Uri) {
         _ui.update { it.copy(uploading = true, imageError = null, imageErrorCode = null) }
         viewModelScope.launch {
+            var step = ErrorCode.PICTURE_UNREADABLE
             try {
                 val bytes = ImagePreparer.prepare(getApplication<Application>().contentResolver, uri)
+                step = ErrorCode.PICTURE_NOT_STORED
                 val file = c.outbox.storeImage(bytes)
                 formImages += file
                 edit { it.copy(localImagePath = file.path, imageUrl = file.toURI().toString(), remoteImageUrl = "", removeImage = false) }
                 _ui.update { it.copy(uploading = false) }
             } catch (e: ImageTooSmallException) {
-                val code = c.errors.record(ErrorCode.PICTURE, e)
+                val code = c.errors.record(ErrorCode.PICTURE_TOO_SMALL, e)
                 _ui.update { it.copy(uploading = false, imageError = "too_small", imageErrorCode = code) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val code = c.errors.record(ErrorCode.PICTURE, e)
+                val failed = when {
+                    e is ImageFormatException -> ErrorCode.PICTURE_FORMAT
+                    e is IOException || e is SecurityException -> step
+                    else -> ErrorCode.PICTURE
+                }
+                val code = c.errors.record(failed, e)
                 _ui.update { it.copy(uploading = false, imageError = "failed", imageErrorCode = code) }
             }
         }
@@ -272,7 +281,8 @@ class PublishViewModel(app: Application) : AndroidViewModel(app) {
                     replaces = d.outboxId,
                 )
                 edit { it.copy(outboxId = entry) }
-                val result = withTimeoutOrNull(SEND_NOW_MS) { c.outbox.send(entry) } ?: SendResult.Waiting
+                val result = withTimeoutOrNull(SEND_NOW_MS) { c.outbox.send(entry) }
+                    ?: SendResult.Waiting.also { c.errors.add(ErrorCode.SEND_TIMEOUT) }
                 when (result) {
                     is SendResult.Sent -> _ui.update { it.copy(submitting = false, publishedId = result.listing.id) }
                     SendResult.Waiting -> {

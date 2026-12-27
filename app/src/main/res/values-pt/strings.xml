@@ -276,8 +276,6 @@
     <string name="err_601">O servidor recusou o anúncio</string>
     <string name="err_602">Não foi possível guardar o anúncio</string>
     <string name="err_603">Não foi possível usar a imagem</string>
-    <string name="err_604">Não foi possível abrir ou alterar os seus anúncios</string>
-    <string name="err_701">Não foi possível carregar ou guardar o perfil</string>
     <string name="err_702">Não foi possível eliminar a conta</string>
     <string name="err_703">Não foi possível enviar a denúncia</string>
     <string name="err_901">A aplicação fechou inesperadamente</string>

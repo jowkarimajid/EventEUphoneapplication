@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import online.eventeu.app.data.SignInCancelled
 import online.eventeu.app.data.SignInNoAnswer
+import online.eventeu.app.data.log.ErrorCode
 import online.eventeu.app.ui.account.signInErrorText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,7 +47,7 @@ class GoogleSignInTest {
         }.signIn(activity, "n")
         assertEquals(2, asked.size)
         assertTrue(asked[1] is GetGoogleIdOption)
-        assertEquals(GoogleSignInResult.Failed("button", noAccount = true), result)
+        assertEquals(GoogleSignInResult.Failed("button", ErrorCode.SIGN_IN_NO_ACCOUNT), result)
     }
 
     @Test fun silenceEndsInsteadOfHanging() = runTest {

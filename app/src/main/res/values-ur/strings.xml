@@ -275,8 +275,6 @@
     <string name="err_601">سرور نے اشتہار مسترد کر دیا</string>
     <string name="err_602">اشتہار محفوظ نہیں ہو سکا</string>
     <string name="err_603">تصویر استعمال نہیں ہو سکی</string>
-    <string name="err_604">آپ کے اشتہارات کھولے یا بدلے نہیں جا سکے</string>
-    <string name="err_701">پروفائل لوڈ یا محفوظ نہیں ہو سکی</string>
     <string name="err_702">اکاؤنٹ حذف نہیں ہو سکا</string>
     <string name="err_703">رپورٹ نہیں بھیجی جا سکی</string>
     <string name="err_901">ایپ اچانک بند ہو گئی</string>

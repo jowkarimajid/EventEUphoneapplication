@@ -54,6 +54,9 @@ fun BannerAd(modifier: Modifier = Modifier) {
                     AdView(ctx).apply {
                         adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
                         setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
+                        adListener = object : AdListener() {
+                            override fun onAdFailedToLoad(error: LoadAdError) = ctx.logAdNotLoaded("banner", error)
+                        }
                         loadAd(AdRequest.Builder().build())
                     }
                 },
@@ -73,7 +76,10 @@ fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
             AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
                 .forNativeAd { loaded -> ad?.destroy(); ad = loaded }
                 .withAdListener(object : AdListener() {
-                    override fun onAdFailedToLoad(error: LoadAdError) { ad = null }
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        ad = null
+                        context.logAdNotLoaded("native", error)
+                    }
                 })
                 .withNativeAdOptions(
                     NativeAdOptions.Builder()

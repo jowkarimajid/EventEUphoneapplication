@@ -275,8 +275,6 @@
     <string name="err_601">Der Server hat den Eintrag abgelehnt</string>
     <string name="err_602">Der Eintrag konnte nicht gespeichert werden</string>
     <string name="err_603">Das Bild konnte nicht verwendet werden</string>
-    <string name="err_604">Ihre Einträge konnten nicht geöffnet oder geändert werden</string>
-    <string name="err_701">Das Profil konnte nicht geladen oder gespeichert werden</string>
     <string name="err_702">Das Konto konnte nicht gelöscht werden</string>
     <string name="err_703">Die Meldung konnte nicht gesendet werden</string>
     <string name="err_901">Die App wurde unerwartet beendet</string>

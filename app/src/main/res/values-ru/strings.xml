@@ -277,8 +277,6 @@
     <string name="err_601">Сервер отклонил объявление</string>
     <string name="err_602">Не удалось сохранить объявление</string>
     <string name="err_603">Не удалось использовать изображение</string>
-    <string name="err_604">Не удалось открыть или изменить ваши объявления</string>
-    <string name="err_701">Не удалось загрузить или сохранить профиль</string>
     <string name="err_702">Не удалось удалить аккаунт</string>
     <string name="err_703">Не удалось отправить жалобу</string>
     <string name="err_901">Приложение неожиданно закрылось</string>

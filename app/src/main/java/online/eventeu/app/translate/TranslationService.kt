@@ -23,7 +23,7 @@ sealed interface TranslationOutcome {
     data object Unsupported : TranslationOutcome
     /** The model is not on the device yet; [download] = true would fetch it (~30 MB per language). */
     data object ModelMissing : TranslationOutcome
-    data class Failed(val error: Exception) : TranslationOutcome
+    data class Failed(val error: Exception, val downloading: Boolean = false) : TranslationOutcome
 }
 
 /**
@@ -47,13 +47,16 @@ class TranslationService(private val cache: TranslationDao) {
             return TranslationOutcome.Translated(it.title, it.description, it.sourceLanguage, to)
         }
 
+        var downloading = false
         return try {
             if (!allowDownload && (!isDownloaded(source) || !isDownloaded(to))) return TranslationOutcome.ModelMissing
             val translator = Translation.getClient(
                 TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(to).build(),
             )
             try {
+                downloading = true
                 translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
+                downloading = false
                 val title = translator.translate(listing.title).await()
                 val description = if (listing.description.isBlank()) "" else translateLong(translator, listing.description)
                 cache.put(TranslationEntity(listing.id, to, source, listing.updatedAt, title, description))
@@ -64,7 +67,7 @@ class TranslationService(private val cache: TranslationDao) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            TranslationOutcome.Failed(e)
+            TranslationOutcome.Failed(e, downloading)
         }
     }
 

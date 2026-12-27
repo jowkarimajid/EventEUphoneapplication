@@ -275,8 +275,6 @@
     <string name="err_601">Sunucu ilanı reddetti</string>
     <string name="err_602">İlan kaydedilemedi</string>
     <string name="err_603">Resim kullanılamadı</string>
-    <string name="err_604">İlanlarınız açılamadı veya değiştirilemedi</string>
-    <string name="err_701">Profil yüklenemedi veya kaydedilemedi</string>
     <string name="err_702">Hesap silinemedi</string>
     <string name="err_703">Bildirim gönderilemedi</string>
     <string name="err_901">Uygulama beklenmedik şekilde kapandı</string>

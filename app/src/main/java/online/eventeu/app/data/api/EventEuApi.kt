@@ -26,6 +26,8 @@ class ApiException(
     override val message: String,
     val fields: Map<String, String> = emptyMap(),
     cause: Throwable? = null,
+    /** The server's own error code, for example "EU-API-LST-VAL422"; empty when it named none. */
+    val ref: String = "",
 ) : Exception(message, cause) {
     val isNetwork get() = status == 0
     val isUnauthorized get() = status == 401
@@ -34,6 +36,9 @@ class ApiException(
     companion object {
         /** [code] of an answer that arrived but is not what this app understands. */
         const val BAD_RESPONSE = "bad_response"
+
+        /** A web page instead of data, usually the sign-in page of a public Wi-Fi. */
+        const val HTML_RESPONSE = "html_response"
     }
 }
 
@@ -208,7 +213,8 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
             try {
                 ApiJson.decodeFromString(Envelope.serializer(ser), text).data
             } catch (e: Exception) {
-                throw ApiException(500, ApiException.BAD_RESPONSE, "Unexpected server response", cause = e)
+                val code = if (text.trimStart().startsWith("<")) ApiException.HTML_RESPONSE else ApiException.BAD_RESPONSE
+                throw ApiException(500, code, "Unexpected server response", cause = e)
             }
         }
     }
@@ -235,6 +241,7 @@ class EventEuApi(baseUrl: String, private val client: OkHttpClient) {
                 code = err?.code?.ifBlank { null } ?: "http_$status",
                 message = err?.message?.ifBlank { null } ?: "Request failed ($status)",
                 fields = err?.fields.orEmpty(),
+                ref = err?.ref.orEmpty(),
             )
         }
     }

@@ -18,11 +18,13 @@ fun signInErrorCode(error: Throwable, installedSha1: List<String>, expectedSha1:
         is SessionEnded -> ErrorCode.SESSION_ENDED
         is SignInNoAnswer -> ErrorCode.SIGN_IN_NO_ANSWER
         is SignInCancelled -> if (otherKey) ErrorCode.SIGN_IN_WRONG_COPY else ErrorCode.SIGN_IN_CANCELLED
-        is SignInFailed -> when {
-            otherKey -> ErrorCode.SIGN_IN_WRONG_COPY
-            error.noAccount -> ErrorCode.SIGN_IN_NO_ACCOUNT
-            else -> ErrorCode.SIGN_IN_FAILED
-        }
+        is SignInFailed ->
+            // These two do not depend on the signature.
+            if (otherKey && error.code != ErrorCode.SESSION_NOT_SAVED && error.code != ErrorCode.SIGN_IN_NOT_CONFIGURED) {
+                ErrorCode.SIGN_IN_WRONG_COPY
+            } else {
+                error.code
+            }
         is ApiException -> errorCode(ErrorCode.SIGN_IN_REFUSED, error)
         else -> errorCode(ErrorCode.SIGN_IN_FAILED, error)
     }

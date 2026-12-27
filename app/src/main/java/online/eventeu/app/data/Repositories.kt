@@ -40,6 +40,8 @@ import online.eventeu.app.data.db.ReferenceEntity
 import online.eventeu.app.data.db.toEntity
 import online.eventeu.app.data.db.toMarkerSql
 import online.eventeu.app.data.db.toSql
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.ErrorLog
 import java.time.Instant
 import java.time.ZoneId
 
@@ -108,7 +110,12 @@ class ReferenceRepository(
 /** Online results loaded so far. [nextOffset] is null when the server has no more. */
 data class SearchResults(val query: ListingQuery, val items: List<ListingEntity>, val nextOffset: Int?)
 
-class ListingRepository(private val api: EventEuApi, private val db: AppDatabase) {
+class ListingRepository(
+    private val api: EventEuApi,
+    private val db: AppDatabase,
+    /** Told when the server saved a change but the copy on the phone could not follow. */
+    private val onCacheError: (Exception) -> Unit = {},
+) {
     private val dao = db.listings()
 
     fun observe(filter: DiscoverFilter, zone: ZoneId = ZoneId.systemDefault()): Flow<List<ListingEntity>> =
@@ -203,6 +210,7 @@ class ListingRepository(private val api: EventEuApi, private val db: AppDatabase
 
     private fun logCacheFailure(e: Exception) {
         Log.w("ListingRepository", "Server change succeeded but the local cache update failed", e)
+        onCacheError(e)
     }
 
     // --- reports ---
@@ -222,6 +230,8 @@ class AuthRepository(
     private val api: EventEuApi,
     private val store: SessionStore,
     private val reference: ReferenceRepository,
+    /** Told about steps that failed without stopping what the person asked for. */
+    private val onError: (ErrorCode, Throwable) -> Unit,
     /** Removes what the phone keeps for an account that was deleted. */
     private val forgetUser: suspend (userId: String) -> Unit,
 ) {
@@ -253,11 +263,11 @@ class AuthRepository(
                         accessToken = login.tokens.accessToken,
                         accessExpiresAtMillis = parseInstantMillis(login.tokens.accessExpiresAt),
                         refreshToken = login.tokens.refreshToken,
-                    ).also(store::save)
+                    ).also(::keep)
                 }
                 is GoogleSignInResult.Cancelled -> Result.failure(SignInCancelled(r.detail, clientId))
                 GoogleSignInResult.NoAnswer -> Result.failure(SignInNoAnswer())
-                is GoogleSignInResult.Failed -> Result.failure(SignInFailed(r.message, r.noAccount))
+                is GoogleSignInResult.Failed -> Result.failure(SignInFailed(r.message, r.code))
             }
         } catch (e: CancellationException) {
             throw e
@@ -267,8 +277,14 @@ class AuthRepository(
         }
     }
 
+    private fun keep(session: Session) = try {
+        store.save(session)
+    } catch (e: Exception) {
+        throw SignInFailed(ErrorLog.describe(e), ErrorCode.SESSION_NOT_SAVED, e)
+    }
+
     suspend fun signOut(context: Context) {
-        store.current?.let { s -> resultOf { api.logout(s.refreshToken) } }
+        store.current?.let { s -> resultOf { api.logout(s.refreshToken) }.onFailure { onError(ErrorCode.SIGN_OUT, it) } }
         store.clear()
         GoogleSignInClient("").clear(context)
     }
@@ -289,7 +305,7 @@ class AuthRepository(
     suspend fun deleteAccount(context: Context, feedback: LeavingFeedbackDto) {
         val userId = store.current?.userId
         api.deleteAccount(feedback)
-        userId?.let { id -> resultOf { forgetUser(id) } }
+        userId?.let { id -> resultOf { forgetUser(id) }.onFailure { onError(ErrorCode.ACCOUNT_DATA_LEFT, it) } }
         store.clear()
         GoogleSignInClient("").clear(context)
     }
@@ -298,8 +314,8 @@ class AuthRepository(
 /** Sign-in ended without an account; [message] is what Google reported. */
 class SignInCancelled(detail: String, val clientId: String = "") : Exception(detail)
 
-/** Google reported an error; [noAccount] when it found no Google account on the phone. */
-class SignInFailed(message: String, val noAccount: Boolean) : Exception(message)
+/** Sign-in failed at Google or on the phone; [code] says how. */
+class SignInFailed(message: String, val code: ErrorCode, cause: Throwable? = null) : Exception(message, cause)
 
 /** Google opened no window and gave no answer. */
 class SignInNoAnswer : Exception("no answer from Google")

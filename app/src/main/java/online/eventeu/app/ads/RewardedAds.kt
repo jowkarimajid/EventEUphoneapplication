@@ -69,7 +69,10 @@ abstract class RewardingAd<T : Any>(private val gate: FullScreenAdGate, private 
         gate.onOpened()
         present(ready, activity, object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() = finish()
-            override fun onAdFailedToShowFullScreenContent(error: AdError) = finish()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                activity.logAdNotShown("rewarded", error)
+                finish()
+            }
             private fun finish() {
                 gate.onClosed()
                 onFinished()
@@ -86,7 +89,10 @@ class RewardedAds(context: Context, gate: FullScreenAdGate, onReward: () -> Unit
         RewardedAd.load(appContext, BuildConfig.ADMOB_REWARDED_UNIT_ID, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(loaded: RewardedAd) = onResult(loaded)
-                override fun onAdFailedToLoad(error: LoadAdError) = onResult(null)
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    appContext.logAdNotLoaded("rewarded video", error)
+                    onResult(null)
+                }
             })
 
     override fun present(ad: RewardedAd, activity: Activity, callback: FullScreenContentCallback) {
@@ -104,7 +110,10 @@ class RewardedInterstitialAds(context: Context, gate: FullScreenAdGate, onReward
         RewardedInterstitialAd.load(appContext, BuildConfig.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID, AdRequest.Builder().build(),
             object : RewardedInterstitialAdLoadCallback() {
                 override fun onAdLoaded(loaded: RewardedInterstitialAd) = onResult(loaded)
-                override fun onAdFailedToLoad(error: LoadAdError) = onResult(null)
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    appContext.logAdNotLoaded("rewarded interstitial", error)
+                    onResult(null)
+                }
             })
 
     override fun present(ad: RewardedInterstitialAd, activity: Activity, callback: FullScreenContentCallback) {

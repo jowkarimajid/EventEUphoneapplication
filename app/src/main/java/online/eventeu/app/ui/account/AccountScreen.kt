@@ -181,7 +181,7 @@ fun AccountScreen(
 
     val logCenter: @Composable () -> Unit = {
         val errors by c.errors.entries.collectAsStateWithLifecycle()
-        LogCenterSection(errorsToday = errors.filter { it.isToday() }.sumOf { it.count }, onOpen = onOpenLogCenter)
+        LogCenterSection(errorsToday = errors.count { it.isToday() && it.code != ErrorCode.AD_NONE.id }, onOpen = onOpenLogCenter)
     }
 
     val stars: @Composable () -> Unit = { if (adsAllowed) AdStarsSection(stars = settings?.adStars ?: 0) }
@@ -233,7 +233,7 @@ fun AccountScreen(
                                 c.auth.updateProfile(ProfileInputDto(displayName.trim(), bio.trim(), websiteUrl.trim()))
                             }.fold(
                                 { profileExists = true; saved },
-                                { (it.message ?: generic).withCode(c.errors.record(ErrorCode.PROFILE, it)) },
+                                { (it.message ?: generic).withCode(c.errors.record(ErrorCode.PROFILE_NOT_SAVED, it)) },
                             )
                         } finally {
                             savingProfile = false

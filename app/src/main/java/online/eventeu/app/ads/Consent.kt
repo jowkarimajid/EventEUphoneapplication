@@ -4,17 +4,20 @@ import android.app.Activity
 import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.FormError
 import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import online.eventeu.app.data.log.ErrorCode
+import online.eventeu.app.data.log.ErrorLog
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Google UMP consent (spec §3.3). Ads are requested only after UMP reports that ads may be
  * requested; the Mobile Ads SDK is initialised once, after consent has been gathered.
  */
-class AdsConsent {
+class AdsConsent(private val errors: ErrorLog) {
     private val initialised = AtomicBoolean(false)
     private val _canShowAds = MutableStateFlow(false)
     val canShowAds: StateFlow<Boolean> = _canShowAds.asStateFlow()
@@ -31,18 +34,29 @@ class AdsConsent {
             activity,
             params,
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                    log(ErrorCode.CONSENT_FORM, error)
                     update(activity)
                 }
             },
-            { _ -> update(activity) },
+            { error ->
+                log(ErrorCode.CONSENT_INFO, error)
+                update(activity)
+            },
         )
         // Consent from a previous session allows ads immediately.
         update(activity)
     }
 
     fun showPrivacyOptions(activity: Activity) {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ -> update(activity) }
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { error ->
+            log(ErrorCode.PRIVACY_OPTIONS, error)
+            update(activity)
+        }
+    }
+
+    private fun log(code: ErrorCode, error: FormError?) {
+        if (error != null) errors.add(code, detail = "${error.message} (${error.errorCode})")
     }
 
     private fun update(activity: Activity) {

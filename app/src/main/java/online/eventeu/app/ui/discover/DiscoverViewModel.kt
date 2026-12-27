@@ -195,7 +195,7 @@ class DiscoverViewModel(app: Application) : AndroidViewModel(app) {
         _more.value = MoreState.LOADING
         viewModelScope.launch {
             val longer = resultOf { c.listings.fetchMore(shown) }
-                .onFailure { moreError.value = c.errors.record(ErrorCode.SEARCH, it) }.getOrNull()
+                .onFailure { moreError.value = c.errors.record(ErrorCode.NEXT_PAGE, it) }.getOrNull()
             // Another search may have replaced the list meanwhile; then this page belongs nowhere.
             if (_remote.value !== shown) return@launch
             if (longer != null) _remote.value = longer

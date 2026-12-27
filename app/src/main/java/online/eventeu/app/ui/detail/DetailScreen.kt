@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.EventEuApp
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.R
@@ -439,7 +440,7 @@ private fun DetailBody(
             translationReportOpen = false
             scope.launch { 
                 val error = vm.reportTranslation(note).exceptionOrNull()
-                snackbar.showSnackbar(if (error == null) thanks else genericError.withCode(errorCode(ErrorCode.REPORT, error)))
+                snackbar.showSnackbar(if (error == null) thanks else genericError.withCode(errorCode(ErrorCode.TRANSLATION_REPORT, error)))
             }
         }
     }
@@ -524,7 +525,10 @@ fun openUrl(ctx: Context, url: String) {
     val uri = Uri.parse(url)
     if (uri.scheme != "https" && uri.scheme != "http") return
     runCatching { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(ctx, uri) }
-        .onFailure { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
+        .onFailure {
+            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                .onFailure { (ctx.applicationContext as? EventEuApp)?.container?.errors?.record(ErrorCode.LINK, it) }
+        }
 }
 
 /** Opens an external navigation app (spec §12.4); EventEU does not provide turn-by-turn navigation. */

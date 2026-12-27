@@ -84,19 +84,21 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
             TranslationOutcome.NotNeeded -> TranslationUi.Idle
             TranslationOutcome.ModelMissing -> TranslationUi.ModelMissing
             TranslationOutcome.Unsupported -> TranslationUi.Unavailable(null)
-            is TranslationOutcome.Failed -> TranslationUi.Unavailable(c.errors.record(ErrorCode.TRANSLATION, r.error))
+            is TranslationOutcome.Failed -> TranslationUi.Unavailable(
+                c.errors.record(if (r.downloading) ErrorCode.LANGUAGE_DOWNLOAD else ErrorCode.TRANSLATION, r.error),
+            )
         }
     }
 
     fun toggleOriginal() { showOriginal.value = !showOriginal.value }
 
     /** Ordinary report (spec §8). Reports enter moderation and never change the listing directly. */
-    suspend fun report(reason: String, explanation: String): Result<Unit> = resultOf {
+    suspend fun report(reason: String, explanation: String, step: ErrorCode = ErrorCode.REPORT): Result<Unit> = resultOf {
         c.listings.report(ReportInputDto(id, reason, explanation.ifBlank { null }))
         Unit
     }.onFailure {
         // 409 is no error: this listing was already reported.
-        if ((it as? ApiException)?.status != 409) c.errors.record(ErrorCode.REPORT, it)
+        if ((it as? ApiException)?.status != 409) c.errors.record(step, it)
     }
 
     /** "Report incorrect translation" is sent as an ordinary report with reason "other". */
@@ -107,6 +109,6 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
             if (t != null) append(" (").append(t.from).append(" → ").append(c.translation.targetLanguage()).append(")")
             if (note.isNotBlank()) append(": ").append(note)
         }
-        return report("other", text)
+        return report("other", text, ErrorCode.TRANSLATION_REPORT)
     }
 }

@@ -279,8 +279,6 @@
     <string name="err_601">رفض الخادم الإعلان</string>
     <string name="err_602">تعذر حفظ الإعلان</string>
     <string name="err_603">تعذر استخدام الصورة</string>
-    <string name="err_604">تعذر فتح إعلاناتك أو تغييرها</string>
-    <string name="err_701">تعذر تحميل الملف الشخصي أو حفظه</string>
     <string name="err_702">تعذر حذف الحساب</string>
     <string name="err_703">تعذر إرسال البلاغ</string>
     <string name="err_901">أُغلق التطبيق بشكل غير متوقع</string>

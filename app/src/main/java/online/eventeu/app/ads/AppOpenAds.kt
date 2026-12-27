@@ -39,6 +39,7 @@ class AppOpenAds(context: Context, private val gate: FullScreenAdGate) {
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                appContext.logAdNotShown("app open", error)
                 gate.onClosed()
                 preload()
             }
@@ -61,6 +62,7 @@ class AppOpenAds(context: Context, private val gate: FullScreenAdGate) {
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    appContext.logAdNotLoaded("app open", error)
                     ad = null
                     loading = false
                 }

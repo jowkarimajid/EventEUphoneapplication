@@ -154,20 +154,29 @@ class OutboxRepository(
     private suspend fun sendLocked(entry: OutboxEntity): SendResult {
         // Never publish under another account than the one the listing was written with.
         if (currentUser() != entry.userId) return SendResult.Waiting
+        var step = ErrorCode.LISTING_NOT_SAVED
         return try {
             val input = ApiJson.decodeFromString(ListingInputDto.serializer(), entry.inputJson)
             val image = entry.imagePath?.let(::File)?.let { file ->
-                remote.uploadImage(withContext(Dispatchers.IO) { file.readBytes() })
+                step = ErrorCode.STORED_PICTURE_LOST
+                val bytes = withContext(Dispatchers.IO) { file.readBytes() }
+                step = ErrorCode.PICTURE_NOT_SENT
+                remote.uploadImage(bytes)
             }
+            step = ErrorCode.LISTING_REFUSED
             val complete = if (image == null) input else input.copy(imageId = image.id)
             val saved = if (entry.listingId != null) remote.update(entry.listingId, complete) else create(entry, complete)
+            step = ErrorCode.LISTING_NOT_SAVED
             dao.delete(entry.id)
             sentAs[entry.id] = saved.id
             entry.imagePath?.let(::deleteFile)
-            bestEffort({ Log.w(TAG, "Sent, but the local copy was not updated", it) }) { onSent(saved) }
+            bestEffort({
+                Log.w(TAG, "Sent, but the local copy was not updated", it)
+                report(ErrorCode.LOCAL_COPY, it)
+            }) { onSent(saved) }
             SendResult.Sent(saved)
         } catch (e: ApiException) {
-            val code = report(ErrorCode.LISTING_REFUSED, e)
+            val code = report(step, e)
             // 401: the session ended; the entry waits for the next sign-in.
             if (e.isNetwork || e.status >= 500 || e.status in setOf(401, 408, 429)) SendResult.Waiting
             else reject(entry, e.message.withCode(code), e.fields)
@@ -175,7 +184,7 @@ class OutboxRepository(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Could not send a stored listing", e)
-            reject(entry, (e.message ?: e.javaClass.simpleName).withCode(report(ErrorCode.LISTING_NOT_SAVED, e)), emptyMap())
+            reject(entry, (e.message ?: e.javaClass.simpleName).withCode(report(step, e)), emptyMap())
         }
     }
 

@@ -321,9 +321,9 @@ fun UpdateReportScreen(listingId: String, onBack: () -> Unit) {
                                     done = true
                                 } catch (ex: ApiException) {
                                     errors = ex.fields
-                                    failure = ex.message.ifBlank { generic }.withCode(c.errors.record(ErrorCode.REPORT, ex))
+                                    failure = ex.message.ifBlank { generic }.withCode(c.errors.record(ErrorCode.UPDATE_REPORT, ex))
                                 } catch (ex: Exception) {
-                                    failure = generic.withCode(c.errors.record(ErrorCode.REPORT, ex))
+                                    failure = generic.withCode(c.errors.record(ErrorCode.UPDATE_REPORT, ex))
                                 } finally {
                                     busy = false
                                 }

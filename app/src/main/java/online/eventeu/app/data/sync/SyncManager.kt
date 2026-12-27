@@ -34,8 +34,8 @@ class SyncManager(
     private val country: suspend () -> String?,
     /** Runs after a successful sync. */
     private val afterSync: suspend (String) -> Unit = {},
-    /** Logs why a sync failed and returns the code. */
-    private val report: (Exception) -> ErrorCode? = { null },
+    /** Logs why a sync failed and returns the code; the first argument is what failed. */
+    private val report: (ErrorCode, Exception) -> ErrorCode? = { _, _ -> null },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _state = MutableStateFlow(SyncUi())
@@ -87,7 +87,8 @@ class SyncManager(
             _state.value = SyncUi(lastSyncedAt = last)
             throw e
         } catch (e: Exception) {
-            _state.value = SyncUi(failed = true, lastSyncedAt = last, code = report(e))
+            val step = if (before?.bootstrapComplete == true) ErrorCode.SYNC else ErrorCode.FIRST_DOWNLOAD
+            _state.value = SyncUi(failed = true, lastSyncedAt = last, code = report(step, e))
             return
         }
         afterSync(code)

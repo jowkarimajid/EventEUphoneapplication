@@ -169,8 +169,8 @@ fun MapScreen(
         val config = resultOf { c.reference.meta().map }
             .onFailure { mapError = c.errors.record(ErrorCode.MAP, it) }.getOrNull()
         if (config != null && config.styleUrl.isNullOrBlank() && config.tileUrl.isNullOrBlank()) {
-            c.errors.add(ErrorCode.MAP, detail = "The server names no map")
-            mapError = ErrorCode.MAP
+            c.errors.add(ErrorCode.MAP_NOT_CONFIGURED)
+            mapError = ErrorCode.MAP_NOT_CONFIGURED
         }
         styleUrl = config?.styleUrl.orEmpty()
         tileUrl = config?.tileUrl.orEmpty()
@@ -518,7 +518,7 @@ private suspend fun loadMarkers(
         resultOf {
             val query = ListingQuery(country = country, city = city, from = from, to = to, timezone = ZoneId.systemDefault().id)
             c.api.mapListings(query, doubleArrayOf(area.west, area.south, area.east, area.north))
-        }.onSuccess { return it.items to it.truncated }.onFailure { c.errors.record(ErrorCode.MAP, it) }
+        }.onSuccess { return it.items to it.truncated }.onFailure { c.errors.record(ErrorCode.MAP_EVENTS, it) }
     }
     val range = if (from == null || to == null) null else Instant.parse(from).toEpochMilli() to Instant.parse(to).toEpochMilli()
     val (rows, truncated) = c.listings.markers(
