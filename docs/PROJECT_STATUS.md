@@ -1,0 +1,90 @@
+# Project status
+
+State on **2026-12-28**. This file replaces the chat history: what is released, what the owner (mk) decided, what is
+open. Keep it short and current.
+
+## Versions
+
+- `main` is version 0.1.0, `versionCode` **16**. The next upload to Google Play needs **17 or higher**.
+- mk has the app from Google Play on a phone (version 16 seen on 2026-12-27). Whether it is in a test track or public
+  is not recorded here: `[UNKNOWN]`, ask mk.
+- The backend that the app needs is live, except the privacy page for the app (backend pull request 19): merged,
+  installed only when mk runs `sudo eventeu-update` on the server.
+
+## Being solved now: Google sign-in in the Google Play copy (E104)
+
+Cause, confirmed on mk's phone on 2026-12-27: Google Play signs the installed copy with a key that was not registered
+in Google Cloud.
+
+| Key | SHA-1 | Use |
+|---|---|---|
+| Play signing key 1 | `FA:4C:70:F6:B4:3B:10:E3:0F:5B:0B:B2:56:F1:E5:7B:E5:F9:BD:F1` | shown in Play Console; has an Android client in Google Cloud |
+| Play signing key 2 | `71:BE:E5:A3:FD:FA:83:72:E9:6E:9C:7A:C9:9B:82:E0:BC:90:9F:DA` | read from the copy on mk's phone (Android 10) |
+| Upload key | `7C:57:FF:9D:...:06:59` | signs the bundle that is uploaded |
+| Registered debug key | `6D:BE:3E:16:AC:2F:3E:35:22:B4:4E:1A:44:A7:DD:C2:EB:54:17:A1` | Android Studio key of mk; expected by the GitHub check |
+| Shared test key | `93:75:27:0C:85:76:0A:C6:94:47:F3:06:64:C5:E0:0F:05:D3:D7:6C` | test APKs made by Claude; Google sign-in does not work in them |
+
+1. mk was asked to create a **second** Android client in Google Cloud project `887907974698` for `online.eventeu.app`
+   with key 2, and to keep the client of key 1. Not confirmed yet. No new build is needed for this.
+2. When sign-in works: in the next build let `PLAY_SIGNING_SHA1` (`data/auth/AppIdentity.kt`) accept both keys.
+   Until then E104 appears wrongly on phones with key 2.
+
+Not known: why Play uses two keys (a key upgrade is a guess). E101 in a test APK proves nothing. The app asks for a
+token for the **web** client, so the Android client's ID or JSON never goes into the app.
+
+## Open
+
+**For mk**
+- Step 1 above.
+- **E807, no ads:** AdMob has no published European consent message for this app. Create and publish it in AdMob,
+  Privacy & messaging. Until then the app shows no ads on phones that never gave consent. No app change.
+- Replace the GitHub secret `EVENTEU_DEBUG_KEYSTORE_BASE64` with the debug key `6D:BE...`, so that the check can pass.
+- Play Console forms, after the server update: privacy policy `https://eventeu.online/privacy`, account deletion
+  `https://eventeu.online/privacy#delete-account`. New personal accounts need 12 testers for 14 days before the public
+  release; whether that applies to mk's account is not known.
+- After the public release: enter the store address in the backend's Admin Panel, Settings. Only then consider hiding
+  the website.
+
+**In code**
+- Site links do not open in the app: `/.well-known/assetlinks.json` is missing on the website. It needs the SHA-256 of
+  the Play signing keys.
+- The texts of about 70 error codes exist only in English and Persian; other languages show English.
+- The technical lines under sign-in errors could be shortened before the public release.
+
+**Never tested on a real phone by Claude:** map, live ads, consent, on-device translation.
+
+## Decisions
+
+- The app keeps the events of the whole chosen country on the phone, searches there, and asks the server only for
+  changes. A listing is stored on the phone first and then sent.
+- Discover shows today and coming dates first, then events that started earlier. "All countries" keeps the server's order.
+- The look follows iOS (animated bottom tabs, `ui/apple/`), with the colours and layout unchanged.
+- Theme choices are on the Account page, also for people who are not signed in, and apply at once.
+- Before deleting an account the app asks why; the answer goes to the Admin Panel without name or email.
+- Error log ("Log center", «مرکز لوگ» on the Account page): kept 7 days, only on the phone.
+- The app does not read the phone's location.
+
+## Old pull requests: do not merge
+
+Open since before 2026-12-22, replaced by later work, and in conflict with it or built for the old Go backend:
+
+| Pull request | Replaced by |
+|---|---|
+| 12 contract tests against the Go backend | `BackendContractTest` and `tools/contract/` (Rust backend) |
+| 13 event details | 14 |
+| 17 offline sync by city | 43 (whole country) |
+| 18, 20, 24 first versions of the new look | 19, 21, 23, 26, then 45 |
+| 27 language list | the same files are in `main` |
+| 30 stable debug signing | the same step is in `main` |
+| 39 all categories in circles | 41 |
+
+`17_eventeu_android_ui_ux_system/` and `docs/LUXURY_UNIVERSAL_UI_IMPLEMENTATION_2026-12-17.md` describe the design before
+the iOS look (pull request 45).
+
+## Kept outside GitHub, on purpose
+
+- **The upload key for Google Play and its passwords** (`eventeu-upload.jks`, `eventeu-upload-key.properties`). They were
+  made in the Claude project and lie in its files under `android-app/signing/google-play-upload/`. mk needs a private
+  copy: without this key no update can be uploaded until Google resets it.
+- The shared test key, store pictures, finished bundles (`android-app/google-play/`) and test APKs: also in the Claude
+  project's files. Bundles and APKs can be built again.

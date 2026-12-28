@@ -1,5 +1,8 @@
 # EventEU Android — Luxury Universal UI implementation
 
+> **History.** Since 2026-12-26 the controls and movement follow iOS (`ui/apple/`, pull request 45). Present state:
+> [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 - **Production date:** 2026-12-17
 - **Reference source:** `17_eventeu_android_ui_ux_system/`
 - **Target:** Native Kotlin + Jetpack Compose implementation in the existing EventEU Android application

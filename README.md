@@ -1,7 +1,11 @@
 # EventEU Android
 
-Native Android app for [EventEU](https://eventeu.online), the free European event directory
-(Phase 2 of `EventEUbackend/docs/EVENTEU_MASTER_SPECIFICATION_v2.0.md`).
+Native Android app for [EventEU](https://eventeu.online), the free European event directory.
+
+To work on the code start with [CLAUDE.md](CLAUDE.md). Versions, decisions and open items:
+[docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). The section numbers below refer to the original specification,
+[EVENTEU_MASTER_SPECIFICATION_v2.0.md](https://github.com/jowkarimajid/RUST_EventEU_backend-/blob/main/docs/EVENTEU_MASTER_SPECIFICATION_v2.0.md)
+in the backend repository.
 
 Kotlin · Jetpack Compose · Room · WorkManager · Credential Manager (Google Sign-In) · MapLibre Native ·
 ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
@@ -11,9 +15,9 @@ ML Kit on-device translation · AdMob + UMP. No Firebase, no Google Maps SDK.
 | Spec | Implementation |
 |---|---|
 | §21.4 navigation | Five tabs: Discover, Map, Publish, My Listings, Account |
-| §21.5 Discover | Country/city scope, search, Today / This weekend / Free / Gatherings / Announcements, top categories (never all 32), Upcoming vs Latest |
+| §21.5 Discover | Country/city scope, search, Today / This weekend / This month / This season / This year, all categories in a scrolling strip, a filter page (date, type, admission, attendance, language); today and coming dates first |
 | §21.6 detail | Image or fallback art, type/category, date in the event's own time zone, place, description, publisher, organiser, admission, external links, directions, show on map, share, report; "Report an event update" on EventEU-published events |
-| §21.7 publishing | Eight steps: type and category → title and text → date or listing period → country and city → optional map point → organiser and links → optional single image → preview → publish. Edit and delete from My Listings. A listing is stored in the phone's database first and then sent, at once or when there is a connection; its id is the `Idempotency-Key`, so a repeated attempt never publishes it twice |
+| §21.7 publishing | Nine steps: type and category → title and text → date or listing period → country and city → optional map point → organiser and links → optional single image → more details → preview and publish. Edit and delete from My Listings. A listing is stored in the phone's database first and then sent, at once or when there is a connection; its id is the `Idempotency-Key`, so a repeated attempt never publishes it twice |
 | §18 offline sync | All cities of the chosen country are downloaded once (paginated bootstrap, continues after an interruption, with progress); every time the app opens only the changes are fetched (incremental `sync/listings` with cursor); each batch and its cursor are written in one Room transaction; `resync_required` triggers a new bootstrap; expired listings are deleted locally, also offline; WorkManager every 6 h on network, no push needed |
 | §4.2 Google Sign-In | Credential Manager with the web client ID from `GET /api/v1/meta`; ID token + nonce exchanged at `POST /api/v1/auth/google`; access token refreshed automatically; rotated refresh token stored encrypted (Android Keystore AES-GCM), excluded from backups |
 | §10.2 images | Photo picker → EXIF orientation applied → max 1600 px → JPEG q≈80, target ≤400 KB; re-encoding removes all metadata including GPS |
@@ -65,7 +69,8 @@ only a count on the Account page, kept on the phone; no feature depends on it.
 
 1. **Google Sign-In** — in the same Google Cloud project as the web client, create an *Android*
    OAuth client for package `online.eventeu.app` (and `online.eventeu.app.debug` for debug builds)
-   with the SHA-1 of each signing key. The app requests ID tokens for the **web** client ID
+   with the SHA-1 of each signing key. For the Play copy these are Google Play's own signing keys, not the upload
+   key (list in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)). The app requests ID tokens for the **web** client ID
    (served by `/api/v1/meta` as `google_client_id`), so the backend's `EVENTEU_GOOGLE_CLIENT_IDS`
    must keep the web client ID first.
 2. **Map style** — set the backend's map style URL to a MapLibre style from the chosen tile provider.
@@ -122,12 +127,10 @@ outside the repository (`storeFile` as a full path, `storePassword`, `keyAlias`,
 `versionCode` for every upload, and run `./gradlew bundleRelease`. The file to upload is
 `app/build/outputs/bundle/release/app-release.aab`.
 
-## Open items before Google Play release
+## Open items
 
-- Final brand icon and Inter/Vazirmatn fonts (system fonts are used for now).
-- Choice of production tile provider (shared open decision with the website).
-- Legal review of privacy policy, data safety form and consent configuration.
-- Play Console listing, signing key, app links, and device/performance testing.
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Still undecided from the specification: the production map tile
+provider (shared with the website) and a legal review of the privacy policy and the data safety form.
 
 ## Translations
 
