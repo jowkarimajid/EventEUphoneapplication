@@ -12,8 +12,8 @@ import online.eventeu.app.data.log.errorCode
  * The code of a sign-in that did not succeed. Google does not say when it refuses the app's
  * signature, so a copy signed with another key than [expectedSha1] (null: any key) is named here.
  */
-fun signInErrorCode(error: Throwable, installedSha1: List<String>, expectedSha1: String?): ErrorCode {
-    val otherKey = expectedSha1 != null && installedSha1.isNotEmpty() && expectedSha1 !in installedSha1
+fun signInErrorCode(error: Throwable, installedSha1: List<String>, expectedSha1: Set<String>?): ErrorCode {
+    val otherKey = expectedSha1 != null && installedSha1.isNotEmpty() && expectedSha1.none { it in installedSha1 }
     return when (error) {
         is SessionEnded -> ErrorCode.SESSION_ENDED
         is SignInNoAnswer -> ErrorCode.SIGN_IN_NO_ANSWER

@@ -23,8 +23,11 @@ fun installedSigningSha1(context: Context): List<String> = runCatching {
     signatures.orEmpty().map { sha1Fingerprint(it.toByteArray()) }.distinct()
 }.getOrDefault(emptyList())
 
-/** The key Google Play signs this app with (Play Console, "Protected with Play"). Not secret. */
-const val PLAY_SIGNING_SHA1 = "FA:4C:70:F6:B4:3B:10:E3:0F:5B:0B:B2:56:F1:E5:7B:E5:F9:BD:F1"
+/** The keys Google Play signs this app with: the one in Play Console and the one of the copies it hands out. Not secret. */
+val PLAY_SIGNING_SHA1 = setOf(
+    "FA:4C:70:F6:B4:3B:10:E3:0F:5B:0B:B2:56:F1:E5:7B:E5:F9:BD:F1",
+    "71:BE:E5:A3:FD:FA:83:72:E9:6E:9C:7A:C9:9B:82:E0:BC:90:9F:DA",
+)
 
 internal fun sha1Fingerprint(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-1").digest(bytes).joinToString(":") { "%02X".format(it) }

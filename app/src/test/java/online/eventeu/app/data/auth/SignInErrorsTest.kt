@@ -9,9 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SignInErrorsTest {
-    private val play = listOf(PLAY_SIGNING_SHA1)
+    private val play = listOf(PLAY_SIGNING_SHA1.first())
     private val other = listOf("7C:57:FF:9D")
-    private fun code(e: Throwable, installed: List<String> = play, expected: String? = PLAY_SIGNING_SHA1) =
+    private fun code(e: Throwable, installed: List<String> = play, expected: Set<String>? = PLAY_SIGNING_SHA1) =
         signInErrorCode(e, installed, expected).id
 
     @Test fun everyReasonHasItsOwnCode() {
@@ -32,6 +32,8 @@ class SignInErrorsTest {
         assertEquals("E104", code(SignInFailed("x", ErrorCode.SIGN_IN_NO_ACCOUNT), other))
         // A key rotated by Google Play, an unreadable signature and a debug build are no reason to say so.
         assertEquals("E101", code(SignInCancelled("x"), other + play))
+        // Google Play signs with two keys; a copy with either one comes from there.
+        PLAY_SIGNING_SHA1.forEach { assertEquals("E101", code(SignInCancelled("x"), listOf(it))) }
         assertEquals("E101", code(SignInCancelled("x"), emptyList()))
         assertEquals("E101", code(SignInCancelled("x"), other, expected = null))
         // Nor is a phone that cannot keep the session.

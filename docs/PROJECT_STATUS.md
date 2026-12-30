@@ -1,11 +1,14 @@
 # Project status
 
-State on **2026-12-28**. This file replaces the chat history: what is released, what the owner (mk) decided, what is
+State on **2026-12-30**. This file replaces the chat history: what is released, what the owner (mk) decided, what is
 open. Keep it short and current.
 
 ## Versions
 
-- `main` is version 0.1.0, `versionCode` **16**. The next upload to Google Play needs **17 or higher**.
+- `main` is version 0.1.0, `versionCode` **17**, not uploaded yet. Google Play has 16.
+- Version 17 is also meant for the download box on the website (mk, 2026-12-30). In its Play Console release choose
+  "Turn off protection for this release" (automatic protection). With the protection, as in 16, people who install the
+  APK from the website are sent to Google Play. Then upload the APK of that release in the backend's Admin Panel, Files.
 - mk has the app from Google Play on a phone (version 16 seen on 2026-12-27). Whether it is in a test track or public
   is not recorded here: `[UNKNOWN]`, ask mk.
 - The backend that the app needs is live, except the privacy page for the app (backend pull request 19): merged,
@@ -20,14 +23,15 @@ in Google Cloud.
 |---|---|---|
 | Play signing key 1 | `FA:4C:70:F6:B4:3B:10:E3:0F:5B:0B:B2:56:F1:E5:7B:E5:F9:BD:F1` | shown in Play Console; has an Android client in Google Cloud |
 | Play signing key 2 | `71:BE:E5:A3:FD:FA:83:72:E9:6E:9C:7A:C9:9B:82:E0:BC:90:9F:DA` | read from the copy on mk's phone (Android 10) |
-| Upload key | `7C:57:FF:9D:...:06:59` | signs the bundle that is uploaded |
+| Upload key | `B7:DC:ED:10:5F:0A:70:51:47:ED:C8:43:82:70:96:F0:EC:D2:A1:EB` | made 2026-12-30, signs the bundle that is uploaded; Google accepts it only after "Request upload key reset" in Play Console, asked of mk that day |
+| Old upload key | `7C:57:FF:9D:...:06:59` | lost with the earlier Claude project |
 | Registered debug key | `6D:BE:3E:16:AC:2F:3E:35:22:B4:4E:1A:44:A7:DD:C2:EB:54:17:A1` | Android Studio key of mk; expected by the GitHub check |
 | Shared test key | `93:75:27:0C:85:76:0A:C6:94:47:F3:06:64:C5:E0:0F:05:D3:D7:6C` | test APKs made by Claude; Google sign-in does not work in them |
 
 1. mk was asked to create a **second** Android client in Google Cloud project `887907974698` for `online.eventeu.app`
    with key 2, and to keep the client of key 1. Not confirmed yet. No new build is needed for this.
-2. When sign-in works: in the next build let `PLAY_SIGNING_SHA1` (`data/auth/AppIdentity.kt`) accept both keys.
-   Until then E104 appears wrongly on phones with key 2.
+2. From version 17 `PLAY_SIGNING_SHA1` (`data/auth/AppIdentity.kt`) accepts both keys. In version 16 E104 appears
+   wrongly on phones with key 2.
 
 Not known: why Play uses two keys (a key upgrade is a guess). E101 in a test APK proves nothing. The app asks for a
 token for the **web** client, so the Android client's ID or JSON never goes into the app.
@@ -83,8 +87,8 @@ the iOS look (pull request 45).
 
 ## Kept outside GitHub, on purpose
 
-- **The upload key for Google Play and its passwords** (`eventeu-upload.jks`, `eventeu-upload-key.properties`). They were
-  made in the Claude project and lie in its files under `android-app/signing/google-play-upload/`. mk needs a private
-  copy: without this key no update can be uploaded until Google resets it.
+- **The upload key for Google Play and its passwords** (`eventeu-upload.jks`, `eventeu-upload-key.properties`): in the
+  files of the Claude project "EventEU", under `android-app/signing/google-play-upload/`. mk needs a private copy:
+  without this key no update can be uploaded until Google resets it again.
 - The shared test key, store pictures, finished bundles (`android-app/google-play/`) and test APKs: also in the Claude
   project's files. Bundles and APKs can be built again.
