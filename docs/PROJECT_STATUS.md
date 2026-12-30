@@ -11,8 +11,7 @@ open. Keep it short and current.
   APK from the website are sent to Google Play. Then upload the APK of that release in the backend's Admin Panel, Files.
 - mk has the app from Google Play on a phone (version 16 seen on 2026-12-27). Whether it is in a test track or public
   is not recorded here: `[UNKNOWN]`, ask mk.
-- The backend that the app needs is live, except the privacy page for the app (backend pull request 19): merged,
-  installed only when mk runs `sudo eventeu-update` on the server.
+- The backend that the app needs is live, including the privacy page for the app (installed 2026-12-30).
 
 ## Being solved now: Google sign-in in the Google Play copy (E104)
 
@@ -43,7 +42,7 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - **E807, no ads:** AdMob has no published European consent message for this app. Create and publish it in AdMob,
   Privacy & messaging. Until then the app shows no ads on phones that never gave consent. No app change.
 - Replace the GitHub secret `EVENTEU_DEBUG_KEYSTORE_BASE64` with the debug key `6D:BE...`, so that the check can pass.
-- Play Console forms, after the server update: privacy policy `https://eventeu.online/privacy`, account deletion
+- Play Console forms (the pages are live): privacy policy `https://eventeu.online/privacy`, account deletion
   `https://eventeu.online/privacy#delete-account`. New personal accounts need 12 testers for 14 days before the public
   release; whether that applies to mk's account is not known.
 - After the public release: enter the store address in the backend's Admin Panel, Settings. Only then consider hiding
