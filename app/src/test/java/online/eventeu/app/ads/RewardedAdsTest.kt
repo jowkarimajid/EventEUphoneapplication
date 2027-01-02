@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -17,8 +20,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import online.eventeu.app.ui.account.AdStarsCard
@@ -117,6 +123,37 @@ class RewardedAdsTest {
         compose.waitForIdle()
         val banner = compose.activity.window.decorView.find<AdView>()!!
         assertEquals(288, banner.adSize!!.width)
+    }
+
+    @Test
+    fun `a banner without an ad makes room for the next unit, a shown banner stays`() {
+        compose.setContent { BannerAd(rotation = AdRotation("ca-app-pub-1/1,ca-app-pub-1/2,ca-app-pub-1/3")) }
+        val noAd = LoadAdError(AdRequest.ERROR_CODE_NO_FILL, "No fill", "test", null, null)
+        fun banner(): AdView {
+            compose.waitForIdle()
+            return compose.activity.window.decorView.find<AdView>()!!
+        }
+        assertEquals("ca-app-pub-1/1", banner().adUnitId)
+        banner().let { compose.runOnUiThread { it.adListener.onAdFailedToLoad(noAd) } }
+        assertEquals("ca-app-pub-1/2", banner().adUnitId)
+        banner().let { compose.runOnUiThread { it.adListener.onAdLoaded() } }
+        banner().let { compose.runOnUiThread { it.adListener.onAdFailedToLoad(noAd) } } // a later refresh found nothing
+        assertEquals("ca-app-pub-1/2", banner().adUnitId)
+    }
+
+    @Test
+    fun `a banner between cards has its full height at once, and again after it was scrolled away`() {
+        val banner = AdView(compose.activity).apply { setAdSize(AdSize(288, 50)) }
+        var onScreen by mutableStateOf(true)
+        compose.setContent { if (onScreen) ListAdBox(ListAd.Banner(banner), "Advertisement", Modifier.testTag("box")) }
+        repeat(2) {
+            compose.onNodeWithTag("box").assertHeightIsEqualTo(50.dp)
+            assertTrue(banner.isAttachedToWindow)
+            compose.runOnUiThread { onScreen = false }
+            compose.waitForIdle()
+            assertFalse(banner.isAttachedToWindow)
+            compose.runOnUiThread { onScreen = true }
+        }
     }
 
     private inline fun <reified T : View> View.find(): T? = findView { it is T } as T?

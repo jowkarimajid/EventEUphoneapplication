@@ -26,7 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -84,7 +84,9 @@ import online.eventeu.app.ui.LocalTabBarInset
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.BuildConfig
-import online.eventeu.app.ads.FeedNativeAd
+import online.eventeu.app.ads.ListAdBox
+import online.eventeu.app.ads.cardsWithAds
+import online.eventeu.app.ads.rememberListAds
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.AppSettings
@@ -103,8 +105,6 @@ import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.OfflineBanner
 import online.eventeu.app.ui.components.localName
 import online.eventeu.app.ui.components.symbol
-
-private const val AD_EVERY = 6
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -125,6 +125,9 @@ fun DiscoverScreen(
     val online by vm.online.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val canShowAds = rememberAdsAllowed()
+    val list = rememberLazyListState()
+    val cardKeys = remember(listings) { listings.map { it.id } }
+    val ads = rememberListAds(list, cardKeys, container.feedAds, sideMargins = 32.dp, allowed = canShowAds && online)
     var filtersOpen by remember { mutableStateOf(false) }
     var inspectorExpanded by remember { mutableStateOf(false) }
     var previewState by remember { mutableStateOf("Live") }
@@ -170,6 +173,7 @@ fun DiscoverScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
             LazyColumn(
+                state = list,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 24.dp + LocalTabBarInset.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -363,24 +367,21 @@ fun DiscoverScreen(
                                 )
                             }
                         }
-                        itemsIndexed(listings, key = { _, listing -> listing.id }) { index, listing ->
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (index == 0 && listing.imageUrl != null) {
-                                    DiscoverFeaturedCarousel(listing, onClick = { onOpen(listing.id) })
-                                } else {
-                                    ListingCard(
-                                        listing,
-                                        onClick = { onOpen(listing.id) },
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                    )
-                                }
-                                if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
-                                    if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
-                                        FeedNativeAd(stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
-                                    } else {
-                                        BannerAd(Modifier.padding(horizontal = 16.dp))
-                                    }
-                                }
+                        cardsWithAds(
+                            listings,
+                            key = { it.id },
+                            ads = ads,
+                            spacing = 10.dp,
+                            adBox = { ListAdBox(it, stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp)) },
+                        ) { index, listing ->
+                            if (index == 0 && listing.imageUrl != null) {
+                                DiscoverFeaturedCarousel(listing, onClick = { onOpen(listing.id) })
+                            } else {
+                                ListingCard(
+                                    listing,
+                                    onClick = { onOpen(listing.id) },
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                             }
                         }
                         if (feed.hasMore) {

@@ -15,9 +15,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Google UMP consent (spec §3.3). Ads are requested only after UMP reports that ads may be
- * requested; the Mobile Ads SDK is initialised once, after consent has been gathered.
+ * requested; the Mobile Ads SDK is initialised once, after consent has been gathered, and
+ * [onAllowed] runs then, on the main thread.
  */
-class AdsConsent(private val errors: ErrorLog) {
+class AdsConsent(private val errors: ErrorLog, private val onAllowed: () -> Unit) {
     private val initialised = AtomicBoolean(false)
     private val _canShowAds = MutableStateFlow(false)
     val canShowAds: StateFlow<Boolean> = _canShowAds.asStateFlow()
@@ -63,10 +64,10 @@ class AdsConsent(private val errors: ErrorLog) {
         _privacyOptionsRequired.value =
             info.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
         if (info.canRequestAds()) {
-            if (initialised.compareAndSet(false, true)) {
-                Thread { MobileAds.initialize(activity.applicationContext) {} }.start()
-            }
+            val first = initialised.compareAndSet(false, true)
+            if (first) Thread { MobileAds.initialize(activity.applicationContext) {} }.start()
             _canShowAds.value = true
+            if (first) onAllowed()
         }
     }
 }

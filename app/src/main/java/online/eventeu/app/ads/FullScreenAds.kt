@@ -8,7 +8,6 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import online.eventeu.app.BuildConfig
 
 class InterstitialAds(
     context: Context,
@@ -22,17 +21,24 @@ class InterstitialAds(
     private val freshness = AdFreshness(AdFreshness.HOUR)
 
     fun preload() {
-        if (ad != null || loading || BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID.isBlank()) return
+        if (ad != null || loading) return
         loading = true
-        InterstitialAd.load(appContext, BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID, AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(loaded: InterstitialAd) { ad = loaded; loading = false; freshness.onLoaded() }
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    ad = null
-                    loading = false
-                    appContext.logAdNotLoaded("interstitial", error)
-                }
-            })
+        AdUnits.interstitial.load(::onLoadFinished) { unit, onLoaded, onFailed ->
+            InterstitialAd.load(appContext, unit, AdRequest.Builder().build(),
+                object : InterstitialAdLoadCallback() {
+                    override fun onAdLoaded(loaded: InterstitialAd) = onLoaded(loaded)
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        appContext.logAdNotLoaded("interstitial", unit, error)
+                        onFailed(error.code)
+                    }
+                })
+        }
+    }
+
+    private fun onLoadFinished(loaded: InterstitialAd?) {
+        ad = loaded
+        loading = false
+        if (loaded != null) freshness.onLoaded()
     }
 
     fun onNaturalTransition(activity: Activity) {

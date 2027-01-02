@@ -30,6 +30,11 @@ val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
 val TEST_REWARDED_INTERSTITIAL = "ca-app-pub-3940256099942544/5354046379"
 val TEST_APP_OPEN = "ca-app-pub-3940256099942544/9257395921"
 
+// mk's own AdMob units. In every list below EventEU's units come first; the lines after them are units of mk's
+// other apps, added on mk's word (2027-01-02).
+fun units(vararg ids: String) = ids.joinToString(",") { "ca-app-pub-3994187681552110/$it" }
+
+// Each format takes one or more unit IDs, separated by commas; the app uses them in turn (AdRotation.kt).
 fun com.android.build.api.dsl.ApplicationBuildType.adUnits(
     appId: String,
     banner: String,
@@ -56,7 +61,7 @@ android {
         applicationId = "online.eventeu.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
+        versionCode = 18
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -115,12 +120,50 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             adUnits(
                 appId = prop("eventeu.admobAppId", "ca-app-pub-3994187681552110~8857289798"),
-                banner = prop("eventeu.admobBannerUnitId", "ca-app-pub-3994187681552110/4918044785"),
-                native = prop("eventeu.admobNativeUnitId", "ca-app-pub-3994187681552110/9897065413"),
-                interstitial = prop("eventeu.admobInterstitialUnitId", "ca-app-pub-3994187681552110/4615305807"),
-                rewarded = prop("eventeu.admobRewardedUnitId", "ca-app-pub-3994187681552110/1984759684"),
-                rewardedInterstitial = prop("eventeu.admobRewardedInterstitialUnitId", "ca-app-pub-3994187681552110/7401929867"),
-                appOpen = prop("eventeu.admobAppOpenUnitId", "ca-app-pub-3994187681552110/2786705469"),
+                banner = prop(
+                    "eventeu.admobBannerUnitId",
+                    units(
+                        "2894590050", "4091499537", "4918044785",
+                        "9453838558", "4568965508", "1439617161", "8349262561", "3132118572", "2541106570",
+                        "8192873568", "7510423264", "8577469649", "5951306307", "4112320496", "5375138532",
+                        "3764126663", "6114957830",
+                    ),
+                ),
+                native = prop(
+                    "eventeu.admobNativeUnitId",
+                    units(
+                        "1273764504", "9897065413",
+                        "3953411506", "2640329832", "7949185190",
+                    ),
+                ),
+                interstitial = prop(
+                    "eventeu.admobInterstitialUnitId",
+                    units(
+                        "2319398658", "4615305807",
+                        "4536553792", "2991683623", "1678601956",
+                    ),
+                ),
+                rewarded = prop(
+                    "eventeu.admobRewardedUnitId",
+                    units(
+                        "3137656305", "1984759684",
+                        "3682637122", "1056473787", "6971145445",
+                    ),
+                ),
+                rewardedInterstitial = prop(
+                    "eventeu.admobRewardedInterstitialUnitId",
+                    units(
+                        "2511446673", "7401929867",
+                        "9365520281", "4928058150", "5549564206",
+                    ),
+                ),
+                appOpen = prop(
+                    "eventeu.admobAppOpenUnitId",
+                    units(
+                        "9511492966", "2786705469",
+                        "6049568139", "7362649809", "7430310445",
+                    ),
+                ),
             )
         }
     }

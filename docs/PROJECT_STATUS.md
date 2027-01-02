@@ -1,11 +1,13 @@
 # Project status
 
-State on **2026-12-30**. This file replaces the chat history: what is released, what the owner (mk) decided, what is
+State on **2027-01-02**. This file replaces the chat history: what is released, what the owner (mk) decided, what is
 open. Keep it short and current.
 
 ## Versions
 
-- `main` is version 0.1.0, `versionCode` **17**, not uploaded yet. Google Play has 16.
+- `main` is version 0.1.0, `versionCode` **18**: 17 plus several ad units per format, used in turn. No bundle of 18 was
+  built for Google Play yet.
+- Version 17 was built on 2026-12-30 for the upload to Google Play. Whether mk has uploaded it is not recorded here.
 - Version 17 is also meant for the download box on the website (mk, 2026-12-30). In its Play Console release choose
   "Turn off protection for this release" (automatic protection). With the protection, as in 16, people who install the
   APK from the website are sent to Google Play. Then upload the APK of that release in the backend's Admin Panel, Files.
@@ -54,6 +56,9 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - The texts of about 70 error codes exist only in English and Persian; other languages show English.
 - The technical lines under sign-in errors could be shortened before the public release.
 
+**Live ads, seen by mk on 2027-01-02 with a test APK:** ads do load with consent status UNKNOWN; most requests get no ad
+(17 filled, 313 failed). The consent message still has to be published (E807 above).
+
 **Never tested on a real phone by Claude:** map, live ads, consent, on-device translation.
 
 ## Decisions
@@ -66,6 +71,13 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - Before deleting an account the app asks why; the answer goes to the Admin Panel without name or email.
 - Error log ("Log center", «مرکز لوگ» on the Account page): kept 7 days, only on the phone.
 - The app does not read the phone's location.
+- **Fixed rule (mk, 2027-01-02):** one ad box after every 10 cards of a scrolled list (`CARDS_PER_AD`, Discover and the
+  publisher page). When the app opens, ads are downloaded first and the events right after, without waiting for each other.
+  Cards must not jump while scrolling: a box gets its ad only while it is off the screen, and keeps it.
+- Ad units of one format are used in turn, and a unit without an ad makes room for the next one (mk, 2027-01-02). The
+  new units come first, then the ones from before, then 29 units of mk's other apps (Learn Real Magic and more). mk chose
+  to add those after being told that Google's SDK team advises against using one app's units in another: their income is
+  reported under the other apps. If AdMob objects, take them out of `app/build.gradle.kts`; nothing else depends on them.
 
 ## Old pull requests: do not merge
 

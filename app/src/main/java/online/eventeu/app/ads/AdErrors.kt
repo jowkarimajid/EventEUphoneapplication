@@ -17,9 +17,9 @@ internal fun adLoadCode(code: Int): ErrorCode = when (code) {
     else -> ErrorCode.AD_INTERNAL
 }
 
-/** Puts an ad that did not load into the Log center; [format] is for example "banner". */
-internal fun Context.logAdNotLoaded(format: String, error: LoadAdError) =
-    logAd(adLoadCode(error.code), "$format: ${error.message} (${error.code})")
+/** Puts an ad that did not load into the Log center; [format] is for example "banner", [unit] the ad unit's ID. */
+internal fun Context.logAdNotLoaded(format: String, unit: String, error: LoadAdError) =
+    logAd(adLoadCode(error.code), "$format ${unit.substringAfter('/')}: ${error.message} (${error.code})")
 
 internal fun Context.logAdNotShown(format: String, error: AdError) =
     logAd(ErrorCode.AD_NOT_SHOWN, "$format: ${error.message} (${error.code})")

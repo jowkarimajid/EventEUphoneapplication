@@ -7,7 +7,6 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.appopen.AppOpenAd
-import online.eventeu.app.BuildConfig
 
 /** Shows an app-open ad on a later foreground return, never over the first launch/onboarding. */
 class AppOpenAds(context: Context, private val gate: FullScreenAdGate) {
@@ -48,25 +47,23 @@ class AppOpenAds(context: Context, private val gate: FullScreenAdGate) {
     }
 
     fun preload() {
-        if (ad != null || loading || BuildConfig.ADMOB_APP_OPEN_UNIT_ID.isBlank()) return
+        if (ad != null || loading) return
         loading = true
-        AppOpenAd.load(
-            appContext,
-            BuildConfig.ADMOB_APP_OPEN_UNIT_ID,
-            AdRequest.Builder().build(),
-            object : AppOpenAd.AppOpenAdLoadCallback() {
-                override fun onAdLoaded(loaded: AppOpenAd) {
-                    ad = loaded
-                    freshness.onLoaded()
-                    loading = false
-                }
+        AdUnits.appOpen.load(::onLoadFinished) { unit, onLoaded, onFailed ->
+            AppOpenAd.load(appContext, unit, AdRequest.Builder().build(),
+                object : AppOpenAd.AppOpenAdLoadCallback() {
+                    override fun onAdLoaded(loaded: AppOpenAd) = onLoaded(loaded)
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        appContext.logAdNotLoaded("app open", unit, error)
+                        onFailed(error.code)
+                    }
+                })
+        }
+    }
 
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    appContext.logAdNotLoaded("app open", error)
-                    ad = null
-                    loading = false
-                }
-            },
-        )
+    private fun onLoadFinished(loaded: AppOpenAd?) {
+        ad = loaded
+        loading = false
+        if (loaded != null) freshness.onLoaded()
     }
 }

@@ -21,7 +21,6 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd
 import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoadCallback
 import kotlinx.coroutines.CompletableDeferred
-import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ui.apple.AlertDialog
@@ -86,14 +85,16 @@ class RewardedAds(context: Context, gate: FullScreenAdGate, onReward: () -> Unit
     private val appContext = context.applicationContext
 
     override fun request(onResult: (RewardedAd?) -> Unit) =
-        RewardedAd.load(appContext, BuildConfig.ADMOB_REWARDED_UNIT_ID, AdRequest.Builder().build(),
-            object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(loaded: RewardedAd) = onResult(loaded)
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    appContext.logAdNotLoaded("rewarded video", error)
-                    onResult(null)
-                }
-            })
+        AdUnits.rewarded.load(onResult) { unit, onLoaded, onFailed ->
+            RewardedAd.load(appContext, unit, AdRequest.Builder().build(),
+                object : RewardedAdLoadCallback() {
+                    override fun onAdLoaded(loaded: RewardedAd) = onLoaded(loaded)
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        appContext.logAdNotLoaded("rewarded video", unit, error)
+                        onFailed(error.code)
+                    }
+                })
+        }
 
     override fun present(ad: RewardedAd, activity: Activity, callback: FullScreenContentCallback) {
         ad.fullScreenContentCallback = callback
@@ -107,14 +108,16 @@ class RewardedInterstitialAds(context: Context, gate: FullScreenAdGate, onReward
     private val appContext = context.applicationContext
 
     override fun request(onResult: (RewardedInterstitialAd?) -> Unit) =
-        RewardedInterstitialAd.load(appContext, BuildConfig.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID, AdRequest.Builder().build(),
-            object : RewardedInterstitialAdLoadCallback() {
-                override fun onAdLoaded(loaded: RewardedInterstitialAd) = onResult(loaded)
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    appContext.logAdNotLoaded("rewarded interstitial", error)
-                    onResult(null)
-                }
-            })
+        AdUnits.rewardedInterstitial.load(onResult) { unit, onLoaded, onFailed ->
+            RewardedInterstitialAd.load(appContext, unit, AdRequest.Builder().build(),
+                object : RewardedInterstitialAdLoadCallback() {
+                    override fun onAdLoaded(loaded: RewardedInterstitialAd) = onLoaded(loaded)
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        appContext.logAdNotLoaded("rewarded interstitial", unit, error)
+                        onFailed(error.code)
+                    }
+                })
+        }
 
     override fun present(ad: RewardedInterstitialAd, activity: Activity, callback: FullScreenContentCallback) {
         ad.fullScreenContentCallback = callback
