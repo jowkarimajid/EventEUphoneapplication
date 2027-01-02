@@ -59,14 +59,14 @@ Release builds use EventEU's own units, which are public IDs and live in `app/bu
 | Interstitial | `ca-app-pub-3994187681552110/2319398658`, `ca-app-pub-3994187681552110/4615305807` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
 | Rewarded interstitial | `ca-app-pub-3994187681552110/2511446673`, `ca-app-pub-3994187681552110/7401929867` | After publishing a listing, behind a dialog that can be refused; gives 1 star | `eventeu.admobRewardedInterstitialUnitId` |
 | Rewarded | `ca-app-pub-3994187681552110/3137656305`, `ca-app-pub-3994187681552110/1984759684` | Account: the "Watch ad" button; gives 1 star | `eventeu.admobRewardedUnitId` |
-| Native | `ca-app-pub-3994187681552110/1273764504`, `ca-app-pub-3994187681552110/9897065413` | After every 10th card in Discover; a banner when there is no native ad. Loaded when the app opens | `eventeu.admobNativeUnitId` |
+| Native | `ca-app-pub-3994187681552110/1273764504`, `ca-app-pub-3994187681552110/9897065413` | After every 10th card in Discover; a banner when there is no native ad. Loaded when the app opens; a box is filled only while it is off the screen, so the cards never jump (`ads/ListAds.kt`) | `eventeu.admobNativeUnitId` |
 | App open | `ca-app-pub-3994187681552110/9511492966`, `ca-app-pub-3994187681552110/2786705469` | On returning to the app, never at the first start or within a minute of another full-screen ad | `eventeu.admobAppOpenUnitId` |
 
 The table names EventEU's own units. After them come the units of mk's other apps (mk, 2027-01-02): 14 more banners and
 3 more of every other format, listed in `app/build.gradle.kts`.
 
 Every place takes the next unit of its format (`ads/AdRotation.kt`). A unit without an ad is skipped, each place asks
-at most five units, and nothing more is asked when the connection is the problem. The override properties take
+at most five units, a unit that failed rests for a minute, and nothing more is asked when the connection is the problem. The override properties take
 several IDs separated by commas.
 
 Release App ID: `ca-app-pub-3994187681552110~8857289798`. No ads are requested before UMP consent. A star is

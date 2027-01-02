@@ -56,6 +56,9 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - The texts of about 70 error codes exist only in English and Persian; other languages show English.
 - The technical lines under sign-in errors could be shortened before the public release.
 
+**Live ads, seen by mk on 2027-01-02 with a test APK:** ads do load with consent status UNKNOWN; most requests get no ad
+(17 filled, 313 failed). The consent message still has to be published (E807 above).
+
 **Never tested on a real phone by Claude:** map, live ads, consent, on-device translation.
 
 ## Decisions
@@ -70,6 +73,7 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - The app does not read the phone's location.
 - **Fixed rule (mk, 2027-01-02):** one ad box after every 10 cards of a scrolled list (`CARDS_PER_AD`, Discover and the
   publisher page). When the app opens, ads are downloaded first and the events right after, without waiting for each other.
+  Cards must not jump while scrolling: a box gets its ad only while it is off the screen, and keeps it.
 - Ad units of one format are used in turn, and a unit without an ad makes room for the next one (mk, 2027-01-02). The
   new units come first, then the ones from before, then 29 units of mk's other apps (Learn Real Magic and more). mk chose
   to add those after being told that Google's SDK team advises against using one app's units in another: their income is

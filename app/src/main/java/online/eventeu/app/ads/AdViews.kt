@@ -3,7 +3,9 @@ package online.eventeu.app.ads
 import android.content.Context
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -23,6 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdListener
@@ -35,6 +41,7 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Adaptive banner for suitable placements (not over core discovery or publishing controls). It is
@@ -98,18 +105,92 @@ fun loadNativeAd(context: Context, onResult: (NativeAd?) -> Unit) =
             .loadAd(AdRequest.Builder().build())
     }
 
-/** The ad box between cards: a native ad from [stock], or a banner when there is none. */
-@Composable
-fun FeedAd(stock: AdStock<NativeAd>, label: String, modifier: Modifier = Modifier) {
-    var ad by remember { mutableStateOf<NativeAd?>(null) }
-    var noNative by remember { mutableStateOf(false) }
-    LaunchedEffect(stock) {
-        ad = stock.take()
-        noNative = ad == null
+/** What an ad box between cards shows. */
+sealed interface ListAd {
+    fun destroy()
+
+    class Native(val ad: NativeAd) : ListAd {
+        override fun destroy() = ad.destroy()
     }
-    DisposableEffect(Unit) { onDispose { ad?.destroy() } }
-    if (noNative) BannerAd(modifier)
-    val loaded = ad ?: return
+
+    class Banner(val view: AdView) : ListAd {
+        override fun destroy() = view.destroy()
+    }
+}
+
+/** A native ad from [stock], or a loaded banner of [width] dp when there is none; null when nobody has an ad. */
+private suspend fun loadListAd(context: Context, stock: AdStock<NativeAd>, width: Int): ListAd? =
+    stock.take()?.let { ListAd.Native(it) } ?: loadBanner(context, width)?.let { ListAd.Banner(it) }
+
+/** Loads a banner before it has a place on the screen, so that its box has its full size from the start. */
+private suspend fun loadBanner(context: Context, width: Int): AdView? = suspendCancellableCoroutine { caller ->
+    AdUnits.banner.load<AdView>({ banner ->
+        if (caller.isActive) caller.resume(banner) { _, unused, _ -> unused?.destroy() } else banner?.destroy()
+    }) { unit, onLoaded, onFailed ->
+        AdView(context).apply {
+            adUnitId = unit
+            setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, width))
+            adListener = object : AdListener() {
+                private var answered = false
+                override fun onAdLoaded() {
+                    if (answered) return
+                    answered = true
+                    onLoaded(this@apply)
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    context.logAdNotLoaded("banner", unit, error)
+                    // When only a refresh failed, the ad from before is still there.
+                    if (answered) return
+                    answered = true
+                    destroy()
+                    if (caller.isActive) onFailed(error.code)
+                }
+            }
+            loadAd(AdRequest.Builder().build())
+        }
+    }
+}
+
+/**
+ * The ads for a list of cards, loaded while [allowed]. [cards] are the keys of the cards and
+ * [sideMargins] the space beside a card on both sides together.
+ */
+@Composable
+fun rememberListAds(list: LazyListState, cards: List<String>, stock: AdStock<NativeAd>, sideMargins: Dp, allowed: Boolean): ListAds<ListAd> {
+    val context = LocalContext.current
+    val width = LocalConfiguration.current.screenWidthDp - sideMargins.value.toInt()
+    // A loaded banner cannot change its size, so a new width (rotation) needs new ads.
+    val ads = remember(context, width) { ListAds<ListAd> { it.destroy() } }
+    DisposableEffect(ads) { onDispose { ads.destroyAll() } }
+    LaunchedEffect(ads, cards, allowed) {
+        if (allowed) ads.keepFilled(list, cards) { loadListAd(context, stock, width) }
+    }
+    return ads
+}
+
+/** The ad box between cards, labelled as an advertisement. */
+@Composable
+fun ListAdBox(ad: ListAd, label: String, modifier: Modifier = Modifier) = when (ad) {
+    is ListAd.Native -> NativeAdBox(ad.ad, label, modifier)
+    is ListAd.Banner -> AndroidView(
+        modifier = modifier.fillMaxWidth(),
+        factory = { ctx ->
+            // The list takes the box away when it leaves the screen; the banner itself is used again.
+            (ad.view.parent as? ViewGroup)?.removeView(ad.view)
+            FrameLayout(ctx).apply {
+                addView(ad.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, ad.view.adSize!!.getHeightInPixels(ctx)))
+                ad.view.resume()
+            }
+        },
+        onRelease = { box ->
+            ad.view.pause()
+            box.removeView(ad.view)
+        },
+    )
+}
+
+@Composable
+private fun NativeAdBox(ad: NativeAd, label: String, modifier: Modifier) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 1.dp, shape = MaterialTheme.shapes.medium) {
@@ -117,7 +198,7 @@ fun FeedAd(stock: AdStock<NativeAd>, label: String, modifier: Modifier = Modifie
             AndroidView(
                 modifier = Modifier.fillMaxWidth(),
                 factory = { ctx -> buildNativeAdView(ctx, label, textColor, accent) },
-                update = { view -> bind(view, loaded) },
+                update = { view -> bind(view, ad) },
             )
         }
     }

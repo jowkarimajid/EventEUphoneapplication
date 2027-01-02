@@ -8,6 +8,7 @@ import org.junit.Test
 
 class AdRotationTest {
     private val asked = mutableListOf<String>()
+    private var now = 0L
 
     /** Fills one place; the units in [empty] have no ad. Returns the unit whose ad is shown. */
     private fun AdRotation.fill(vararg empty: String, error: Int = ERROR_CODE_NO_FILL): String? {
@@ -44,6 +45,17 @@ class AdRotationTest {
         assertNull(rotation.fill("a", "b", "c", "d", "e"))
         assertEquals(listOf("a", "b", "c", "d", "e"), asked)
         assertEquals("f", rotation.fill())
+    }
+
+    @Test
+    fun `a unit that had no ad is left alone for a minute`() {
+        val rotation = AdRotation("a,b") { now }
+        rotation.fill("a", "b")
+        now = 59_999
+        assertNull(rotation.fill())
+        assertEquals(listOf("a", "b"), asked)
+        now = 60_000
+        assertEquals("a", rotation.fill())
     }
 
     @Test

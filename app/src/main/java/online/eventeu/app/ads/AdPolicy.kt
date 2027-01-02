@@ -3,9 +3,6 @@ package online.eventeu.app.ads
 /** mk's fixed rule (2027-01-02): one ad box after every 10 cards of a list. */
 const val CARDS_PER_AD = 10
 
-/** Whether an ad box follows the card at [index], counted from 0. */
-fun adFollowsCard(index: Int): Boolean = (index + 1) % CARDS_PER_AD == 0
-
 /**
  * Limits interstitials (spec §3.2: "limited", only at natural transitions). An interstitial may be
  * shown on every [everyN]th transition, and never twice within [minGapMillis]. The very first

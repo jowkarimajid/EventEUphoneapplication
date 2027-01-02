@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
@@ -32,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,8 +50,9 @@ import online.eventeu.app.BuildConfig
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
-import online.eventeu.app.ads.FeedAd
-import online.eventeu.app.ads.adFollowsCard
+import online.eventeu.app.ads.ListAdBox
+import online.eventeu.app.ads.cardsWithAds
+import online.eventeu.app.ads.rememberListAds
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.PublisherDto
 import online.eventeu.app.data.log.withCode
@@ -77,6 +79,10 @@ fun PublisherScreen(
     val ctx = LocalContext.current
     val adsAllowed = rememberAdsAllowed()
     val container = (LocalContext.current.applicationContext as EventEuApp).container
+    val list = rememberLazyListState()
+    val shown = (ui as? PublisherUi.Loaded)?.listings.orEmpty()
+    val cardKeys = remember(shown) { shown.map { it.id } }
+    val ads = rememberListAds(list, cardKeys, container.feedAds, sideMargins = 32.dp, allowed = adsAllowed)
 
     Scaffold(
         topBar = {
@@ -119,6 +125,7 @@ fun PublisherScreen(
             )
 
             is PublisherUi.Loaded -> LazyColumn(
+                state = list,
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -170,12 +177,13 @@ fun PublisherScreen(
                         }
                     }
                 } else {
-                    itemsIndexed(state.listings, key = { _, listing -> listing.id }) { index, listing ->
-                        ListingCard(listing, onClick = { onOpen(listing.id) })
-                        if (adsAllowed && adFollowsCard(index)) {
-                            FeedAd(container.feedAds, stringResource(R.string.ad_label), Modifier.padding(top = 12.dp))
-                        }
-                    }
+                    cardsWithAds(
+                        state.listings,
+                        key = { it.id },
+                        ads = ads,
+                        spacing = 20.dp,
+                        adBox = { ListAdBox(it, stringResource(R.string.ad_label)) },
+                    ) { _, listing -> ListingCard(listing, onClick = { onOpen(listing.id) }) }
                 }
 
                 if (adsAllowed) {
