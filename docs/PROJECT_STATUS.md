@@ -69,8 +69,9 @@ token for the **web** client, so the Android client's ID or JSON never goes into
 - Error log ("Log center", «مرکز لوگ» on the Account page): kept 7 days, only on the phone.
 - The app does not read the phone's location.
 - Ad units of one format are used in turn, and a unit without an ad makes room for the next one (mk, 2027-01-02). The
-  new units come first, then the ones from before. mk's list of the units of other apps (Learn Real Magic and more) was
-  not added: Google's SDK team advises against using the units of one app in another.
+  new units come first, then the ones from before, then 29 units of mk's other apps (Learn Real Magic and more). mk chose
+  to add those after being told that Google's SDK team advises against using one app's units in another: their income is
+  reported under the other apps. If AdMob objects, take them out of `app/build.gradle.kts`; nothing else depends on them.
 
 ## Old pull requests: do not merge
 

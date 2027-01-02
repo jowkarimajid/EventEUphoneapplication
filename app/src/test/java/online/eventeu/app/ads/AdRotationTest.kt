@@ -39,6 +39,14 @@ class AdRotationTest {
     }
 
     @Test
+    fun `a place gives up after five units and the next place goes on with the sixth`() {
+        val rotation = AdRotation("a,b,c,d,e,f,g")
+        assertNull(rotation.fill("a", "b", "c", "d", "e"))
+        assertEquals(listOf("a", "b", "c", "d", "e"), asked)
+        assertEquals("f", rotation.fill())
+    }
+
+    @Test
     fun `without a connection the other units are not asked`() {
         assertNull(AdRotation("a,b").fill("a", error = ERROR_CODE_NETWORK_ERROR))
         assertEquals(listOf("a"), asked)

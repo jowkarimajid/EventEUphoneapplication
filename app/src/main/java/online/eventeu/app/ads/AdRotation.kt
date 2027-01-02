@@ -5,8 +5,8 @@ import online.eventeu.app.BuildConfig
 
 /**
  * The ad units of one format, used in turn: every place starts with the unit after the one asked
- * last. A unit without an ad is skipped, and a place asks each unit at most once, because Google
- * wants retries after a failed request to be limited. Call on the main thread.
+ * last. A unit without an ad is skipped. A place asks each unit at most once and [MAX_TRIES] units in
+ * all, because Google wants retries after a failed request to be limited. Call on the main thread.
  *
  * @param ids the unit IDs in their order, separated by commas
  */
@@ -19,9 +19,9 @@ class AdRotation(ids: String) {
 
     inner class Turn internal constructor() {
         private var index = upcoming
-        private var left = units.size
+        private var left = minOf(units.size, MAX_TRIES)
 
-        /** The unit to ask now; null when this place has asked them all. */
+        /** The unit to ask now; null when this place has asked enough. */
         fun next(): String? {
             if (left == 0) return null
             left--
@@ -42,6 +42,10 @@ class AdRotation(ids: String) {
             if (unit == null) onResult(null) else ask(unit, onResult) { code -> tryUnit(turn.nextAfter(code)) }
         }
         tryUnit(turn.next())
+    }
+
+    private companion object {
+        const val MAX_TRIES = 5
     }
 }
 

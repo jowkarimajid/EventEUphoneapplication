@@ -62,9 +62,12 @@ Release builds use EventEU's own units, which are public IDs and live in `app/bu
 | Native | `ca-app-pub-3994187681552110/1273764504`, `ca-app-pub-3994187681552110/9897065413` | After every 6th card in Discover | `eventeu.admobNativeUnitId` |
 | App open | `ca-app-pub-3994187681552110/9511492966`, `ca-app-pub-3994187681552110/2786705469` | On returning to the app, never at the first start or within a minute of another full-screen ad | `eventeu.admobAppOpenUnitId` |
 
+The table names EventEU's own units. After them come the units of mk's other apps (mk, 2027-01-02): 14 more banners and
+3 more of every other format, listed in `app/build.gradle.kts`.
+
 Every place takes the next unit of its format (`ads/AdRotation.kt`). A unit without an ad is skipped, each place asks
-every unit at most once, and nothing more is asked when the connection is the problem. The override properties take
-several IDs separated by commas. Use only units that AdMob created for this app.
+at most five units, and nothing more is asked when the connection is the problem. The override properties take
+several IDs separated by commas.
 
 Release App ID: `ca-app-pub-3994187681552110~8857289798`. No ads are requested before UMP consent. A star is
 only a count on the Account page, kept on the phone; no feature depends on it.
