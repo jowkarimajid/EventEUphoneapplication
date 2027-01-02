@@ -84,7 +84,8 @@ import online.eventeu.app.ui.LocalTabBarInset
 import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.BuildConfig
-import online.eventeu.app.ads.FeedNativeAd
+import online.eventeu.app.ads.FeedAd
+import online.eventeu.app.ads.adFollowsCard
 import online.eventeu.app.ads.BannerAd
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.AppSettings
@@ -103,8 +104,6 @@ import online.eventeu.app.ui.components.MessageState
 import online.eventeu.app.ui.components.OfflineBanner
 import online.eventeu.app.ui.components.localName
 import online.eventeu.app.ui.components.symbol
-
-private const val AD_EVERY = 6
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -374,12 +373,8 @@ fun DiscoverScreen(
                                         modifier = Modifier.padding(horizontal = 16.dp),
                                     )
                                 }
-                                if (canShowAds && online && (index + 1) % AD_EVERY == 0) {
-                                    if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
-                                        FeedNativeAd(stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
-                                    } else {
-                                        BannerAd(Modifier.padding(horizontal = 16.dp))
-                                    }
+                                if (canShowAds && online && adFollowsCard(index)) {
+                                    FeedAd(container.feedAds, stringResource(R.string.ad_label), Modifier.padding(horizontal = 16.dp))
                                 }
                             }
                         }

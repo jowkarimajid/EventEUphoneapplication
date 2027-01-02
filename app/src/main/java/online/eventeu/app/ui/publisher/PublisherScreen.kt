@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
@@ -46,8 +46,11 @@ import online.eventeu.app.ui.apple.IconButton
 import online.eventeu.app.ui.apple.OutlinedButton
 import online.eventeu.app.ui.apple.TopAppBar
 import online.eventeu.app.BuildConfig
+import online.eventeu.app.EventEuApp
 import online.eventeu.app.R
 import online.eventeu.app.ads.BannerAd
+import online.eventeu.app.ads.FeedAd
+import online.eventeu.app.ads.adFollowsCard
 import online.eventeu.app.ads.rememberAdsAllowed
 import online.eventeu.app.data.api.PublisherDto
 import online.eventeu.app.data.log.withCode
@@ -73,6 +76,7 @@ fun PublisherScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val adsAllowed = rememberAdsAllowed()
+    val container = (LocalContext.current.applicationContext as EventEuApp).container
 
     Scaffold(
         topBar = {
@@ -166,8 +170,11 @@ fun PublisherScreen(
                         }
                     }
                 } else {
-                    items(state.listings, key = { it.id }) { listing ->
+                    itemsIndexed(state.listings, key = { _, listing -> listing.id }) { index, listing ->
                         ListingCard(listing, onClick = { onOpen(listing.id) })
+                        if (adsAllowed && adFollowsCard(index)) {
+                            FeedAd(container.feedAds, stringResource(R.string.ad_label), Modifier.padding(top = 12.dp))
+                        }
                     }
                 }
 

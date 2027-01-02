@@ -21,6 +21,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.NativeAd
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import online.eventeu.app.ui.account.AdStarsCard
@@ -135,6 +136,14 @@ class RewardedAdsTest {
         banner().let { compose.runOnUiThread { it.adListener.onAdLoaded() } }
         banner().let { compose.runOnUiThread { it.adListener.onAdFailedToLoad(noAd) } } // a later refresh found nothing
         assertEquals("ca-app-pub-1/2", banner().adUnitId)
+    }
+
+    @Test
+    fun `the ad box in the list shows a banner when there is no native ad`() {
+        val empty = AdStock<NativeAd>(size = 1, maxAgeMillis = AdFreshness.HOUR, destroy = {}) { onResult -> onResult(null) }
+        compose.setContent { EventEuTheme { FeedAd(empty, label = "Advertisement") } }
+        compose.waitForIdle()
+        assertTrue(compose.activity.window.decorView.find<AdView>() != null)
     }
 
     private inline fun <reified T : View> View.find(): T? = findView { it is T } as T?

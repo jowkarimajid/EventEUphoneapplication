@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdListener
@@ -78,35 +78,37 @@ fun BannerAd(modifier: Modifier = Modifier, rotation: AdRotation = AdUnits.banne
     }
 }
 
-/** Clearly labelled native feed ad, including the available image asset. */
-@Composable
-fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    var ad by remember { mutableStateOf<NativeAd?>(null) }
-    DisposableEffect(Unit) {
-        var onScreen = true
-        AdUnits.native.load<NativeAd>({ if (onScreen) ad = it else it?.destroy() }) { unit, onLoaded, onFailed ->
-            AdLoader.Builder(context, unit)
-                .forNativeAd(onLoaded)
-                .withAdListener(object : AdListener() {
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        context.logAdNotLoaded("native", unit, error)
-                        if (onScreen) onFailed(error.code)
-                    }
-                })
-                .withNativeAdOptions(
-                    NativeAdOptions.Builder()
-                        .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
-                        .build(),
-                )
-                .build()
-                .loadAd(AdRequest.Builder().build())
-        }
-        onDispose {
-            onScreen = false
-            ad?.destroy()
-        }
+/** Asks the native units in turn. [onResult] gets null when none has an ad. */
+fun loadNativeAd(context: Context, onResult: (NativeAd?) -> Unit) =
+    AdUnits.native.load(onResult) { unit, onLoaded, onFailed ->
+        AdLoader.Builder(context, unit)
+            .forNativeAd(onLoaded)
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    context.logAdNotLoaded("native", unit, error)
+                    onFailed(error.code)
+                }
+            })
+            .withNativeAdOptions(
+                NativeAdOptions.Builder()
+                    .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                    .build(),
+            )
+            .build()
+            .loadAd(AdRequest.Builder().build())
     }
+
+/** The ad box between cards: a native ad from [stock], or a banner when there is none. */
+@Composable
+fun FeedAd(stock: AdStock<NativeAd>, label: String, modifier: Modifier = Modifier) {
+    var ad by remember { mutableStateOf<NativeAd?>(null) }
+    var noNative by remember { mutableStateOf(false) }
+    LaunchedEffect(stock) {
+        ad = stock.take()
+        noNative = ad == null
+    }
+    DisposableEffect(Unit) { onDispose { ad?.destroy() } }
+    if (noNative) BannerAd(modifier)
     val loaded = ad ?: return
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
     val accent = MaterialTheme.colorScheme.primary.toArgb()

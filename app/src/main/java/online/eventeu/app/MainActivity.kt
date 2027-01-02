@@ -40,6 +40,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val container = (application as EventEuApp).container
+        // Ads first, then the events; neither waits for the other.
+        if (container.adsConsent.canShowAds.value) container.preloadAds()
         container.sync.onAppOpened()
         container.appOpenAds.onForeground(this, container.adsConsent.canShowAds.value)
     }

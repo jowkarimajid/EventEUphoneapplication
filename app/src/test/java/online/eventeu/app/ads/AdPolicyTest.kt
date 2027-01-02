@@ -14,6 +14,10 @@ class AdPolicyTest {
         assertEquals(listOf(false, false, false, true, false, false, false, true), shown)
     }
 
+    @Test fun oneAdBoxAfterEveryTenCards() {
+        assertEquals(listOf(9, 19, 29), (0 until 35).filter(::adFollowsCard))
+    }
+
     @Test fun interstitialRespectsMinimumGap() {
         val pacer = InterstitialPacer(everyN = 1, minGapMillis = 10 * minute)
         assertTrue(pacer.onTransition(0)); pacer.onShown(0)

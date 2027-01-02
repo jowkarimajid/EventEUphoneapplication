@@ -27,12 +27,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.Cache
 import okhttp3.OkHttpClient
+import com.google.android.gms.ads.nativead.NativeAd
+import online.eventeu.app.ads.AdFreshness
+import online.eventeu.app.ads.AdStock
 import online.eventeu.app.ads.AdsConsent
 import online.eventeu.app.ads.AppOpenAds
 import online.eventeu.app.ads.FullScreenAdGate
 import online.eventeu.app.ads.InterstitialAds
 import online.eventeu.app.ads.RewardedAds
 import online.eventeu.app.ads.RewardedInterstitialAds
+import online.eventeu.app.ads.loadNativeAd
 import online.eventeu.app.data.AppSettings
 import online.eventeu.app.data.AuthRepository
 import online.eventeu.app.data.ListingRepository
@@ -137,12 +141,21 @@ class AppContainer(context: Context, private val scope: CoroutineScope, baseUrl:
         report = errors::record,
     )
     val translation = TranslationService(db.translations())
-    val adsConsent = AdsConsent(errors)
+    val adsConsent = AdsConsent(errors, ::preloadAds)
     private val adGate = FullScreenAdGate()
     val interstitials = InterstitialAds(context, adGate)
     val appOpenAds = AppOpenAds(context, adGate)
     val rewardedAds = RewardedAds(context, adGate, ::giveStar)
     val rewardedInterstitials = RewardedInterstitialAds(context, adGate, ::giveStar)
+
+    /** Ads for the event list, ready before it is scrolled; native ads are good for one hour. */
+    val feedAds = AdStock<NativeAd>(size = 2, maxAgeMillis = AdFreshness.HOUR, destroy = { it.destroy() }) { loadNativeAd(context, it) }
+
+    /** Gets fresh ads as soon as the app is open. Only when consent allows ads. */
+    fun preloadAds() {
+        feedAds.fill()
+        appOpenAds.preload()
+    }
 
     private fun giveStar() {
         scope.launch { settings.addAdStar() }
