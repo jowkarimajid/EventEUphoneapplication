@@ -53,14 +53,18 @@ never committed:
 Debug builds always use Google's public test units, so a developer's phone never loads live ads.
 Release builds use EventEU's own units, which are public IDs and live in `app/build.gradle.kts`:
 
-| Format | Release unit | Where it shows | Override property |
+| Format | Release units, in turn | Where it shows | Override property |
 |---|---|---|---|
-| Banner | `ca-app-pub-3994187681552110/4918044785` | Discover (end of the list), listing, publisher, map, My Listings, Account, publishing steps, reports, language and location pages | `eventeu.admobBannerUnitId` |
-| Interstitial | `ca-app-pub-3994187681552110/4615305807` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
-| Rewarded interstitial | `ca-app-pub-3994187681552110/7401929867` | After publishing a listing, behind a dialog that can be refused; gives 1 star | `eventeu.admobRewardedInterstitialUnitId` |
-| Rewarded | `ca-app-pub-3994187681552110/1984759684` | Account: the "Watch ad" button; gives 1 star | `eventeu.admobRewardedUnitId` |
-| Native | `ca-app-pub-3994187681552110/9897065413` | After every 6th card in Discover | `eventeu.admobNativeUnitId` |
-| App open | `ca-app-pub-3994187681552110/2786705469` | On returning to the app, never at the first start or within a minute of another full-screen ad | `eventeu.admobAppOpenUnitId` |
+| Banner | `ca-app-pub-3994187681552110/2894590050`, `ca-app-pub-3994187681552110/4091499537`, `ca-app-pub-3994187681552110/4918044785` | Discover (end of the list), listing, publisher, map, My Listings, Account, publishing steps, reports, language and location pages | `eventeu.admobBannerUnitId` |
+| Interstitial | `ca-app-pub-3994187681552110/2319398658`, `ca-app-pub-3994187681552110/4615305807` | After closing a listing, at most every 4th time and 10 minutes apart | `eventeu.admobInterstitialUnitId` |
+| Rewarded interstitial | `ca-app-pub-3994187681552110/2511446673`, `ca-app-pub-3994187681552110/7401929867` | After publishing a listing, behind a dialog that can be refused; gives 1 star | `eventeu.admobRewardedInterstitialUnitId` |
+| Rewarded | `ca-app-pub-3994187681552110/3137656305`, `ca-app-pub-3994187681552110/1984759684` | Account: the "Watch ad" button; gives 1 star | `eventeu.admobRewardedUnitId` |
+| Native | `ca-app-pub-3994187681552110/1273764504`, `ca-app-pub-3994187681552110/9897065413` | After every 6th card in Discover | `eventeu.admobNativeUnitId` |
+| App open | `ca-app-pub-3994187681552110/9511492966`, `ca-app-pub-3994187681552110/2786705469` | On returning to the app, never at the first start or within a minute of another full-screen ad | `eventeu.admobAppOpenUnitId` |
+
+Every place takes the next unit of its format (`ads/AdRotation.kt`). A unit without an ad is skipped, each place asks
+every unit at most once, and nothing more is asked when the connection is the problem. The override properties take
+several IDs separated by commas. Use only units that AdMob created for this app.
 
 Release App ID: `ca-app-pub-3994187681552110~8857289798`. No ads are requested before UMP consent. A star is
 only a count on the Account page, kept on the phone; no feature depends on it.

@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -36,32 +35,45 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
-import online.eventeu.app.BuildConfig
 
 /**
  * Adaptive banner for suitable placements (not over core discovery or publishing controls). It is
  * as wide as its place, not as the screen: AdMob does not show a banner wider than its view.
+ * While no unit has given an ad, the next one of [rotation] is tried.
  */
 @Composable
-fun BannerAd(modifier: Modifier = Modifier) {
+fun BannerAd(modifier: Modifier = Modifier, rotation: AdRotation = AdUnits.banner) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth.value.toInt()
         // A loaded banner cannot change its size, so a new width (rotation) needs a new one.
         key(width) {
-            AndroidView(
-                modifier = Modifier.fillMaxWidth(),
-                factory = { ctx ->
-                    AdView(ctx).apply {
-                        adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
-                        setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
-                        adListener = object : AdListener() {
-                            override fun onAdFailedToLoad(error: LoadAdError) = ctx.logAdNotLoaded("banner", error)
-                        }
-                        loadAd(AdRequest.Builder().build())
-                    }
-                },
-                onRelease = { it.destroy() },
-            )
+            val turn = remember { rotation.start() }
+            var unit by remember { mutableStateOf(turn.next()) }
+            unit?.let { current ->
+                // A banner keeps its unit for life, so the next unit needs a new one too.
+                key(current) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxWidth(),
+                        factory = { ctx ->
+                            AdView(ctx).apply {
+                                adUnitId = current
+                                setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
+                                adListener = object : AdListener() {
+                                    private var shown = false
+                                    override fun onAdLoaded() { shown = true }
+                                    override fun onAdFailedToLoad(error: LoadAdError) {
+                                        ctx.logAdNotLoaded("banner", current, error)
+                                        // When only a refresh failed, the ad from before is still there.
+                                        if (!shown) turn.nextAfter(error.code)?.let { unit = it }
+                                    }
+                                }
+                                loadAd(AdRequest.Builder().build())
+                            }
+                        },
+                        onRelease = { it.destroy() },
+                    )
+                }
+            }
         }
     }
 }
@@ -71,14 +83,15 @@ fun BannerAd(modifier: Modifier = Modifier) {
 fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(null) }
-    LaunchedEffect(Unit) {
-        if (BuildConfig.ADMOB_NATIVE_UNIT_ID.isNotBlank()) {
-            AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
-                .forNativeAd { loaded -> ad?.destroy(); ad = loaded }
+    DisposableEffect(Unit) {
+        var onScreen = true
+        AdUnits.native.load<NativeAd>({ if (onScreen) ad = it else it?.destroy() }) { unit, onLoaded, onFailed ->
+            AdLoader.Builder(context, unit)
+                .forNativeAd(onLoaded)
                 .withAdListener(object : AdListener() {
                     override fun onAdFailedToLoad(error: LoadAdError) {
-                        ad = null
-                        context.logAdNotLoaded("native", error)
+                        context.logAdNotLoaded("native", unit, error)
+                        if (onScreen) onFailed(error.code)
                     }
                 })
                 .withNativeAdOptions(
@@ -89,8 +102,11 @@ fun FeedNativeAd(label: String, modifier: Modifier = Modifier) {
                 .build()
                 .loadAd(AdRequest.Builder().build())
         }
+        onDispose {
+            onScreen = false
+            ad?.destroy()
+        }
     }
-    DisposableEffect(Unit) { onDispose { ad?.destroy() } }
     val loaded = ad ?: return
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
     val accent = MaterialTheme.colorScheme.primary.toArgb()

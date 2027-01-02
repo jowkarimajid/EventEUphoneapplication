@@ -17,8 +17,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import online.eventeu.app.ui.account.AdStarsCard
@@ -117,6 +119,22 @@ class RewardedAdsTest {
         compose.waitForIdle()
         val banner = compose.activity.window.decorView.find<AdView>()!!
         assertEquals(288, banner.adSize!!.width)
+    }
+
+    @Test
+    fun `a banner without an ad makes room for the next unit, a shown banner stays`() {
+        compose.setContent { BannerAd(rotation = AdRotation("ca-app-pub-1/1,ca-app-pub-1/2,ca-app-pub-1/3")) }
+        val noAd = LoadAdError(AdRequest.ERROR_CODE_NO_FILL, "No fill", "test", null, null)
+        fun banner(): AdView {
+            compose.waitForIdle()
+            return compose.activity.window.decorView.find<AdView>()!!
+        }
+        assertEquals("ca-app-pub-1/1", banner().adUnitId)
+        banner().let { compose.runOnUiThread { it.adListener.onAdFailedToLoad(noAd) } }
+        assertEquals("ca-app-pub-1/2", banner().adUnitId)
+        banner().let { compose.runOnUiThread { it.adListener.onAdLoaded() } }
+        banner().let { compose.runOnUiThread { it.adListener.onAdFailedToLoad(noAd) } } // a later refresh found nothing
+        assertEquals("ca-app-pub-1/2", banner().adUnitId)
     }
 
     private inline fun <reified T : View> View.find(): T? = findView { it is T } as T?
